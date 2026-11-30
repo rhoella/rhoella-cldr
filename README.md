@@ -92,8 +92,10 @@ there. The package stays pure data.
 4. otherwise the locale functions raise `CldrError` with the install
    hint above.
 
-Core Fluent functions are untouched by all of this — they never read
-the package.
+Core Fluent resolution is untouched by all of this — patterns resolve,
+functions like NUMBER render, and selects match on exact string keys
+without the package; only the locale surfaces (including the numeric
+plural SELECT arm) read it.
 
 ## Development
 

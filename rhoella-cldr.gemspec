@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+require_relative "lib/rhoella/cldr/version"
+
 Gem::Specification.new do |spec|
   spec.name = "rhoella-cldr"
-  spec.version = "0.1.0"
+  spec.version = Rhoella::Cldr::VERSION
   spec.authors = ["Metanorma"]
   spec.email = ["open.source@ribose.com"]
   spec.summary = "The sealed CLDR data package for the rhoella fleet"

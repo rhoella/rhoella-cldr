@@ -1,0 +1,108 @@
+//! The seal tests for the Rust leg: verification passes against the
+//! embedded artifacts, tampered bytes raise the named error, and the
+//! inventory matches the manifest.
+
+use rhoella_cldr::{
+    artifact_bytes, artifact_names, calendar, list_patterns, load, locales, manifest,
+    plural_rules, rbnf, verify, verify_bytes, CldrDataError,
+};
+
+#[test]
+fn seal_verification_passes() {
+    let seal = manifest().expect("the manifest parses");
+    assert_eq!(seal.cldr_release, "49.0.0");
+    assert_eq!(seal.locales.len(), 12);
+    assert!(seal.locales.contains(&"en".to_string()));
+    assert!(seal.locales.contains(&"zh-Hant".to_string()));
+    let count = verify().expect("every artifact verifies");
+    assert_eq!(count, seal.artifacts.len());
+    assert_eq!(count, 26);
+    assert_eq!(locales().expect("locales").len(), 12);
+}
+
+#[test]
+fn inventory_matches_the_manifest_exactly() {
+    let seal = manifest().expect("the manifest parses");
+    let mut embedded: Vec<&str> = artifact_names().collect();
+    embedded.sort_unstable();
+    let mut sealed: Vec<&String> = seal.artifacts.keys().collect();
+    sealed.sort_unstable();
+    assert_eq!(embedded.len(), sealed.len());
+    for (key, name) in embedded.iter().zip(sealed.iter()) {
+        assert_eq!(key, *name);
+        assert!(artifact_bytes(key).is_some(), "{} embedded", key);
+    }
+    // Every baked locale carries its calendar and rbnf artifacts.
+    for locale in &seal.locales {
+        assert!(
+            seal.artifacts.contains_key(&format!("calendars/{}.json", locale)),
+            "no calendar for {}",
+            locale
+        );
+        assert!(
+            seal.artifacts.contains_key(&format!("rbnf/{}.json", locale)),
+            "no rbnf for {}",
+            locale
+        );
+    }
+}
+
+#[test]
+fn exact_key_accessors_serve_verified_artifacts() {
+    let en = calendar("en").expect("verified").expect("present");
+    assert_eq!(en["gregorian"]["months"]["format"]["wide"]["1"], "January");
+    let en = rbnf("en").expect("verified").expect("present");
+    assert_eq!(en["roles"]["cardinal"], "SpelloutRules/spellout-cardinal");
+    let rules = plural_rules().expect("verified");
+    assert_eq!(rules["cardinal"]["en"]["one"], "i = 1 and v = 0");
+    let lists = list_patterns().expect("verified");
+    assert_eq!(lists["locales"]["en"]["types"]["standard"]["end"], "{0}, and {1}");
+    let ja = load("calendars/ja.json").expect("verified");
+    assert_eq!(ja["locale"], "ja");
+}
+
+#[test]
+fn artifact_outside_the_manifest_raises_the_named_error() {
+    let err = load("calendars/xx.json").expect_err("unknown artifact");
+    assert!(
+        matches!(err, CldrDataError::UnknownArtifact(ref name) if name == "calendars/xx.json"),
+        "unexpected error: {:?}",
+        err
+    );
+    assert!(calendar("xx").expect("verified").is_none());
+    assert!(rbnf("xx").expect("verified").is_none());
+}
+
+#[test]
+fn tampered_bytes_raise_the_named_checksum_error() {
+    let seal = manifest().expect("the manifest parses");
+    let entry = seal.artifacts.get("calendars/en.json").expect("sealed");
+    let mut bytes = artifact_bytes("calendars/en.json").expect("embedded").to_vec();
+    bytes[20] ^= 0x01; // flip one bit: same length, different seal
+    match verify_bytes("calendars/en.json", &bytes, entry) {
+        Err(CldrDataError::SealMismatch { artifact, expected, actual }) => {
+            assert_eq!(artifact, "calendars/en.json");
+            assert_eq!(expected, entry.sha256);
+            assert_ne!(actual, entry.sha256);
+        }
+        other => panic!("expected SealMismatch, got {:?}", other.map(|_| ())),
+    }
+    // The untouched bytes still verify.
+    let original = artifact_bytes("calendars/en.json").expect("embedded");
+    verify_bytes("calendars/en.json", original, entry).expect("untouched bytes verify");
+}
+
+#[test]
+fn truncated_bytes_raise_the_named_size_error() {
+    let seal = manifest().expect("the manifest parses");
+    let entry = seal.artifacts.get("plural-rules.json").expect("sealed");
+    let bytes = &artifact_bytes("plural-rules.json").expect("embedded")[..10];
+    match verify_bytes("plural-rules.json", bytes, entry) {
+        Err(CldrDataError::SizeMismatch { artifact, expected, actual }) => {
+            assert_eq!(artifact, "plural-rules.json");
+            assert_eq!(expected, entry.bytes);
+            assert_eq!(actual, 10);
+        }
+        other => panic!("expected SizeMismatch, got {:?}", other.map(|_| ())),
+    }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "rhoella-cldr",
+  "version": "0.1.0",
+  "description": "rhoella-cldr — the sealed CLDR locale data for the rhoella Fluent engine: checksum-sealed JSON artifacts (plural rules, RBNF spellout/ordinal rule sets, gregorian calendar symbol tables, list patterns) baked from unicode-org/cldr-json at the release pinned in data/manifest.json. Pure data — no code beyond the thin verifying loader, no dependencies. Install it alongside rhoella (rhoella-ts) when the locale functions (SPELLOUT, ORDINAL, LIST, plural categories, calendar symbols) are needed.",
+  "license": "BSD-2-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rhoella/rhoella-cldr.git"
+  },
+  "homepage": "https://www.rhoella.org",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "data",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node ts/scripts/finalize-cjs.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "node --import tsx --test ts/test_seal.ts",
+    "pack-smoke": "bash ts/scripts/pack-smoke.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "tsx": "^4",
+    "typescript": "^5"
+  }
+}

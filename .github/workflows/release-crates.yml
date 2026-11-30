@@ -1,0 +1,28 @@
+name: release-crates
+
+# Publishes the crates.io leg of rhoella-cldr (the Rust wrapper over
+# the sealed data/, include_bytes! from the in-repo symlink) via
+# Trusted Publishing (rust-lang/crates-io-auth-action exchanges the
+# Actions OIDC token for a short-lived publish token; the crate
+# registers this repo, workflow filename and (blank) environment as
+# its trusted publisher).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+      - run: cargo publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

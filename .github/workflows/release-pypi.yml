@@ -1,0 +1,26 @@
+name: release-pypi
+
+# Publishes the PyPI leg of rhoella-cldr (the Python wrapper over the
+# sealed data/) via Trusted Publishing: the PyPI pending publisher for
+# project `rhoella-cldr` (owner rhoella, this repo, this workflow,
+# blank environment) converts on this first OIDC publish. The wheel
+# force-includes the repo-root data/ tree — the same sealed bytes, no
+# copy. Versions bump together with the sealed data across all legs.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install build
+      - run: python -m build --wheel
+      - uses: pypa/gh-action-pypi-publish@release/v1

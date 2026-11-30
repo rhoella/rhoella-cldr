@@ -43,3 +43,36 @@ jobs:
             end
             puts "installed gem: PATH=#{path} (#{manifest["artifacts"].size} artifacts verify)"
           '
+
+  ts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm pack --dry-run
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pytest build
+      - run: PYTHONPATH=python/src pytest python/tests/ -q
+      - run: cd python && python -m build --wheel && python -c "import zipfile,glob; wheels=glob.glob('dist/*.whl'); assert wheels and 'data/' in ''.join(zipfile.ZipFile(wheels[0]).namelist())"
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --quiet
+        working-directory: rust
+      - run: cargo package --list --allow-dirty
+        working-directory: rust

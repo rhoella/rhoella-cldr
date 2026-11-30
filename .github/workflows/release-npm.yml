@@ -1,0 +1,28 @@
+name: release-npm
+
+# Publishes the npm leg of rhoella-cldr (the TypeScript wrapper over the
+# sealed data/) via Trusted Publishing (OIDC — npm 11.5.1+ auto-detects
+# Actions OIDC). The npm package registers this repo, workflow filename
+# and (blank) environment as its trusted publisher. Versions bump
+# together with the sealed data across all four legs.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org/"
+      - run: npm install --no-audit --no-fund
+      - run: npm publish

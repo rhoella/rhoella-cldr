@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rhoella-cldr"
+version = "0.1.0"
+description = "rhoella-cldr — the sealed CLDR locale data for the rhoella Fluent engine: checksum-sealed JSON artifacts (plural rules, RBNF spellout/ordinal rule sets, gregorian calendar symbol tables, list patterns) baked from unicode-org/cldr-json at the release pinned in data/manifest.json. Pure data — no code beyond the thin verifying loader, no dependencies. Install it alongside rhoella (rhoella-py) when the locale functions (SPELLOUT, ORDINAL, LIST, plural categories, calendar symbols) are needed."
+license = {text = "BSD-2-Clause"}
+requires-python = ">=3.10"
+authors = [{name = "Metanorma"}]
+keywords = ["cldr", "i18n", "l10n", "fluent", "ftl", "metanorma", "rhoella"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Internationalization",
+]
+
+[project.urls]
+Homepage = "https://www.rhoella.org"
+Repository = "https://github.com/rhoella/rhoella-cldr"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rhoella_cldr"]
+
+# The single data source: the wheel maps the repo-root data/ tree into
+# the package — the same sealed bytes, never a copy maintained here.
+# (Wheels only: an sdist re-packed from a force-include layout cannot
+# rebuild, so publishing ships the wheel; the gems/crates/npm legs are
+# the complete-source distributions.)
+[tool.hatch.build.targets.wheel.force-include]
+"../data" = "rhoella_cldr/data"

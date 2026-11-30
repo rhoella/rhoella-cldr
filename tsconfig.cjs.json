@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "module": "CommonJS",
+    "moduleResolution": "Node10",
+    "rootDir": "ts/src",
+    "outDir": "dist/cjs"
+  },
+  "include": ["ts/src/core.ts", "ts/src/index.cjs.ts"]
+}

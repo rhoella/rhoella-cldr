@@ -1,0 +1,82 @@
+# frozen_string_literal: true
+
+# The rhoella-cldr package gate: pure stdlib, no engine dependency.
+#
+#   ruby tools/verify_cldr.rb    # what CI runs — two checks:
+#
+#   1. THE SEAL — every manifest artifact's sha256 and byte size match
+#      the file on disk.
+#   2. THE INVENTORY — the disk matches the manifest exactly (no
+#      unmanifested files, none missing), every baked locale carries its
+#      calendar and rbnf artifact, and the locale list agrees with the
+#      per-artifact sets.
+#
+# Engine-mediated verification (the checksum-verifying loader in rhoella
+# exercising every read) runs in rhoella's own suite and CI; the
+# twitter_cldr equivalence oracle runs there too (tools/verify_cldr.rb
+# in the rhoella monorepo — the engine is what drives the comparison,
+# so the oracle belongs with the engine, not with the data).
+
+require "digest"
+require "json"
+
+DATA_DIR = File.expand_path("../data", __dir__)
+MANIFEST = JSON.parse(File.read(File.join(DATA_DIR, "manifest.json")))
+
+failures = []
+
+# 1. The seal: every manifest entry matches its file.
+MANIFEST["artifacts"].each do |path, entry|
+  full = File.join(DATA_DIR, path)
+  unless File.file?(full)
+    failures << "manifest lists #{path.inspect}, but the file does not exist"
+    next
+  end
+  actual = Digest::SHA256.file(full).hexdigest
+  if actual != entry["sha256"]
+    failures << "checksum mismatch for #{path.inspect}: manifest #{entry['sha256']}, " \
+                "disk #{actual} — the sealed package was modified; re-run tools/bake_cldr.rb " \
+                "or revert the artifact"
+  end
+  size = File.size(full)
+  next if size == entry["bytes"]
+
+  failures << "byte size mismatch for #{path.inspect}: manifest #{entry['bytes']}, disk #{size}"
+end
+
+# 2. The inventory: the disk matches the manifest exactly.
+on_disk = Dir.glob("**/*.json", base: DATA_DIR).reject { |path| path == "manifest.json" }.sort
+manifested = MANIFEST["artifacts"].keys.sort
+(on_disk - manifested).each do |path|
+  failures << "#{path.inspect} exists on disk but is not in the manifest (unsealed artifact)"
+end
+(manifested - on_disk).each do |path|
+  failures << "#{path.inspect} is in the manifest but missing on disk"
+end
+
+# 3. Coherence: every baked locale carries its calendar and rbnf
+#    artifacts, and the artifact sets agree with the locale list.
+MANIFEST["locales"].each do |locale|
+  %w[calendars rbnf].each do |kind|
+    path = "#{kind}/#{locale}.json"
+    next if MANIFEST["artifacts"].key?(path)
+
+    failures << "locale #{locale.inspect} has no #{path.inspect} artifact"
+  end
+end
+%w[calendars rbnf].each do |kind|
+  locales = MANIFEST["artifacts"].keys.grep(%r{\A#{kind}/(.+)\.json\z}) { Regexp.last_match(1) }.sort
+  next if locales == MANIFEST["locales"].sort
+
+  failures << "#{kind}/ artifacts cover #{locales.inspect}, manifest locales are " \
+              "#{MANIFEST['locales'].sort}"
+end
+
+if failures.empty?
+  warn "seal: #{MANIFEST['artifacts'].size} artifacts verify against the manifest " \
+       "(CLDR #{MANIFEST['cldr_release']}; locales: #{MANIFEST['locales'].join(' ')})"
+else
+  warn "verify FAILED — #{failures.size} problem(s):"
+  failures.each { |failure| warn "  - #{failure}" }
+  exit 1
+end

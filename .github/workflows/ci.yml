@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+      - name: The manifest seals match the files, and the inventory matches the manifest
+        run: ruby tools/verify_cldr.rb
+
+  # Packaged-gem gate: build the gemspec, install the tarball in a scratch
+  # dir, and require the data file — PATH must resolve to the packaged
+  # data/ tree and the seals must verify inside the installed gem.
+  gem-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+      - name: Build and install the gem, then check PATH + seals from the install
+        run: |
+          gem build rhoella-cldr.gemspec
+          gem install rhoella-cldr-*.gem
+          ruby -e '
+            require "json"
+            require "rhoella/cldr/data"
+            path = Rhoella::Cldr::Data::PATH
+            raise "PATH missing: #{path}" unless File.directory?(path)
+            manifest = JSON.parse(File.read(File.join(path, "manifest.json")))
+            require "digest"
+            manifest["artifacts"].each do |file, entry|
+              actual = Digest::SHA256.file(File.join(path, file)).hexdigest
+              raise "seal mismatch in installed gem: #{file}" if actual != entry["sha256"]
+            end
+            puts "installed gem: PATH=#{path} (#{manifest["artifacts"].size} artifacts verify)"
+          '

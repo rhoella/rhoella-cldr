@@ -1,0 +1,108 @@
+# rhoella-cldr
+
+The sealed CLDR locale data package for the
+[rhoella](https://github.com/rhoella/rhoella) fleet.
+
+**Optional by design.** rhoella itself is pure code — Fluent resolution,
+the function registry, the plural evaluator, the RBNF interpreter. Most
+consumers never touch locale data. Consumers that use the locale
+surfaces (SPELLOUT, ORDINAL, LIST, plural categories, calendar symbols)
+install this package next to the engine:
+
+```
+gem "rhoella"
+gem "rhoella-cldr"
+```
+
+Without it, the engine's core Fluent resolution works unchanged and the
+locale functions raise `Rhoella::CldrError` naming the remedy: install
+the `rhoella-cldr` gem (or set `RHOELLA_CLDR_DATA`, or pass the data
+path explicitly).
+
+## What ships
+
+Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
+dependencies. 244 KB, checksum-sealed, baked from
+[unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
+pinned release:
+
+| artifact | contents |
+|---|---|
+| `data/plural-rules.json` | per-locale cardinal + ordinal rule strings for all 12 locales, in CLDR evaluation order |
+| `data/calendars/<locale>.json` | gregorian months (wide/abbreviated), days (wide/abbreviated), dayPeriods (wide; am/pm among them) |
+| `data/rbnf/<locale>.json` | the SpelloutRules and OrdinalRules groups (citation variant), plus `roles` naming each locale's citation cardinal/ordinal ruleset |
+| `data/list-patterns.json` | per-locale listPattern standard/or/unit types |
+| `data/manifest.json` | **the seal**: the release pin + sha256 and byte size per artifact |
+
+Locales (the enumerable baked set): `en ja zh zh-Hant fr de es ru ar ko
+it pt`.
+
+## The release pin
+
+The CLDR release is ONE constant: `CLDR_RELEASE` in
+`tools/bake_cldr.rb` (env `CLDR_RELEASE` overrides) — **49.0.0** as
+shipped, recorded in `data/manifest.json`. Syncing is an explicit
+decision, never ambient: bump the constant, re-bake (same release +
+same tool = byte-identical output; the byte-diff against the previous
+artifacts shows exactly which locales/rules changed), commit, ship as a
+rhoella-cldr release. A render never generates data.
+
+## The seal discipline
+
+`data/manifest.json` carries a sha256 and the byte size for every
+artifact. Every loader verifies every read against it; a corrupted or
+stale artifact raises a named error instead of silently serving wrong
+locale data. `ruby tools/verify_cldr.rb` is the offline CI gate: the
+seal (every manifest entry matches its file) and the inventory (the disk
+matches the manifest exactly — no unmanifested files, none missing, and
+every baked locale carries its calendar and rbnf artifacts). The
+committed artifacts are never regenerated in place; a data upgrade is a
+deliberate re-bake at a bumped release.
+
+The twitter_cldr equivalence oracle (the retirement gate that made
+"replaces twitter_cldr" TRUE rather than asserted) runs in the rhoella
+monorepo, where the engine lives — `tools/verify_cldr.rb --twitter`
+there. The package stays pure data.
+
+## How each runtime consumes the package
+
+| runtime | package | consumes via | status |
+|---|---|---|---|
+| Ruby | [`rhoella-cldr` gem](https://rubygems.org/gems/rhoella-cldr) (this repo) | the gem's `data/` files — `Rhoella::Cldr` lazily requires `rhoella/cldr/data` and reads `Rhoella::Cldr::Data::PATH`, checksum-verifying every read | shipped |
+| TypeScript | `rhoella-cldr` npm wrapper | follow-up once its Trusted Publisher is registered on npm | planned |
+| Rust | `rhoella-cldr` crate | follow-up once its Trusted Publisher is registered on crates.io | planned |
+| Python | `rhoella-cldr` PyPI distribution | follow-up once its Trusted Publisher is registered on PyPI | planned |
+
+## The consumers
+
+| consumer | needs | install |
+|---|---|---|
+| Fluent-only hosts (message catalogs, no locale surfaces) | rhoella alone | `rhoella` |
+| metanorma/isodoc stacks (xref spellout, calendar names, plurals), kaleidl label catalogs | both | `rhoella` + `rhoella-cldr` |
+| rhoella-ts / rhoella-rs / rhoella-py parity suites | both, at the shared testsuite pin | wrapper + data wrapper (planned) |
+
+## The rhoella loader resolution order
+
+`Rhoella::Cldr` finds this package in a fixed order:
+
+1. the explicit path a host or test passes (`Rhoella::Cldr.data_path =`),
+2. the installed `rhoella-cldr` gem (`require "rhoella/cldr/data"` —
+   silently skipped when the gem is absent),
+3. `ENV["RHOELLA_CLDR_DATA"]`,
+4. otherwise the locale functions raise `CldrError` with the install
+   hint above.
+
+Core Fluent functions are untouched by all of this — they never read
+the package.
+
+## Development
+
+```
+ruby tools/verify_cldr.rb        # the CI gate: seal + inventory
+ruby tools/bake_cldr.rb          # re-bake at the pinned release (deliberate, offline)
+```
+
+## License
+
+BSD-2-Clause. Part of the rhoella fleet — see
+[rhoella/rhoella](https://github.com/rhoella/rhoella).

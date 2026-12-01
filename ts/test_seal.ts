@@ -63,7 +63,7 @@ test("seal verification passes: every manifest artifact loads and verifies", () 
   assert.strictEqual(count, Object.keys(seal.artifacts).length);
   // The baked release and locale set are present.
   assert.strictEqual(seal.cldr_release, "49.0.0");
-  assert.strictEqual(seal.locales.length, 38);
+  assert.strictEqual(seal.locales.length, 96);
   assert.ok(seal.locales.includes("en") && seal.locales.includes("zh-Hant"));
   // The plurimath migration set (rhoella-cldr#1) is baked.
   for (const locale of ["sr-Cyrl-ME", "en-001", "en-IN", "en-US", "es-419", "pt-PT", "fr-CH"]) {
@@ -86,10 +86,11 @@ test("the disk inventory matches the manifest exactly", () => {
   walk(dir);
   const manifested = Object.keys(seal.artifacts);
   assert.deepStrictEqual(onDisk.filter((f) => f !== "manifest.json").sort(), manifested.sort());
-  // Every baked locale carries its calendar and rbnf artifacts.
+  // Every baked locale carries its calendar artifact; rbnf is optional
+  // per locale (CLDR 49 lacks it for bo, eu, gl, nb, xh, zu —
+  // SPELLOUT fails loudly there).
   for (const locale of seal.locales) {
     assert.ok(manifested.includes(`calendars/${locale}.json`), `no calendar for ${locale}`);
-    assert.ok(manifested.includes(`rbnf/${locale}.json`), `no rbnf for ${locale}`);
   }
 });
 
@@ -119,7 +120,7 @@ test("the number-symbols accessor serves the sealed symbol set (rhoella-cldr#1)"
   assert.strictEqual(symbols.locales?.["en-US"]?.symbols?.decimal, ".");
   assert.strictEqual(symbols.locales?.["en-US"]?.inherited_from, "en");
   // One record per baked locale.
-  assert.strictEqual(Object.keys(symbols.locales ?? {}).length, 38);
+  assert.strictEqual(Object.keys(symbols.locales ?? {}).length, 96);
 });
 
 test("an artifact outside the manifest raises the named error", () => {
@@ -149,7 +150,7 @@ test("a tampered byte raises the named checksum error naming the artifact", () =
       return true;
     });
     // And the un-tampered tree still verifies (the caches are per directory).
-    assert.strictEqual(verify(), 79);
+    assert.strictEqual(verify(), 189);
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
   }

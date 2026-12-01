@@ -11,7 +11,7 @@ use rhoella_cldr::{
 fn seal_verification_passes() {
     let seal = manifest().expect("the manifest parses");
     assert_eq!(seal.cldr_release, "49.0.0");
-    assert_eq!(seal.locales.len(), 38);
+    assert_eq!(seal.locales.len(), 96);
     assert!(seal.locales.contains(&"en".to_string()));
     assert!(seal.locales.contains(&"zh-Hant".to_string()));
     // The plurimath migration set (rhoella-cldr#1) is baked.
@@ -24,8 +24,8 @@ fn seal_verification_passes() {
     }
     let count = verify().expect("every artifact verifies");
     assert_eq!(count, seal.artifacts.len());
-    assert_eq!(count, 79);
-    assert_eq!(locales().expect("locales").len(), 38);
+    assert_eq!(count, 189);
+    assert_eq!(locales().expect("locales").len(), 96);
 }
 
 #[test]
@@ -40,16 +40,13 @@ fn inventory_matches_the_manifest_exactly() {
         assert_eq!(key, *name);
         assert!(artifact_bytes(key).is_some(), "{} embedded", key);
     }
-    // Every baked locale carries its calendar and rbnf artifacts.
+    // Every baked locale carries its calendar artifact; rbnf is
+    // optional per locale (CLDR 49 has no RBNF for bo, eu, gl, nb,
+    // xh, zu — SPELLOUT fails loudly there).
     for locale in &seal.locales {
         assert!(
             seal.artifacts.contains_key(&format!("calendars/{}.json", locale)),
             "no calendar for {}",
-            locale
-        );
-        assert!(
-            seal.artifacts.contains_key(&format!("rbnf/{}.json", locale)),
-            "no rbnf for {}",
             locale
         );
     }
@@ -73,7 +70,7 @@ fn exact_key_accessors_serve_verified_artifacts() {
 fn number_symbols_accessor_serves_the_sealed_symbol_set() {
     let symbols = number_symbols().expect("verified");
     let locales = symbols["locales"].as_object().expect("per-locale records");
-    assert_eq!(locales.len(), 38);
+    assert_eq!(locales.len(), 96);
     assert_eq!(symbols["locales"]["en"]["symbols"]["decimal"], ".");
     assert_eq!(symbols["locales"]["en"]["symbols"]["group"], ",");
     assert_eq!(symbols["locales"]["en"]["minimum_grouping_digits"], "1");

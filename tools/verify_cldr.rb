@@ -54,23 +54,25 @@ end
   failures << "#{path.inspect} is in the manifest but missing on disk"
 end
 
-# 3. Coherence: every baked locale carries its calendar and rbnf
-#    artifacts, and the artifact sets agree with the locale list.
+# 3. Coherence: every baked locale carries its calendar artifact, and
+#    the artifact sets agree with the locale list. rbnf is optional per
+#    locale (CLDR 49 carries no RBNF for bo, eu, gl, nb, xh, zu — the
+#    loader fails loudly there; the symbol/calendar surface still
+#    serves).
 MANIFEST["locales"].each do |locale|
-  %w[calendars rbnf].each do |kind|
-    path = "#{kind}/#{locale}.json"
-    next if MANIFEST["artifacts"].key?(path)
+  path = "calendars/#{locale}.json"
+  next if MANIFEST["artifacts"].key?(path)
 
-    failures << "locale #{locale.inspect} has no #{path.inspect} artifact"
-  end
+  failures << "locale #{locale.inspect} has no #{path.inspect} artifact"
 end
-%w[calendars rbnf].each do |kind|
-  locales = MANIFEST["artifacts"].keys.grep(%r{\A#{kind}/(.+)\.json\z}) { Regexp.last_match(1) }.sort
-  next if locales == MANIFEST["locales"].sort
-
-  failures << "#{kind}/ artifacts cover #{locales.inspect}, manifest locales are " \
-              "#{MANIFEST['locales'].sort}"
-end
+rbnf_locales = MANIFEST["artifacts"].keys
+                                .grep(%r{\Arbnf/(.+)\.json\z}) { Regexp.last_match(1) }.sort
+missing_rbnf = (MANIFEST["locales"].sort - rbnf_locales)
+failures << "rbnf/ artifacts do not cover #{missing_rbnf.inspect} (no CLDR RBNF data)" unless missing_rbnf.empty? || missing_rbnf == %w[bo eu gl nb xh zu]
+locales = MANIFEST["artifacts"].keys.grep(%r{\Acalendars/(.+)\.json\z}) { Regexp.last_match(1) }.sort
+next_locales = locales.sort
+failures << "calendars/ artifacts cover #{next_locales.inspect}, manifest locales are " \
+            "#{MANIFEST['locales'].sort}" unless next_locales == MANIFEST["locales"].sort
 
 # 4. Coherence: the number-symbols artifact carries exactly the baked
 #    locale set (the plurimath migration reads its symbols from here).

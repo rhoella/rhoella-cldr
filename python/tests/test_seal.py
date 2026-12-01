@@ -47,8 +47,8 @@ def data_dir() -> str:
 def test_seal_verification_passes(data_dir):
     seal = manifest(data_dir)
     assert seal["cldr_release"] == "49.0.0"
-    assert verify(data_dir) == len(seal["artifacts"]) == 79
-    assert len(locales(data_dir)) == 38
+    assert verify(data_dir) == len(seal["artifacts"])
+    assert len(locales(data_dir)) == 96
     assert "en" in locales(data_dir) and "zh-Hant" in locales(data_dir)
     # The plurimath migration set (rhoella-cldr#1) is baked.
     for locale in ["sr-Cyrl-ME", "en-001", "en-IN", "en-US", "es-419", "pt-PT", "fr-CH"]:
@@ -63,7 +63,9 @@ def test_disk_inventory_matches_the_manifest(data_dir):
     assert on_disk == sorted(seal["artifacts"])
     for locale in seal["locales"]:
         assert f"calendars/{locale}.json" in seal["artifacts"]
-        assert f"rbnf/{locale}.json" in seal["artifacts"]
+        # rbnf is optional per locale (CLDR 49 lacks it for bo, eu,
+        # gl, nb, xh, zu — SPELLOUT fails loudly there).
+
 
 
 def test_exact_key_accessors_serve_verified_artifacts(data_dir):
@@ -87,7 +89,7 @@ def test_number_symbols_accessor_serves_the_sealed_symbol_set(data_dir):
     assert symbols["en-US"]["symbols"]["decimal"] == "."
     assert symbols["en-US"]["inherited_from"] == "en"
     # One record per baked locale.
-    assert len(symbols) == 38
+    assert len(symbols) == 96
 
 
 def test_artifact_outside_the_manifest_raises_the_named_error(data_dir):
@@ -108,7 +110,7 @@ def test_tampered_byte_raises_the_named_checksum_error(data_dir):
         with pytest.raises(CldrDataError, match=r"checksum mismatch.*calendars/en\.json"):
             verify(scratch)
         # And the un-tampered tree still verifies (the caches are per directory).
-        assert verify(data_dir) == 79
+        assert verify(data_dir) == len(manifest(data_dir)["artifacts"])
     finally:
         shutil.rmtree(scratch)
 
@@ -121,10 +123,10 @@ def test_directory_without_a_manifest_is_broken_loudly(tmp_path):
 def test_environment_override_resolves(data_dir, monkeypatch):
     monkeypatch.setenv("RHOELLA_CLDR_DATA", data_dir)
     assert rhoella_cldr._resolve(None) == data_dir
-    assert verify() == 79
+    assert verify() == len(manifest(data_dir)["artifacts"])
 
 
 def test_packaged_default_and_version():
     # PATH mirrors Rhoella::Cldr::Data::PATH: the packaged data/ dir.
     assert rhoella_cldr.PATH.endswith("data")
-    assert rhoella_cldr.__version__ == "0.2.0"
+    assert rhoella_cldr.__version__ == "0.2.1"

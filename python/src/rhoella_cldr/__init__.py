@@ -21,7 +21,7 @@ import os
 from importlib.resources import files as _resource_files
 from typing import Any, Optional
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 __all__ = [
     "PATH",

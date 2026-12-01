@@ -1,6 +1,6 @@
 [package]
 name = "rhoella-cldr"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 description = "rhoella-cldr — the sealed CLDR locale data for the rhoella Fluent engine: checksum-sealed JSON artifacts (plural rules, RBNF spellout/ordinal rule sets, gregorian calendar symbol tables, list patterns, per-locale number symbols) baked from unicode-org/cldr-json at the release pinned in data/manifest.json. Pure data — no code beyond the thin verifying loader; the artifacts are embedded at compile time from the data/ directory (a symlink to the repo's single data/ tree, dereferenced by cargo package)."
 license = "BSD-2-Clause"

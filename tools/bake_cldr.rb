@@ -74,7 +74,17 @@ CONSUMER_LOCALES = %w[
   es-419 es-AR es-CO es-MX es-US
 ].freeze
 
-BAKE_LOCALES = (CORE_LOCALES + CONSUMER_LOCALES).uniq.freeze
+# The FULL plurimath formatter-table surface (rhoella-cldr#1): the
+# migration drops plurimath's hand-baked 96-entry table only when the
+# package serves every locale it lists — these are the 58 the first
+# consumer group did not carry.
+PLURIMATH_LOCALES = %w[
+  fil af az be bg bn bo bs ca cs cy da el eo et eu fa fi ga gl gu he hi
+  hr hu hy id is ka kk km kn lo lt lv mk mr ms mt my nb nl pl ro sk sl
+  sq sr sv sw ta th tr uk ur vi xh zu
+].freeze
+
+BAKE_LOCALES = (CORE_LOCALES + CONSUMER_LOCALES + PLURIMATH_LOCALES).uniq.freeze
 
 # The cldr-json release is consumed as the immutable release asset (the
 # repo's git tags lag the releases; the asset zip IS the release). The
@@ -218,7 +228,12 @@ end
 def bake_rbnf(locale)
   puts "rbnf/#{locale}.json"
   spellout_dir, spellout_path = inherited_rbnf(locale, "Spellout")
-  raise "no SpelloutRules for #{locale} (ladder #{locale_ladder(locale).join(' → ')})" unless spellout_path
+  # CLDR 49 carries no RBNF for a handful of main locales (bo, eu, nb
+  # and sr exist only as their no / sr-Latn data, xh, zu): the artifact
+  # is omitted for them — SPELLOUT fails loudly there (the loader's
+  # nil-locale law) while the number-symbols and calendar records still
+  # serve (the plurimath surface needs only the symbol set).
+  return nil unless spellout_path
 
   spellout = parse_rbnf_group(source(spellout_path))
   ordinal_path = inherited_rbnf(locale, "Ordinal")
@@ -360,7 +375,10 @@ end
 artifacts = {}
 artifacts["plural-rules.json"] = bake_plurals
 BAKE_LOCALES.each { |locale| artifacts["calendars/#{locale}.json"] = bake_calendar(locale) }
-BAKE_LOCALES.each { |locale| artifacts["rbnf/#{locale}.json"] = bake_rbnf(locale) }
+BAKE_LOCALES.each do |locale|
+  record = bake_rbnf(locale)
+  artifacts["rbnf/#{locale}.json"] = record if record
+end
 artifacts["list-patterns.json"] = bake_list_patterns
 artifacts["number-symbols.json"] = bake_number_symbols
 

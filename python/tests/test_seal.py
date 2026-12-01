@@ -24,6 +24,7 @@ from rhoella_cldr import (
     load_artifact,
     locales,
     manifest,
+    number_symbols,
     plural_rules,
     rbnf,
     verify,
@@ -46,9 +47,12 @@ def data_dir() -> str:
 def test_seal_verification_passes(data_dir):
     seal = manifest(data_dir)
     assert seal["cldr_release"] == "49.0.0"
-    assert verify(data_dir) == len(seal["artifacts"]) == 26
-    assert len(locales(data_dir)) == 12
+    assert verify(data_dir) == len(seal["artifacts"]) == 79
+    assert len(locales(data_dir)) == 38
     assert "en" in locales(data_dir) and "zh-Hant" in locales(data_dir)
+    # The plurimath migration set (rhoella-cldr#1) is baked.
+    for locale in ["sr-Cyrl-ME", "en-001", "en-IN", "en-US", "es-419", "pt-PT", "fr-CH"]:
+        assert locale in locales(data_dir), f"consumer locale {locale} not baked"
 
 
 def test_disk_inventory_matches_the_manifest(data_dir):
@@ -70,6 +74,22 @@ def test_exact_key_accessors_serve_verified_artifacts(data_dir):
     assert load_artifact("calendars/ja.json", data_dir)["locale"] == "ja"
 
 
+def test_number_symbols_accessor_serves_the_sealed_symbol_set(data_dir):
+    symbols = number_symbols(data_dir)["locales"]
+    assert symbols["en"]["symbols"]["decimal"] == "."
+    assert symbols["en"]["symbols"]["group"] == ","
+    assert symbols["en"]["minimum_grouping_digits"] == "1"
+    assert symbols["en"]["decimal_pattern"] == "#,##0.###"
+    # de: comma decimal, dot group; de-CH: ASCII apostrophe group (the CLDR 49 value).
+    assert symbols["de"]["symbols"]["decimal"] == ","
+    assert symbols["de-CH"]["symbols"]["group"] == "'"
+    # en-US is baked from its parent (CLDR's en IS US English).
+    assert symbols["en-US"]["symbols"]["decimal"] == "."
+    assert symbols["en-US"]["inherited_from"] == "en"
+    # One record per baked locale.
+    assert len(symbols) == 38
+
+
 def test_artifact_outside_the_manifest_raises_the_named_error(data_dir):
     with pytest.raises(CldrDataError, match=r"calendars/xx\.json.*not in the package manifest"):
         artifact_bytes(data_dir, "calendars/xx.json")
@@ -88,7 +108,7 @@ def test_tampered_byte_raises_the_named_checksum_error(data_dir):
         with pytest.raises(CldrDataError, match=r"checksum mismatch.*calendars/en\.json"):
             verify(scratch)
         # And the un-tampered tree still verifies (the caches are per directory).
-        assert verify(data_dir) == 26
+        assert verify(data_dir) == 79
     finally:
         shutil.rmtree(scratch)
 
@@ -101,10 +121,10 @@ def test_directory_without_a_manifest_is_broken_loudly(tmp_path):
 def test_environment_override_resolves(data_dir, monkeypatch):
     monkeypatch.setenv("RHOELLA_CLDR_DATA", data_dir)
     assert rhoella_cldr._resolve(None) == data_dir
-    assert verify() == 26
+    assert verify() == 79
 
 
 def test_packaged_default_and_version():
     # PATH mirrors Rhoella::Cldr::Data::PATH: the packaged data/ dir.
     assert rhoella_cldr.PATH.endswith("data")
-    assert rhoella_cldr.__version__ == "0.1.0"
+    assert rhoella_cldr.__version__ == "0.2.0"

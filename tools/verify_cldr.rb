@@ -72,6 +72,23 @@ end
               "#{MANIFEST['locales'].sort}"
 end
 
+# 4. Coherence: the number-symbols artifact carries exactly the baked
+#    locale set (the plurimath migration reads its symbols from here).
+unless MANIFEST["artifacts"].key?("number-symbols.json")
+  failures << "the manifest seals no \"number-symbols.json\" artifact"
+end
+if MANIFEST["artifacts"].key?("number-symbols.json")
+  begin
+    baked = JSON.parse(File.read(File.join(DATA_DIR, "number-symbols.json")))["locales"].keys.sort
+    if baked != MANIFEST["locales"].sort
+      failures << "number-symbols.json carries #{baked.inspect}, manifest locales are " \
+                  "#{MANIFEST['locales'].sort}"
+    end
+  rescue JSON::ParserError => e
+    failures << "number-symbols.json is malformed JSON: #{e.message}"
+  end
+end
+
 if failures.empty?
   warn "seal: #{MANIFEST['artifacts'].size} artifacts verify against the manifest " \
        "(CLDR #{MANIFEST['cldr_release']}; locales: #{MANIFEST['locales'].join(' ')})"

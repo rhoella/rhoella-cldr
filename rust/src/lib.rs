@@ -23,35 +23,7 @@ use std::collections::BTreeMap;
 /// everything else verifies against it.
 pub const MANIFEST_BYTES: &[u8] = include_bytes!("../data/manifest.json");
 
-/// The sealed artifacts, embedded at compile time: `(manifest key, bytes)`.
-pub const EMBEDDED: &[(&str, &[u8])] = &[
-    ("plural-rules.json", include_bytes!("../data/plural-rules.json")),
-    ("list-patterns.json", include_bytes!("../data/list-patterns.json")),
-    ("calendars/ar.json", include_bytes!("../data/calendars/ar.json")),
-    ("calendars/de.json", include_bytes!("../data/calendars/de.json")),
-    ("calendars/en.json", include_bytes!("../data/calendars/en.json")),
-    ("calendars/es.json", include_bytes!("../data/calendars/es.json")),
-    ("calendars/fr.json", include_bytes!("../data/calendars/fr.json")),
-    ("calendars/it.json", include_bytes!("../data/calendars/it.json")),
-    ("calendars/ja.json", include_bytes!("../data/calendars/ja.json")),
-    ("calendars/ko.json", include_bytes!("../data/calendars/ko.json")),
-    ("calendars/pt.json", include_bytes!("../data/calendars/pt.json")),
-    ("calendars/ru.json", include_bytes!("../data/calendars/ru.json")),
-    ("calendars/zh.json", include_bytes!("../data/calendars/zh.json")),
-    ("calendars/zh-Hant.json", include_bytes!("../data/calendars/zh-Hant.json")),
-    ("rbnf/ar.json", include_bytes!("../data/rbnf/ar.json")),
-    ("rbnf/de.json", include_bytes!("../data/rbnf/de.json")),
-    ("rbnf/en.json", include_bytes!("../data/rbnf/en.json")),
-    ("rbnf/es.json", include_bytes!("../data/rbnf/es.json")),
-    ("rbnf/fr.json", include_bytes!("../data/rbnf/fr.json")),
-    ("rbnf/it.json", include_bytes!("../data/rbnf/it.json")),
-    ("rbnf/ja.json", include_bytes!("../data/rbnf/ja.json")),
-    ("rbnf/ko.json", include_bytes!("../data/rbnf/ko.json")),
-    ("rbnf/pt.json", include_bytes!("../data/rbnf/pt.json")),
-    ("rbnf/ru.json", include_bytes!("../data/rbnf/ru.json")),
-    ("rbnf/zh.json", include_bytes!("../data/rbnf/zh.json")),
-    ("rbnf/zh-Hant.json", include_bytes!("../data/rbnf/zh-Hant.json")),
-];
+include!(concat!(env!("OUT_DIR"), "/embedded.rs"));
 
 /// One manifest entry: the artifact's sha256 and byte size.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -238,6 +210,14 @@ pub fn plural_rules() -> Result<serde_json::Value, CldrDataError> {
 /// The whole list-patterns artifact (per-locale listPattern standard/or/unit types).
 pub fn list_patterns() -> Result<serde_json::Value, CldrDataError> {
     load("list-patterns.json")
+}
+
+/// The whole number-symbols artifact (rhoella-cldr#1): per locale the
+/// latn symbol set (decimal, group, plusSign, minusSign, percentSign),
+/// the locale's DEFAULT numbering-system id, minimumGroupingDigits and
+/// the standard decimal format pattern.
+pub fn number_symbols() -> Result<serde_json::Value, CldrDataError> {
+    load("number-symbols.json")
 }
 
 fn hex(digest: &[u8]) -> String {

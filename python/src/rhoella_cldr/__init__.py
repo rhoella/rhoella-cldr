@@ -21,7 +21,7 @@ import os
 from importlib.resources import files as _resource_files
 from typing import Any, Optional
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "PATH",
@@ -32,6 +32,7 @@ __all__ = [
     "load_artifact",
     "locales",
     "manifest",
+    "number_symbols",
     "plural_rules",
     "rbnf",
     "verify",
@@ -165,3 +166,11 @@ def plural_rules(data_path: Optional[str] = None) -> Any:
 def list_patterns(data_path: Optional[str] = None) -> Any:
     """The whole list-patterns artifact (per-locale listPattern standard/or/unit types)."""
     return load_artifact("list-patterns.json", data_path)
+
+
+def number_symbols(data_path: Optional[str] = None) -> Any:
+    """The whole number-symbols artifact (rhoella-cldr#1): per locale the
+    latn symbol set (decimal, group, plusSign, minusSign, percentSign),
+    the locale's DEFAULT numbering-system id, minimumGroupingDigits and
+    the standard decimal format pattern."""
+    return load_artifact("number-symbols.json", data_path)

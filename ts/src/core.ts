@@ -177,6 +177,16 @@ export function listPatterns(dir: string): unknown {
 }
 
 /**
+ * The whole number-symbols artifact (rhoella-cldr#1): per locale the
+ * latn symbol set (decimal, group, plusSign, minusSign, percentSign),
+ * the locale's DEFAULT numbering-system id, minimumGroupingDigits and
+ * the standard decimal format pattern.
+ */
+export function numberSymbols(dir: string): unknown {
+  return loadArtifact(dir, "number-symbols.json");
+}
+
+/**
  * Binds the core to an entry's data-directory resolver: the entry
  * supplies the anchor (its compiled module location), and gets back
  * the public accessor API whose every method accepts the explicit
@@ -194,6 +204,7 @@ export function createApi(resolver: (explicit?: string) => string) {
     rbnf: (locale: string, opts?: DataDir): unknown | null => rbnf(resolver(opts?.dir), locale),
     pluralRules: (opts?: DataDir): unknown => pluralRules(resolver(opts?.dir)),
     listPatterns: (opts?: DataDir): unknown => listPatterns(resolver(opts?.dir)),
+    numberSymbols: (opts?: DataDir): unknown => numberSymbols(resolver(opts?.dir)),
   };
 }
 

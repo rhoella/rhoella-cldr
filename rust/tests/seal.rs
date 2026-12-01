@@ -4,20 +4,28 @@
 
 use rhoella_cldr::{
     artifact_bytes, artifact_names, calendar, list_patterns, load, locales, manifest,
-    plural_rules, rbnf, verify, verify_bytes, CldrDataError,
+    number_symbols, plural_rules, rbnf, verify, verify_bytes, CldrDataError,
 };
 
 #[test]
 fn seal_verification_passes() {
     let seal = manifest().expect("the manifest parses");
     assert_eq!(seal.cldr_release, "49.0.0");
-    assert_eq!(seal.locales.len(), 12);
+    assert_eq!(seal.locales.len(), 38);
     assert!(seal.locales.contains(&"en".to_string()));
     assert!(seal.locales.contains(&"zh-Hant".to_string()));
+    // The plurimath migration set (rhoella-cldr#1) is baked.
+    for locale in ["sr-Cyrl-ME", "en-001", "en-IN", "en-US", "es-419", "pt-PT", "fr-CH"] {
+        assert!(
+            seal.locales.contains(&locale.to_string()),
+            "consumer locale {} not baked",
+            locale
+        );
+    }
     let count = verify().expect("every artifact verifies");
     assert_eq!(count, seal.artifacts.len());
-    assert_eq!(count, 26);
-    assert_eq!(locales().expect("locales").len(), 12);
+    assert_eq!(count, 79);
+    assert_eq!(locales().expect("locales").len(), 38);
 }
 
 #[test]
@@ -59,6 +67,23 @@ fn exact_key_accessors_serve_verified_artifacts() {
     assert_eq!(lists["locales"]["en"]["types"]["standard"]["end"], "{0}, and {1}");
     let ja = load("calendars/ja.json").expect("verified");
     assert_eq!(ja["locale"], "ja");
+}
+
+#[test]
+fn number_symbols_accessor_serves_the_sealed_symbol_set() {
+    let symbols = number_symbols().expect("verified");
+    let locales = symbols["locales"].as_object().expect("per-locale records");
+    assert_eq!(locales.len(), 38);
+    assert_eq!(symbols["locales"]["en"]["symbols"]["decimal"], ".");
+    assert_eq!(symbols["locales"]["en"]["symbols"]["group"], ",");
+    assert_eq!(symbols["locales"]["en"]["minimum_grouping_digits"], "1");
+    assert_eq!(symbols["locales"]["en"]["decimal_pattern"], "#,##0.###");
+    // de: comma decimal, dot group; de-CH: ASCII apostrophe group (the CLDR 49 value).
+    assert_eq!(symbols["locales"]["de"]["symbols"]["decimal"], ",");
+    assert_eq!(symbols["locales"]["de-CH"]["symbols"]["group"], "'");
+    // en-US is baked from its parent (CLDR's en IS US English).
+    assert_eq!(symbols["locales"]["en-US"]["symbols"]["decimal"], ".");
+    assert_eq!(symbols["locales"]["en-US"]["inherited_from"], "en");
 }
 
 #[test]

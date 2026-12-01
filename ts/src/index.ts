@@ -12,7 +12,7 @@ const here = fileURLToPath(import.meta.url);
 
 const api = createApi((explicit?: string) => resolveDataDir(here, explicit));
 
-export const { artifactsPath, manifest, loadArtifact, artifactBytes, verify, locales, calendar, rbnf, pluralRules, listPatterns } = api;
+export const { artifactsPath, manifest, loadArtifact, artifactBytes, verify, locales, calendar, rbnf, pluralRules, listPatterns, numberSymbols } = api;
 
 export { CldrDataError } from "./core.js";
 export type { Seal, CldrManifest, DataDir } from "./core.js";

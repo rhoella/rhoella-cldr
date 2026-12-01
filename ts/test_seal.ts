@@ -20,6 +20,7 @@ import {
   loadArtifact,
   locales,
   manifest,
+  numberSymbols,
   pluralRules,
   rbnf,
   verify,
@@ -41,6 +42,14 @@ interface PluralRulesArtifact {
 interface ListPatternsArtifact {
   locales?: Record<string, { types?: Record<string, Record<string, string>> }>;
 }
+interface NumberSymbolsArtifact {
+  locales?: Record<string, {
+    symbols?: Record<string, string>;
+    minimum_grouping_digits?: string;
+    decimal_pattern?: string;
+    inherited_from?: string;
+  }>;
+}
 
 test("artifactsPath resolves to the real sealed package directory", () => {
   const dir = artifactsPath();
@@ -54,8 +63,12 @@ test("seal verification passes: every manifest artifact loads and verifies", () 
   assert.strictEqual(count, Object.keys(seal.artifacts).length);
   // The baked release and locale set are present.
   assert.strictEqual(seal.cldr_release, "49.0.0");
-  assert.strictEqual(seal.locales.length, 12);
+  assert.strictEqual(seal.locales.length, 38);
   assert.ok(seal.locales.includes("en") && seal.locales.includes("zh-Hant"));
+  // The plurimath migration set (rhoella-cldr#1) is baked.
+  for (const locale of ["sr-Cyrl-ME", "en-001", "en-IN", "en-US", "es-419", "pt-PT", "fr-CH"]) {
+    assert.ok(seal.locales.includes(locale), `consumer locale ${locale} not baked`);
+  }
   assert.deepStrictEqual(locales(), seal.locales);
 });
 
@@ -93,6 +106,22 @@ test("the exact-key accessors serve verified, parsed artifacts", () => {
   assert.strictEqual(loaded.locale, "ja");
 });
 
+test("the number-symbols accessor serves the sealed symbol set (rhoella-cldr#1)", () => {
+  const symbols = numberSymbols() as NumberSymbolsArtifact;
+  assert.strictEqual(symbols.locales?.en?.symbols?.decimal, ".");
+  assert.strictEqual(symbols.locales?.en?.symbols?.group, ",");
+  assert.strictEqual(symbols.locales?.en?.minimum_grouping_digits, "1");
+  assert.strictEqual(symbols.locales?.en?.decimal_pattern, "#,##0.###");
+  // de: comma decimal, dot group; de-CH: ASCII apostrophe group (the CLDR 49 value).
+  assert.strictEqual(symbols.locales?.de?.symbols?.decimal, ",");
+  assert.strictEqual(symbols.locales?.["de-CH"]?.symbols?.group, "'");
+  // en-US is baked from its parent (CLDR's en IS US English).
+  assert.strictEqual(symbols.locales?.["en-US"]?.symbols?.decimal, ".");
+  assert.strictEqual(symbols.locales?.["en-US"]?.inherited_from, "en");
+  // One record per baked locale.
+  assert.strictEqual(Object.keys(symbols.locales ?? {}).length, 38);
+});
+
 test("an artifact outside the manifest raises the named error", () => {
   assert.throws(() => loadArtifact("calendars/xx.json"), (err) => {
     assert.ok(err instanceof CldrDataError, `expected CldrDataError, got ${err?.constructor?.name}`);
@@ -120,7 +149,7 @@ test("a tampered byte raises the named checksum error naming the artifact", () =
       return true;
     });
     // And the un-tampered tree still verifies (the caches are per directory).
-    assert.strictEqual(verify(), 26);
+    assert.strictEqual(verify(), 79);
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
   }

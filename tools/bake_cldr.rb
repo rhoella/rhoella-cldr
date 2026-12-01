@@ -32,6 +32,13 @@
 #                            surfaces for this locale
 #   list-patterns.json       per-locale listPattern types standard/or/unit
 #                            (start/middle/end/"2" pairs)
+#   number-symbols.json      per-locale number-SYMBOL set (rhoella-cldr#1):
+#                            the latn symbols (decimal, group, plusSign,
+#                            minusSign, percentSign), the locale's DEFAULT
+#                            numbering-system id, minimumGroupingDigits and
+#                            the standard decimal format pattern
+#                            ("#,##0.###") — the plurimath migration's
+#                            reader surface
 #   manifest.json            the seal: the release pin + sha256 per
 #                            artifact; the loader verifies every read
 #                            against it
@@ -42,9 +49,32 @@ require "json"
 require "net/http"
 
 # ---------------------------------------------------------------------------
-# The pins and the locale set (ONE place; extend LOCALES and re-bake to add).
+# The pins and the locale set. BAKE_LOCALES is THE checked-in constant:
+# extend a group below (or add a group) and re-bake — every per-locale
+# artifact widens with it. Two named groups:
+#   CORE_LOCALES     the audited engine surface the package shipped from
+#                    its first release (en ja zh zh-Hant fr de es ru ar
+#                    ko it pt)
+#   CONSUMER_LOCALES the plurimath number-symbols migration set
+#                    (rhoella-cldr#1): plurimath's 27 BCP-47 table
+#                    locales, plus en-US — the Fluent default locale,
+#                    which CLDR carries as plain "en" (US English IS en)
+# Subtag locales without their own CLDR files serve their parent's
+# through the inheritance ladder (the artifact records inherited_from).
 # ---------------------------------------------------------------------------
 CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.0.0")
+
+CORE_LOCALES = %w[en ja zh zh-Hant fr de es ru ar ko it pt].freeze
+
+CONSUMER_LOCALES = %w[
+  sr-Cyrl-ME sr-Latn-ME
+  en-001 en-150 en-AU en-CA en-GB en-IE en-IN en-NZ en-SG en-US en-ZA
+  pt-PT nl-BE
+  it-CH fr-BE fr-CA fr-CH de-AT de-CH
+  es-419 es-AR es-CO es-MX es-US
+].freeze
+
+BAKE_LOCALES = (CORE_LOCALES + CONSUMER_LOCALES).uniq.freeze
 
 # The cldr-json release is consumed as the immutable release asset (the
 # repo's git tags lag the releases; the asset zip IS the release). The
@@ -53,8 +83,6 @@ CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.0.0")
 # offline after the first fetch.
 CLDR_ZIP_URL = "https://github.com/unicode-org/cldr-json/releases/download/" \
                "#{CLDR_RELEASE}/cldr-#{CLDR_RELEASE}-json-full.zip"
-
-LOCALES = %w[en ja zh zh-Hant fr de es ru ar ko it pt].freeze
 
 # The ruleset that serves each surface, per locale, resolved at bake time
 # and recorded in rbnf/<locale>.json "roles" so the engine follows the
@@ -107,15 +135,35 @@ def source(path)
 end
 
 def cldr_dir(locale) = locale.tr("-", "_")
-def dir_locale(dir) = dir.tr("_", "-")
 
-# Directory conventions differ per package (dates/misc use hyphens,
-# rbnf uses underscores) — probe candidate paths in order.
-def source_any(*candidates)
-  found = candidates.find { |candidate| File.exist?(File.join(TREE, candidate)) }
-  raise "missing in release: #{candidates.first}" unless found
+# The CLDR inheritance ladder for a locale id: the full id, then subtags
+# stripped from the right ("en-US" → "en"; "zh-Hant-TW" → "zh-Hant" →
+# "zh") — the same ladder the engine's locale resolution walks.
+def locale_ladder(locale)
+  parts = locale.split("-")
+  parts.length.downto(1).map { |n| parts[0...n].join("-") }
+end
 
-  source(found)
+# The first ladder entry carrying a cldr-json main/<locale>/<file>, as
+# [ladder_locale, path] (JSON packages key directories with hyphens).
+def inherited_json(locale, package, file)
+  locale_ladder(locale).each do |candidate|
+    path = "cldr-#{package}-full/main/#{candidate}/#{file}"
+    return [candidate, path] if File.exist?(File.join(TREE, path))
+  end
+  raise "missing in release: cldr-#{package}-full/main/#{locale}/#{file} " \
+        "(inheritance ladder: #{locale_ladder(locale).join(' → ')})"
+end
+
+# The first ladder entry carrying an rbnf rule-text file (the rbnf
+# package keys directories with underscores), as [ladder_locale, path],
+# or nil when the whole ladder lacks it (OrdinalRules is optional).
+def inherited_rbnf(locale, group)
+  locale_ladder(locale).each do |candidate|
+    path = "cldr-rbnf/rbnf/#{cldr_dir(candidate)}-#{group}Rules.txt"
+    return [candidate, path] if File.exist?(File.join(TREE, path))
+  end
+  nil
 end
 
 def write_json(path, data, pretty: false)
@@ -169,22 +217,18 @@ end
 
 def bake_rbnf(locale)
   puts "rbnf/#{locale}.json"
-  group_path = lambda do |group|
-    dir = cldr_dir(locale)
-    "cldr-rbnf/rbnf/#{dir}-#{group}Rules.txt"
-  end
-  spellout = parse_rbnf_group(source_any(group_path.call("Spellout")))
-  ordinal = if File.exist?(File.join(TREE, group_path.call("Ordinal")))
-    parse_rbnf_group(source(group_path.call("Ordinal")))
-  else
-    {}
-  end
+  spellout_dir, spellout_path = inherited_rbnf(locale, "Spellout")
+  raise "no SpelloutRules for #{locale} (ladder #{locale_ladder(locale).join(' → ')})" unless spellout_path
+
+  spellout = parse_rbnf_group(source(spellout_path))
+  ordinal_path = inherited_rbnf(locale, "Ordinal")
+  ordinal = ordinal_path && ordinal_path[0] == spellout_dir ? parse_rbnf_group(source(ordinal_path[1])) : {}
 
   cardinal_role = resolve_cardinal_role(spellout)
   ordinal_role = resolve_ordinal_role(spellout, ordinal)
   raise "no cardinal role for #{locale}" unless cardinal_role
 
-  {
+  record = {
     "cldr_release" => CLDR_RELEASE,
     "locale" => locale,
     "roles" => {
@@ -196,6 +240,8 @@ def bake_rbnf(locale)
     "SpelloutRules" => spellout,
     "OrdinalRules" => ordinal,
   }
+  record["inherited_from"] = spellout_dir unless spellout_dir == locale
+  record
 end
 
 # ---------------------------------------------------------------------------
@@ -236,12 +282,9 @@ end
 
 def bake_calendar(locale)
   puts "calendars/#{locale}.json"
-  ca_path = lambda do |dir|
-    "cldr-dates-full/main/#{dir}/ca-gregorian.json"
-  end
-  gregorian = JSON.parse(source_any(ca_path.call(locale), ca_path.call(cldr_dir(locale))))
-                   .dig("main", dir_locale(cldr_dir(locale)), "dates", "calendars", "gregorian")
-  {
+  found, path = inherited_json(locale, "dates", "ca-gregorian.json")
+  gregorian = JSON.parse(source(path)).dig("main", found, "dates", "calendars", "gregorian")
+  record = {
     "cldr_release" => CLDR_RELEASE,
     "locale" => locale,
     "gregorian" => {
@@ -250,28 +293,65 @@ def bake_calendar(locale)
       "dayPeriods" => keep_contexts(gregorian["dayPeriods"], DAY_PERIOD_CONTEXTS),
     },
   }
+  record["inherited_from"] = found unless found == locale
+  record
 end
 
 # ---------------------------------------------------------------------------
 # List patterns: listPatterns.json per locale, the base types only.
 # ---------------------------------------------------------------------------
+def bake_list_pattern(locale)
+  found, path = inherited_json(locale, "misc", "listPatterns.json")
+  src = JSON.parse(source(path)).dig("main", found, "listPatterns")
+  baked = LIST_TYPES.filter_map do |cldr_type, type|
+    pair = src[cldr_type]&.slice("start", "middle", "end", "2")
+    [type, pair] if pair
+  end.to_h
+  raise "no listPatterns for #{locale}" if baked.empty?
+
+  record = { "cldr_release" => CLDR_RELEASE, "locale" => locale, "types" => baked }
+  record["inherited_from"] = found unless found == locale
+  record
+end
+
 def bake_list_patterns
   puts "list-patterns.json"
-  patterns = LOCALES.to_h do |locale|
-    lp_path = lambda do |dir|
-      "cldr-misc-full/main/#{dir}/listPatterns.json"
-    end
-    src = JSON.parse(source_any(lp_path.call(locale), lp_path.call(cldr_dir(locale))))
-              .dig("main", dir_locale(cldr_dir(locale)), "listPatterns")
-    baked = LIST_TYPES.filter_map do |cldr_type, type|
-      pair = src[cldr_type]&.slice("start", "middle", "end", "2")
-      [type, pair] if pair
-    end.to_h
-    raise "no listPatterns for #{locale}" if baked.empty?
-
-    [locale, { "cldr_release" => CLDR_RELEASE, "locale" => locale, "types" => baked }]
+  patterns = BAKE_LOCALES.to_h do |locale|
+    [locale, bake_list_pattern(locale)]
   end
   { "cldr_release" => CLDR_RELEASE, "locales" => patterns }
+end
+
+# ---------------------------------------------------------------------------
+# Number symbols (rhoella-cldr#1): per locale, the numbers.json record
+# for the latn numbering system — the symbol set the Fluent NUMBER
+# surface formats with (decimal, group, plusSign, minusSign,
+# percentSign) — plus the locale's DEFAULT numbering-system id (CLDR
+# releases move it: ar is arab in some, latn in others),
+# minimumGroupingDigits (the grouping-suppression policy: primary group
+# shows only from primarySize + this many integer digits) and the
+# standard decimal format pattern ("#,##0.###").
+# ---------------------------------------------------------------------------
+def bake_number_symbols
+  puts "number-symbols.json"
+  symbols = BAKE_LOCALES.to_h do |locale|
+    found, path = inherited_json(locale, "numbers", "numbers.json")
+    numbers = JSON.parse(source(path)).dig("main", found, "numbers")
+    latn = numbers["symbols-numberSystem-latn"]
+    raise "no latn symbols for #{locale}" unless latn
+
+    record = {
+      "cldr_release" => CLDR_RELEASE,
+      "locale" => locale,
+      "default_numbering_system" => numbers["defaultNumberingSystem"],
+      "symbols" => latn.slice("decimal", "group", "plusSign", "minusSign", "percentSign"),
+      "minimum_grouping_digits" => numbers["minimumGroupingDigits"],
+      "decimal_pattern" => numbers.dig("decimalFormats-numberSystem-latn", "standard"),
+    }
+    record["inherited_from"] = found unless found == locale
+    [locale, record]
+  end
+  { "cldr_release" => CLDR_RELEASE, "locales" => symbols }
 end
 
 # ---------------------------------------------------------------------------
@@ -279,14 +359,15 @@ end
 # ---------------------------------------------------------------------------
 artifacts = {}
 artifacts["plural-rules.json"] = bake_plurals
-LOCALES.each { |locale| artifacts["calendars/#{locale}.json"] = bake_calendar(locale) }
-LOCALES.each { |locale| artifacts["rbnf/#{locale}.json"] = bake_rbnf(locale) }
+BAKE_LOCALES.each { |locale| artifacts["calendars/#{locale}.json"] = bake_calendar(locale) }
+BAKE_LOCALES.each { |locale| artifacts["rbnf/#{locale}.json"] = bake_rbnf(locale) }
 artifacts["list-patterns.json"] = bake_list_patterns
+artifacts["number-symbols.json"] = bake_number_symbols
 
 data_dir = File.expand_path("../data", __dir__)
 manifest = {
   "cldr_release" => CLDR_RELEASE,
-  "locales" => LOCALES,
+  "locales" => BAKE_LOCALES,
   "artifacts" => artifacts.to_h do |path, data|
     full = File.join(data_dir, path)
     write_json(full, data)

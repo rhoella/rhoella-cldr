@@ -11,7 +11,7 @@ import { createApi, resolveDataDir } from "./core.js";
 const api = createApi((explicit?: string) =>
   resolveDataDir(path.join(__dirname, "index.cjs"), explicit));
 
-export const { artifactsPath, manifest, loadArtifact, artifactBytes, verify, locales, calendar, rbnf, pluralRules, listPatterns } = api;
+export const { artifactsPath, manifest, loadArtifact, artifactBytes, verify, locales, calendar, rbnf, pluralRules, listPatterns, numberSymbols } = api;
 
 export { CldrDataError } from "./core.js";
 export type { Seal, CldrManifest, DataDir } from "./core.js";

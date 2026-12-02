@@ -54,6 +54,10 @@ module Collation
     # the codepoint-array path: normalized (NFD applies canonical
     # reordering — the UCA test file deliberately contains unreordered
     # combining sequences that must compare equal to their reordered form)
+    # combining-class provider, injectable (the gate supplies the
+    # oracle's; production supplies the dictionaries-baked table)
+    attr_accessor :combining_class
+
     def elements_cps(cps)
       els = []
       cps = cps.pack("U*").unicode_normalize(:nfd).each_codepoint.to_a
@@ -65,8 +69,32 @@ module Collation
           seq = k.split(" ").map { |h| h.hex }
           next unless seq.length <= cps.length - i && cps[i, seq.length] == seq
 
-          els.concat(@table[k])
-          i += seq.length
+          # the ICU/tr10 §4.2 prefix + non-starter rule: extend the
+          # contraction across FOLLOWING non-starters (skipping
+          # intervening ones), blocked when a starter or an already-used
+          # combining class appears
+          key = k
+          j = i + seq.length
+          used = {}
+          while j < cps.length
+            cp_j = cps[j]
+            ccc = @combining_class ? @combining_class.call(cp_j) : 0
+            break if ccc.zero? || used[ccc]
+
+            used[ccc] = true
+            if (longer = @table["#{key} #{cp_j.to_s(16)}"])
+              key = "#{key} #{cp_j.to_s(16)}"
+              j += 1
+            else
+              # no continuation at this non-starter: LEAVE it unconsumed
+              # (ICU breaks the contraction chain here — the outer loop
+              # then weighs the non-starter separately)
+              break
+            end
+          end
+
+          els.concat(@table[key])
+          i = j
           matched = true
           break
         end
@@ -75,10 +103,11 @@ module Collation
         cp = cps[i]
         if (entry = @table[cp.to_s(16)])
           els.concat(entry)
+          i += 1
         else
           els.concat(Collation.implicit_weights(cp))
+          i += 1
         end
-        i += 1
       end
       els
     end

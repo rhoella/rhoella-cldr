@@ -16,6 +16,14 @@ test_file = ARGV[0] ||
             File.expand_path("../.collation-work/CollationTest/CollationTest_NON_IGNORABLE_SHORT.txt", __dir__)
 root = JSON.parse(File.read(File.expand_path("../data/collation/root.json", __dir__)))
 comparator = Collation::Comparator.new(root)
+# the combining-class provider for the gate: the oracle bundle's
+# CodePoint metadata (throwaway; production bakes the ccc table)
+if ENV["ORACLE_GEM"] # gate B with the oracle's ccc metadata
+  require "twitter_cldr"
+  comparator.combining_class = ->(cp) {
+    TwitterCldr::Shared::CodePoint.get(cp)&.combining_class.to_i
+  }
+end
 
 # group boundaries (blank lines) reset the ordering — within-group
 # consecutive pairs must be non-decreasing; cross-group pairs carry no

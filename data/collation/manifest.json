@@ -3,8 +3,8 @@
   "uca_version": "16.0.0",
   "artifacts": {
     "root.json": {
-      "sha256": "e993b0d49974cc27fd85461cba4b20ca33e9d9d4beb0106ccb8342ca924384ae",
-      "bytes": 4652128
+      "sha256": "87f3e396cff679cd1a4deb404400731a6f9e8d67cf1c2eae0310cf538c97f269",
+      "bytes": 6190545
     }
   }
 }

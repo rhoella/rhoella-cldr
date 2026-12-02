@@ -60,8 +60,65 @@ def write_sealed(name, payload)
   { "sha256" => Digest::SHA256.file(path).hexdigest, "bytes" => File.size(path) }
 end
 
+# ---------------------------------------------------------------------------
+# 3. the combining classes: UCD UnicodeData.txt (field 3) → { hex: ccc }
+#    for every codepoint with ccc != 0. The contraction matcher needs the
+#    classes of ARBITRARY input marks, so production carries the table in
+#    the sealed data instead of an engine-side UCD dependency.
+# ---------------------------------------------------------------------------
+UCD_URL = "https://www.unicode.org/Public/#{UCA_VERSION}.0.0/ucd/UnicodeData.txt"
+
+def combining_classes
+  path = File.join(CACHE, "UnicodeData.txt")
+  unless File.exist?(path)
+    raise "missing #{path} — fetch it once (curl #{UCD_URL}) and keep it in the cache; CI never downloads"
+  end
+
+  classes = {}
+  File.foreach(path) do |line|
+    fields = line.split(";")
+    ccc = fields[3].to_i
+    classes[fields[0].hex.to_s(16)] = ccc unless ccc.zero?
+  end
+  classes
+end
+
+# the UCD assigned ranges (Table 16's implicit rows are "Assigned code
+# points" per block — assignment-boundary cps like the unassigned
+# U+3400 go to the Unassigned row). Singles + First>/Last> sentinel
+# pairs; surrogates and noncharacters are absent by construction.
+def assigned_ranges
+  path = File.join(CACHE, "UnicodeData.txt")
+  ranges = []
+  pending = nil
+  File.foreach(path) do |line|
+    fields = line.split(";")
+    cp = fields[0].hex
+    name = fields[1]
+    if name.include?(", First>")
+      pending = cp
+    elsif name.include?(", Last>")
+      ranges << [pending, cp] if pending
+      pending = nil
+    else
+      if pending
+        ranges << [pending, cp - 1] if cp > pending
+        pending = nil
+      end
+      ranges << [cp, cp]
+    end
+  end
+  ranges
+end
+
 root = parse_allkeys(File.join(CACHE, "allkeys.txt"))
 raise "allkeys parsed empty" if root.empty?
+
+ccc = combining_classes
+raise "combining classes parsed empty" if ccc.empty?
+
+assigned = assigned_ranges
+raise "assigned ranges parsed empty" if assigned.empty?
 
 manifest = {
   "cldr_release" => CLDR_RELEASE,
@@ -71,8 +128,19 @@ manifest = {
       "uca_version" => UCA_VERSION,
       "cldr_release" => CLDR_RELEASE,
       "weights" => root,
+      "combining_classes" => ccc,
+      "assigned_ranges" => assigned,
     }),
   },
 }
 File.write(File.join(DATA, "manifest.json"), JSON.pretty_generate(manifest) << "\n")
-puts "baked root: #{root.size} codepoint/sequence entries (UCA #{UCA_VERSION}, CLDR #{CLDR_RELEASE})"
+
+# seal the collation artifacts into the package manifest the engines
+# verify against (merge; bake_cldr.rb owns the other entries)
+pkg_manifest_path = File.expand_path("data/manifest.json", Dir.pwd)
+pkg_manifest = JSON.parse(File.read(pkg_manifest_path))
+pkg_manifest["artifacts"].merge!(manifest["artifacts"].transform_keys { |k| "collation/#{k}" })
+File.write(pkg_manifest_path, JSON.pretty_generate(pkg_manifest) << "\n")
+
+puts "baked root: #{root.size} codepoint/sequence entries, #{ccc.size} combining classes " \
+     "(UCA #{UCA_VERSION}, CLDR #{CLDR_RELEASE})"

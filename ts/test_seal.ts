@@ -150,7 +150,7 @@ test("a tampered byte raises the named checksum error naming the artifact", () =
       return true;
     });
     // And the un-tampered tree still verifies (the caches are per directory).
-    assert.strictEqual(verify(), 189);
+    assert.strictEqual(verify(), 191);
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
   }

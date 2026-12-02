@@ -136,10 +136,16 @@ manifest = {
 File.write(File.join(DATA, "manifest.json"), JSON.pretty_generate(manifest) << "\n")
 
 # seal the collation artifacts into the package manifest the engines
-# verify against (merge; bake_cldr.rb owns the other entries)
+# verify against (merge; bake_cldr.rb owns the other entries) — the
+# collation-local manifest.json seals too: the inventory check demands
+# every data/**/*.json file be listed
 pkg_manifest_path = File.expand_path("data/manifest.json", Dir.pwd)
 pkg_manifest = JSON.parse(File.read(pkg_manifest_path))
 pkg_manifest["artifacts"].merge!(manifest["artifacts"].transform_keys { |k| "collation/#{k}" })
+pkg_manifest["artifacts"]["collation/manifest.json"] = {
+  "sha256" => Digest::SHA256.file(File.join(DATA, "manifest.json")).hexdigest,
+  "bytes" => File.size(File.join(DATA, "manifest.json")),
+}
 File.write(pkg_manifest_path, JSON.pretty_generate(pkg_manifest) << "\n")
 
 puts "baked root: #{root.size} codepoint/sequence entries, #{ccc.size} combining classes " \

@@ -58,7 +58,7 @@ def test_seal_verification_passes(data_dir):
 def test_disk_inventory_matches_the_manifest(data_dir):
     seal = manifest(data_dir)
     on_disk = sorted(
-        str(p.relative_to(data_dir)) for p in Path(data_dir).rglob("*.json") if p.name != "manifest.json"
+        str(p.relative_to(data_dir)) for p in Path(data_dir).rglob("*.json") if str(p.relative_to(data_dir)) != "manifest.json"
     )
     assert on_disk == sorted(seal["artifacts"])
     for locale in seal["locales"]:

@@ -35,29 +35,35 @@ module Collation
 
     def initialize(root_json)
       @table = root_json["weights"]
-      # contraction keys sorted longest-first for greedy matching
+      # contraction keys indexed by FIRST codepoint, longest-first —
+      # the greedy match then scans only that bucket
       @sequences = @table.keys.select { |k| k.include?(" ") }
-                           .sort_by { |k| -k.count(" ") }
-      @sequence_set = Set.new(@sequences.map { |k| k.split(" ").map { |h| h.hex } })
+                         .group_by { |k| k.split(" ").first.hex }
+                         .transform_values { |ks| ks.sort_by { |k| -k.count(" ") } }
+    end
+
+    def sequences_for(cp)
+      @sequences[cp] || []
     end
 
     # the collation elements for one string (normalized input)
     def elements(str)
+      elements_cps(str.unicode_normalize(:nfd).each_codepoint.to_a)
+    end
+
+    # the codepoint-array path: normalized (NFD applies canonical
+    # reordering — the UCA test file deliberately contains unreordered
+    # combining sequences that must compare equal to their reordered form)
+    def elements_cps(cps)
       els = []
-      cps = str.each_codepoint.to_a
+      cps = cps.pack("U*").unicode_normalize(:nfd).each_codepoint.to_a
       i = 0
       while i < cps.length
         matched = false
-        # greedy longest-contraction match
-        [@sequence_set.max_by(&:length) || []].clear if false
-        candidates = @sequences.select do |k|
-          seq = k.split(" ").map { |h| h.hex }
-          seq.length <= cps.length - i && cps[i, seq.length] == seq
-        end
-        candidates = candidates.sort_by { |k| -k.count(" ") }
+        candidates = sequences_for(cps[i])
         candidates.each do |k|
           seq = k.split(" ").map { |h| h.hex }
-          next unless cps[i, seq.length] == seq
+          next unless seq.length <= cps.length - i && cps[i, seq.length] == seq
 
           els.concat(@table[k])
           i += seq.length
@@ -79,21 +85,28 @@ module Collation
 
     # the UCA sort key: primaries | 0x01 | secondaries | 0x01 | tertiaries
     def sort_key(str)
-      els = elements(str)
+      sort_key_cps(str.each_codepoint.to_a)
+    end
+
+    def sort_key_cps(cps)
+      els = elements_cps(cps)
       key = +""
       [0, 1, 2].each do |level|
         field = %w[p s t][level]
         els.each do |el|
           w = el[field]
           next if w.zero? # zero = ignorable at this level, no byte
-          # variable-length: <=0xFF one byte; >0xFF two bytes big-endian
+          # variable-length with the shifted two-byte form: 1-byte
+          # weights carry high byte 0x01, 2-byte weights hi+1 (>= 0x02)
+          # — every 2-byte form sorts above every 1-byte form (the
+          # zero-low-byte weights, e.g. secondary 0x0100, stay ordered)
           if w > 0xFFFF
             lead = 0xE000 + ((w - 0x10000) >> 8)
             key << [lead].pack("n") << [0xFF].pack("n") << [(w & 0xFF) + 1].pack("n")
           elsif w > 0xFF
-            key << [w].pack("n")
+            key << [(w >> 8) + 1].pack("C") << [w & 0xFF].pack("C")
           else
-            key << [w].pack("C")
+            key << [1].pack("C") << [w].pack("C")
           end
         end
         key << [1].pack("C") # the level separator
@@ -104,6 +117,10 @@ module Collation
 
     def compare(a, b)
       sort_key(a) <=> sort_key(b)
+    end
+
+    def compare_cps(a, b)
+      sort_key_cps(a) <=> sort_key_cps(b)
     end
 
     def sort(strings)

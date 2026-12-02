@@ -35,7 +35,7 @@ fn collect_json(root: &std::path::Path, dir: &std::path::Path, names: &mut Vec<S
         if path.is_dir() {
             collect_json(root, &path, names);
         } else if path.extension().and_then(|e| e.to_str()) == Some("json")
-            && path.file_name().and_then(|f| f.to_str()) != Some("manifest.json")
+            && path != root.join("manifest.json") // the seal itself, not an artifact
         {
             names.push(
                 path.strip_prefix(root)

@@ -10,11 +10,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the delta gate reads the previous release tag
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "4.0"
       - name: The manifest seals match the files, and the inventory matches the manifest
         run: ruby tools/verify_cldr.rb
+      - name: The committed delta is current (rhoella#33 — the delta cannot be forgotten)
+        run: |
+          ruby tools/bake_delta.rb
+          git diff --exit-code -- data/delta.json data/manifest.json \
+            || { echo "::error::data/delta.json is stale — run ruby tools/bake_delta.rb and commit the result"; exit 1; }
 
   # Packaged-gem gate: build the gemspec, install the tarball in a scratch
   # dir, and require the data file — PATH must resolve to the packaged

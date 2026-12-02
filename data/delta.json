@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "from": "v0.2.1",
+  "to": "0.2.2",
+  "locales": {
+    "added": [],
+    "removed": []
+  },
+  "artifacts": {
+    "added": [
+      "collation/manifest.json",
+      "collation/root.json"
+    ],
+    "removed": [],
+    "changed": []
+  }
+}

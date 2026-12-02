@@ -862,6 +862,10 @@
     "collation/manifest.json": {
       "sha256": "b4fc6a33f0eb4925029b95347caab581fbcb3656d48f8fd6ead63772bb1b4efc",
       "bytes": 212
+    },
+    "delta.json": {
+      "sha256": "2e093dd5a1b22075018aa68019912dcd660b0f19950211b76aca886ee55eaab3",
+      "bytes": 252
     }
   }
 }

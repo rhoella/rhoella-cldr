@@ -24,7 +24,7 @@ fn seal_verification_passes() {
     }
     let count = verify().expect("every artifact verifies");
     assert_eq!(count, seal.artifacts.len());
-    assert_eq!(count, 191);
+    assert_eq!(count, 192);
     assert_eq!(locales().expect("locales").len(), 96);
 }
 

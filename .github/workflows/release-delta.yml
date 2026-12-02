@@ -1,0 +1,38 @@
+# The bake delta rides into the Release notes (rhoella#33): data
+# releases are behaviour releases, so every tagged release appends the
+# rendered delta.json section to its GitHub Release — generated from
+# the seal, never hand-written, never forgotten.
+name: release-delta
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  append-delta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+      - name: Render the delta section
+        run: ruby tools/delta_report.rb > /tmp/delta.md
+      - name: Append it to the Release notes
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          gh release view "$tag" --json body --jq .body > /tmp/notes.md 2>/dev/null || echo "" > /tmp/notes.md
+          if grep -q "## Data delta vs" /tmp/notes.md; then
+            echo "the Release already carries a delta section — leaving it alone"
+            exit 0
+          fi
+          { cat /tmp/notes.md; echo; cat /tmp/delta.md; } > /tmp/notes-full.md
+          # the Release may not exist yet when the publish leg lags the tag:
+          # create it with the delta appended to the auto notes
+          gh release edit "$tag" --notes-file /tmp/notes-full.md || \
+            gh release create "$tag" --notes-file /tmp/notes-full.md
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

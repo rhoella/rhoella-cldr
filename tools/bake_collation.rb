@@ -7,6 +7,10 @@
 #
 #   ruby tools/bake_collation.rb
 #
+# After EVERY bake: ruby tools/bake_delta.rb [previous-tag] — the
+# machine-readable delta vs the previous release (rhoella#33); CI
+# fails when the committed delta.json is stale.
+#
 # Sources (pinned at the top, one constant each):
 #   UCA_VERSION  the Unicode UCA release allkeys.txt comes from
 #   CLDR_RELEASE the cldr-common zip the tailorings come from

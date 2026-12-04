@@ -91,6 +91,15 @@ if MANIFEST["artifacts"].key?("number-symbols.json")
   end
 end
 
+# 5. Coherence: display-names artifacts cover exactly the baked locale
+#    set (rhoella#39 — the display_name surface reads one per locale).
+display_locales = MANIFEST["artifacts"].keys.grep(%r{\Adisplay-names/(.+)\.json\z}) { Regexp.last_match(1) }
+                                    .reject { |key| key == "manifest" }.sort
+unless display_locales == MANIFEST["locales"].sort
+  failures << "display-names/ artifacts cover #{display_locales.inspect}, manifest locales are " \
+              "#{MANIFEST['locales'].sort}"
+end
+
 if failures.empty?
   warn "seal: #{MANIFEST['artifacts'].size} artifacts verify against the manifest " \
        "(CLDR #{MANIFEST['cldr_release']}; locales: #{MANIFEST['locales'].join(' ')})"

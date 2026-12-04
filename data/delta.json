@@ -70,6 +70,7 @@
       "collation/uk.json",
       "collation/ur.json",
       "collation/vi.json",
+      "collation/zh-Hant.json",
       "collation/zh.json"
     ],
     "removed": [],

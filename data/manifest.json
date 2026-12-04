@@ -856,8 +856,8 @@
       "bytes": 22050
     },
     "delta.json": {
-      "sha256": "56e1cd00e28c4f265f678736709499426cc0a6355c15f6040b219ef39e9a6e28",
-      "bytes": 2006
+      "sha256": "50d42576938887ce48b2f5fc5d7e05636f49f9d13daea238adc46ee0b1aa1c21",
+      "bytes": 2038
     },
     "collation/root.json": {
       "sha256": "064acfad0bd3da49a9c2fbfd2def65bd4223b08e0835b01356aff7fcb476d951",
@@ -870,6 +870,10 @@
     "collation/zh.json": {
       "sha256": "5a5dfb211449802569983780d6e2f57df35fb5460f71be19d07fa09e02d9b611",
       "bytes": 1548612
+    },
+    "collation/zh-Hant.json": {
+      "sha256": "ef7b173379249e8b18ea91ab832d1b8cbfb8d6ca99d5ad4d848ff78e2895fbe5",
+      "bytes": 3558411
     },
     "collation/es.json": {
       "sha256": "19eaa53fe50569eee36960201ddbfa084c33a237ce65293acc9641bb99946c2f",
@@ -1116,8 +1120,8 @@
       "bytes": 366
     },
     "collation/manifest.json": {
-      "sha256": "ff40527e7e3debf79ec58f2c03671b8764405623ef1b41c1578f1f7c0cb9b347",
-      "bytes": 8281
+      "sha256": "f8ed99e07afb0bae28aeda8199614128264309d166e05356cbba5308873d98f7",
+      "bytes": 8417
     }
   }
 }

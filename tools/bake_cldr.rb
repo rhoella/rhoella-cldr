@@ -114,11 +114,13 @@ LIST_TYPES = { "listPattern-type-standard" => "standard",
                "listPattern-type-or" => "or",
                "listPattern-type-unit" => "unit" }.freeze
 
+require_relative "cache_dir"
+
 # ---------------------------------------------------------------------------
 # Fetch + helpers. A locale id maps to its cldr-json directory with
 # underscores (zh-Hant lives in zh_Hant/).
 # ---------------------------------------------------------------------------
-CACHE = File.expand_path(ENV.fetch("CLDR_CACHE", ".cldr-cache"), Dir.pwd)
+CACHE = RhoellaCache.subdir("cldr", env_var: "CLDR_CACHE", legacy_dir: ".cldr-cache")
 TREE = File.join(CACHE, "cldr-json-#{CLDR_RELEASE}")
 
 # The extracted release tree; downloads and unzips the release asset once

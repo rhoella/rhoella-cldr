@@ -100,6 +100,15 @@ unless display_locales == MANIFEST["locales"].sort
               "#{MANIFEST['locales'].sort}"
 end
 
+# 6. Coherence: units artifacts cover exactly the baked locale set
+#    (rhoella#40 — the unit_name/unit_pattern surface reads one per locale).
+unit_locales = MANIFEST["artifacts"].keys.grep(%r{\Aunits/(.+)\.json\z}) { Regexp.last_match(1) }
+                                .reject { |key| key == "manifest" }.sort
+unless unit_locales == MANIFEST["locales"].sort
+  failures << "units/ artifacts cover #{unit_locales.inspect}, manifest locales are " \
+              "#{MANIFEST['locales'].sort}"
+end
+
 if failures.empty?
   warn "seal: #{MANIFEST['artifacts'].size} artifacts verify against the manifest " \
        "(CLDR #{MANIFEST['cldr_release']}; locales: #{MANIFEST['locales'].join(' ')})"

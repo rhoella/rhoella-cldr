@@ -14,6 +14,10 @@
       "sha256": "5a5dfb211449802569983780d6e2f57df35fb5460f71be19d07fa09e02d9b611",
       "bytes": 1548612
     },
+    "zh-Hant.json": {
+      "sha256": "ef7b173379249e8b18ea91ab832d1b8cbfb8d6ca99d5ad4d848ff78e2895fbe5",
+      "bytes": 3558411
+    },
     "es.json": {
       "sha256": "19eaa53fe50569eee36960201ddbfa084c33a237ce65293acc9641bb99946c2f",
       "bytes": 108

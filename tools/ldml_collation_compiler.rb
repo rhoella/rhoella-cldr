@@ -157,7 +157,13 @@ module LdmlCollationCompiler
         seen[cur] = true
         cand = File.join(@collation_dir, "#{cur.tr('-', '_')}.xml")
         docs << xml_doc(cand) if File.file?(cand)
-        cur = @parent_locales[cur] || cur.sub(/-[^-]+\z/, "")
+        parent = @parent_locales[cur]
+        stripped = cur.include?("-") ? cur.sub(/-[^-]+\z/, "") : nil
+        cur = if parent && parent != "root" && parent != "und"
+                parent
+              else
+                stripped
+              end
       end
       docs
     end

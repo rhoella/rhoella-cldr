@@ -19,6 +19,17 @@ Gem::Specification.new do |spec|
   spec.homepage = "https://www.rhoella.org"
   spec.license = "BSD-2-Clause"
 
+  spec.metadata = {
+    "homepage_uri" => "https://www.rhoella.org",
+    "source_code_uri" => "https://github.com/rhoella/rhoella-cldr",
+    "changelog_uri" => "https://github.com/rhoella/rhoella-cldr/releases",
+    "bug_tracker_uri" => "https://github.com/rhoella/rhoella-cldr/issues",
+    "documentation_uri" => "https://www.rhoella.org",
+    # Key-based pushes demand a one-time code; the OIDC trusted-publishing
+    # releases are unaffected.
+    "rubygems_mfa_required" => "true",
+  }
+
   spec.required_ruby_version = ">= 3.0"
   spec.files = Dir["lib/**/*.rb", "data/**/*.json", "README.md"]
   spec.require_paths = ["lib"]

@@ -4,7 +4,7 @@
     "noEmit": false,
     "declaration": true,
     "module": "CommonJS",
-    "moduleResolution": "Node10",
+    "moduleResolution": "bundler",
     "rootDir": "ts/src",
     "outDir": "dist/cjs"
   },

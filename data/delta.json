@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "from": "v0.2.4",
-  "to": "0.2.4",
+  "to": "0.2.5",
   "locales": {
     "added": [],
     "removed": []

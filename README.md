@@ -33,6 +33,7 @@ pinned release:
 | `data/rbnf/<locale>.json` | the SpelloutRules and OrdinalRules groups (citation variant), plus `roles` naming each locale's citation cardinal/ordinal ruleset |
 | `data/list-patterns.json` | per-locale listPattern standard/or/unit types |
 | `data/number-symbols.json` | per-locale number-symbol set: the latn symbols (decimal, group, plusSign, minusSign, percentSign), the DEFAULT numbering-system id, minimumGroupingDigits and the standard decimal format pattern — the plurimath migration's reader surface (rhoella-cldr#1) |
+| `data/delimiters/<locale>.json` | per-locale CLDR delimiters — quotationStart/End and alternateQuotationStart/End (snake_case) — the punctuation profiles' quotes basis (rhoella#93) |
 | `data/manifest.json` | **the seal**: the release pin + sha256 and byte size per artifact |
 
 Locales (the enumerable baked set — `BAKE_LOCALES` in `tools/bake_cldr.rb`

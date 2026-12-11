@@ -1,0 +1,86 @@
+# Changelog
+
+Every notable change is documented here, newest first. The GitHub
+Release objects are the canonical record — this file mirrors them
+(rhoella/rhoella-cldr).
+
+## [v0.2.7](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.7) — 2026-12-09
+
+The per-locale **CLDR delimiters** join the sealed package: quotationStart/End and alternateQuotationStart/End (snake_case) — baked from CLDR 49 `cldr-misc-full/main/<locale>/delimiters.json` into `data/delimiters/<locale>.json` for all 96 locales (the subtag ladder resolves inherited locales through `inherited_from`), sealed like every family and read by all four legs' loaders via `Cldr.delimiters(locale)` (rhoella#93's follow-up: the punctuation profiles' quotes basis now reads from the seal).
+
+`tools/bake_delimiters.rb` is the same offline discipline as every bake; the delta vs v0.2.6 is +97 artifacts (96 locale files + the family manifest), and `verify_cldr` confirms 547 artifacts against the seal.
+
+Consumers: rhoella ≥ 0.3.9 (`Rhoella.delimiters`), the ports' readers in the same wave.
+
+## [v0.2.6](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.6) — 2026-12-07
+
+Metadata only. The gemspec declares its URIs and sets `rubygems_mfa_required` — a stolen API key can no longer push or yank the data gem; the OIDC trusted-publishing releases are unaffected.
+
+No data change: the delta's base advances to v0.2.5 and records zero added, removed, or changed artifacts. All 450 artifacts verify against the manifest.
+
+**Full Changelog**: https://github.com/rhoella/rhoella-cldr/compare/v0.2.5...v0.2.6
+
+
+
+## Data delta vs v0.2.5
+
+- Locales: no change (the baked set is unchanged).
+
+_Data releases are behaviour releases: a changed baked set changes consumer fallback behaviour (rhoella#33). The machine-readable delta ships in the package as `delta.json` — assert your fallback assumptions against it in specs._
+
+## [v0.2.5](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.5) — 2026-12-07
+
+The per-locale units vocabulary, sealed: `units/<locale>.json` for the 96-locale set — unit display names and per-plural-category patterns in long, short and narrow forms, plus the `per` / `times` / `power2` / `power3` compounds. Baked from CLDR 49.0.0; 97 artifacts added, no locales added or removed. The manifest seal covers them as usual.
+
+The Rust wrapper's embedded table now compiles on Windows: `rust/build.rs` writes `include_bytes!` paths as escaped string literals and normalizes the manifest keys to `/` separators, so a Windows build no longer mis-reads backslashes as escapes.
+
+**Full Changelog**: https://github.com/rhoella/rhoella-cldr/compare/v0.2.4...v0.2.5
+
+
+
+## Data delta vs v0.2.4
+
+- Locales: no change (the baked set is unchanged).
+- Artifacts added: units/af.json, units/ar.json, units/az.json, units/be.json, units/bg.json, units/bn.json, units/bo.json, units/bs.json, units/ca.json, units/cs.json, units/cy.json, units/da.json, units/de-AT.json, units/de-CH.json, units/de.json, units/el.json, units/en-001.json, units/en-150.json, units/en-AU.json, units/en-CA.json, units/en-GB.json, units/en-IE.json, units/en-IN.json, units/en-NZ.json, units/en-SG.json, units/en-US.json, units/en-ZA.json, units/en.json, units/eo.json, units/es-419.json, units/es-AR.json, units/es-CO.json, units/es-MX.json, units/es-US.json, units/es.json, units/et.json, units/eu.json, units/fa.json, units/fi.json, units/fil.json, units/fr-BE.json, units/fr-CA.json, units/fr-CH.json, units/fr.json, units/ga.json, units/gl.json, units/gu.json, units/he.json, units/hi.json, units/hr.json, units/hu.json, units/hy.json, units/id.json, units/is.json, units/it-CH.json, units/it.json, units/ja.json, units/ka.json, units/kk.json, units/km.json, units/kn.json, units/ko.json, units/lo.json, units/lt.json, units/lv.json, units/manifest.json, units/mk.json, units/mr.json, units/ms.json, units/mt.json, units/my.json, units/nb.json, units/nl-BE.json, units/nl.json, units/pl.json, units/pt-PT.json, units/pt.json, units/ro.json, units/ru.json, units/sk.json, units/sl.json, units/sq.json, units/sr-Cyrl-ME.json, units/sr-Latn-ME.json, units/sr.json, units/sv.json, units/sw.json, units/ta.json, units/th.json, units/tr.json, units/uk.json, units/ur.json, units/vi.json, units/xh.json, units/zh-Hant.json, units/zh.json, units/zu.json
+
+_Data releases are behaviour releases: a changed baked set changes consumer fallback behaviour (rhoella#33). The machine-readable delta ships in the package as `delta.json` — assert your fallback assumptions against it in specs._
+
+## [v0.2.4](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.4) — 2026-12-04
+
+Bakes CLDR 49.0.0 per-locale display names (languages, scripts and territories) from cldr-localenames-full as sealed `data/display-names/<locale>.json` artifacts for 96 locales, with the manifest seal and delta. This is the data release behind rhoella#39; all four legs expose `display_name(code, locale:, kind:)` with JSON-equal oracles. No changes to plural rules, RBNF, calendars, list patterns, number symbols or collation.
+
+## Data delta vs v0.2.3
+
+- Locales: no change (the baked set is unchanged).
+- Artifacts added: display-names/af.json, display-names/ar.json, display-names/az.json, display-names/be.json, display-names/bg.json, display-names/bn.json, display-names/bo.json, display-names/bs.json, display-names/ca.json, display-names/cs.json, display-names/cy.json, display-names/da.json, display-names/de-AT.json, display-names/de-CH.json, display-names/de.json, display-names/el.json, display-names/en-001.json, display-names/en-150.json, display-names/en-AU.json, display-names/en-CA.json, display-names/en-GB.json, display-names/en-IE.json, display-names/en-IN.json, display-names/en-NZ.json, display-names/en-SG.json, display-names/en-US.json, display-names/en-ZA.json, display-names/en.json, display-names/eo.json, display-names/es-419.json, display-names/es-AR.json, display-names/es-CO.json, display-names/es-MX.json, display-names/es-US.json, display-names/es.json, display-names/et.json, display-names/eu.json, display-names/fa.json, display-names/fi.json, display-names/fil.json, display-names/fr-BE.json, display-names/fr-CA.json, display-names/fr-CH.json, display-names/fr.json, display-names/ga.json, display-names/gl.json, display-names/gu.json, display-names/he.json, display-names/hi.json, display-names/hr.json, display-names/hu.json, display-names/hy.json, display-names/id.json, display-names/is.json, display-names/it-CH.json, display-names/it.json, display-names/ja.json, display-names/ka.json, display-names/kk.json, display-names/km.json, display-names/kn.json, display-names/ko.json, display-names/lo.json, display-names/lt.json, display-names/lv.json, display-names/manifest.json, display-names/mk.json, display-names/mr.json, display-names/ms.json, display-names/mt.json, display-names/my.json, display-names/nb.json, display-names/nl-BE.json, display-names/nl.json, display-names/pl.json, display-names/pt-PT.json, display-names/pt.json, display-names/ro.json, display-names/ru.json, display-names/sk.json, display-names/sl.json, display-names/sq.json, display-names/sr-Cyrl-ME.json, display-names/sr-Latn-ME.json, display-names/sr.json, display-names/sv.json, display-names/sw.json, display-names/ta.json, display-names/th.json, display-names/tr.json, display-names/uk.json, display-names/ur.json, display-names/vi.json, display-names/xh.json, display-names/zh-Hant.json, display-names/zh.json, display-names/zu.json
+
+_Data releases are behaviour releases: a changed baked set changes consumer fallback behaviour (rhoella#33). The machine-readable delta ships in the package as `delta.json` — assert your fallback assumptions against it in specs._
+
+## [v0.2.3](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.3) — 2026-12-04
+
+Bakes CLDR 49.0.0 per-locale collation tailorings across the 96-locale set (63 diverging locales + `de-u-co-phonebk`, including `zh` pinyin and `zh-Hant` stroke) as compact sealed delta artifacts (`data/collation/<locale>.json`), verified against ICU across 97 locales / 2,554,495 pairs with 0 disagreements (rhoella/rhoella#38). Also routes offline bake caches through a cross-platform `RhoellaCache` helper (`tools/cache_dir.rb`).
+
+## Data delta vs v0.2.2
+
+- Locales: no change (the baked set is unchanged).
+- Artifacts added: collation/af.json, collation/ar.json, collation/az.json, collation/be.json, collation/bg.json, collation/bn.json, collation/bs.json, collation/cs.json, collation/cy.json, collation/da.json, collation/de-u-co-phonebk.json, collation/el.json, collation/eo.json, collation/es-419.json, collation/es-AR.json, collation/es-CO.json, collation/es-MX.json, collation/es-US.json, collation/es.json, collation/et.json, collation/fa.json, collation/fi.json, collation/fil.json, collation/fr-CA.json, collation/gl.json, collation/gu.json, collation/he.json, collation/hi.json, collation/hr.json, collation/hu.json, collation/hy.json, collation/is.json, collation/ja.json, collation/ka.json, collation/kk.json, collation/km.json, collation/kn.json, collation/ko.json, collation/lo.json, collation/lt.json, collation/lv.json, collation/mk.json, collation/mr.json, collation/mt.json, collation/my.json, collation/nb.json, collation/pl.json, collation/ro.json, collation/ru.json, collation/sk.json, collation/sl.json, collation/sq.json, collation/sr-Cyrl-ME.json, collation/sr-Latn-ME.json, collation/sr.json, collation/sv.json, collation/ta.json, collation/th.json, collation/tr.json, collation/uk.json, collation/ur.json, collation/vi.json, collation/zh-Hant.json, collation/zh.json
+- Artifacts changed (content): collation/manifest.json, collation/root.json
+
+_Data releases are behaviour releases: a changed baked set changes consumer fallback behaviour (rhoella#33). The machine-readable delta ships in the package as `delta.json` — assert your fallback assumptions against it in specs._
+
+## [v0.2.2](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.2) — 2026-12-02
+
+The sealed data package now carries the collation root table (rhoella#27):
+
+- `collation/root.json`: the UCA 16.0.0 allkeys weights (39,407 codepoint/sequence entries), the UCD combining classes (934 entries), and the UCD assigned ranges — the sealed inputs of the UTS#10 comparator whose gate is the normative CollationTest (206,311 pairs, all ordered).
+- The collation-local manifest seals into the package manifest (191 artifacts).
+- Engines read it through the same seal-verified loader as the CLDR artifacts.
+
+
+## Data delta vs v0.2.1
+
+- Locales: no change (the baked set is unchanged).
+- Artifacts added: collation/manifest.json, collation/root.json
+
+_Data releases are behaviour releases: a changed baked set changes consumer fallback behaviour (rhoella#33). The machine-readable delta ships in the package as `delta.json` — assert your fallback assumptions against it in specs._
+

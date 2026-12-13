@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.10](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.10) — 2026-12-13
+
+The per-locale **relative-date vocabulary** joins the sealed package: field display names ("day" / "jour"), the exact relatives ("today" / "yesterday" / "tomorrow" — fr reaches ±2 with "avant-hier" and "après-demain"), and the future/past relative-time patterns ("in {0} days" / "{0} days ago", per plural category) — baked from CLDR 49 `cldr-dates-full/main/<locale>/dateFields.json` into `data/date-fields/<locale>.json` for all 96 locales (the kept fields: year, quarter, month, week, day, weekday, hour, minute, second; the width variants and the weekday-name/zone entries stay out), sealed like every family and read by all four legs via `date_field_name` / `relative_date` / `relative_time_pattern`. The `{0}` stays the host's to fill — the number-boundary law's sibling.
+
+`tools/bake_date_fields.rb` is the same offline discipline as every bake; the delta vs v0.2.9 is +97 artifacts, and `verify_cldr` confirms 838 artifacts against the seal.
+
 ## [v0.2.9](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.9) — 2026-12-13
 
 The per-locale **gregorian date/time format patterns** join the sealed package: the twelve standard patterns (date / time / datetime × full/long/medium/short) and the `availableFormats` skeleton map ("yMd" → "M/d/y" — ICU's skeleton API surface) — baked from CLDR 49 `cldr-dates-full/main/<locale>/ca-gregorian.json` into `data/date-formats/<locale>.json` for all 96 locales (the subtag ladder resolves inherited locales through `inherited_from`), sealed like every family and read by all four legs via `date_pattern(locale, kind:, format:)` / `date_skeleton(locale, skeleton)`. A datetime pattern composes date and time through `{1}`/`{0}` — the placeholders stay the host's to fill (the number-boundary law's sibling).

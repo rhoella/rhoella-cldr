@@ -34,6 +34,9 @@ pinned release:
 | `data/list-patterns.json` | per-locale listPattern standard/or/unit types |
 | `data/number-symbols.json` | per-locale number-symbol set: the latn symbols (decimal, group, plusSign, minusSign, percentSign), the DEFAULT numbering-system id, minimumGroupingDigits and the standard decimal format pattern — the plurimath migration's reader surface (rhoella-cldr#1) |
 | `data/delimiters/<locale>.json` | per-locale CLDR delimiters — quotationStart/End and alternateQuotationStart/End (snake_case) — the punctuation profiles' quotes basis (rhoella#93) |
+| `data/display-names/<locale>.json` | per-locale display names for languages, scripts and territories (cldr-localenames-full), the subtag ladder recorded in `inherited_from` (rhoella#39) |
+| `data/units/<locale>.json` | per-locale unit vocabulary: long/short/narrow display names, per-plural-category unit patterns, and the per/times/power2/power3 compound patterns (rhoella#40) |
+| `data/currencies/<locale>.json` | per-locale currency vocabulary: display names, standard + narrow symbols, and the per-plural-category amount patterns composed as `{0} <name>` (cldr-numbers-full) |
 | `data/manifest.json` | **the seal**: the release pin + sha256 and byte size per artifact |
 
 Locales (the enumerable baked set — `BAKE_LOCALES` in `tools/bake_cldr.rb`

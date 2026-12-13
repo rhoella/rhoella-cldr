@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.8](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.8) — 2026-12-13
+
+The per-locale **currency vocabulary** joins the sealed package: display names, standard and narrow symbols, and the per-plural-category amount patterns composed as `{0} <name>` — baked from CLDR 49 `cldr-numbers-full/main/<locale>/currencies.json` into `data/currencies/<locale>.json` for all 96 locales (306 ISO-4217 codes each; the subtag ladder resolves inherited locales through `inherited_from`), sealed like every family and read by all four legs via `currency_name` / `currency_symbol` / `currency_pattern`. The `{0}` stays the host's to fill — the plurimath boundary (rhoella#36), the same contract as the units family.
+
+`tools/bake_currencies.rb` is the same offline discipline as every bake; the delta vs v0.2.7 is +97 artifacts (96 locale files + the family manifest), and `verify_cldr` confirms 644 artifacts against the seal.
+
 ## [v0.2.7](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.7) — 2026-12-09
 
 The per-locale **CLDR delimiters** join the sealed package: quotationStart/End and alternateQuotationStart/End (snake_case) — baked from CLDR 49 `cldr-misc-full/main/<locale>/delimiters.json` into `data/delimiters/<locale>.json` for all 96 locales (the subtag ladder resolves inherited locales through `inherited_from`), sealed like every family and read by all four legs' loaders via `Cldr.delimiters(locale)` (rhoella#93's follow-up: the punctuation profiles' quotes basis now reads from the seal).

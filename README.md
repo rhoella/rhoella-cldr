@@ -29,10 +29,10 @@ pinned release:
 | artifact | contents |
 |---|---|
 | `data/plural-rules.json` | per-locale cardinal + ordinal rule strings, in CLDR evaluation order |
-| `data/calendars/<locale>.json` | gregorian months (wide/abbreviated), days (wide/abbreviated), dayPeriods (wide; am/pm among them) |
+| `data/calendars/<locale>.json` | gregorian months (wide/abbreviated), days (wide/abbreviated), dayPeriods (wide; am/pm among them), quarters (wide/abbreviated), eras (wide/abbreviated/narrow) |
 | `data/rbnf/<locale>.json` | the SpelloutRules and OrdinalRules groups (citation variant), plus `roles` naming each locale's citation cardinal/ordinal ruleset |
 | `data/list-patterns.json` | per-locale listPattern standard/or/unit types |
-| `data/number-symbols.json` | per-locale number-symbol set: the latn symbols (decimal, group, plusSign, minusSign, percentSign), the DEFAULT numbering-system id, minimumGroupingDigits and the standard decimal format pattern — the plurimath migration's reader surface (rhoella-cldr#1) |
+| `data/number-symbols.json` | per-locale number-symbol set: the latn symbols (decimal, group, plusSign, minusSign, percentSign), the DEFAULT numbering-system id, minimumGroupingDigits and the standard decimal, percent and currency format patterns — the plurimath migration's reader surface (rhoella-cldr#1) |
 | `data/delimiters/<locale>.json` | per-locale CLDR delimiters — quotationStart/End and alternateQuotationStart/End (snake_case) — the punctuation profiles' quotes basis (rhoella#93) |
 | `data/display-names/<locale>.json` | per-locale display names for languages, scripts and territories (cldr-localenames-full), the subtag ladder recorded in `inherited_from` (rhoella#39) |
 | `data/units/<locale>.json` | per-locale unit vocabulary: long/short/narrow display names, per-plural-category unit patterns, and the per/times/power2/power3 compound patterns (rhoella#40) |

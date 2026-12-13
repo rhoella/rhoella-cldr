@@ -38,6 +38,7 @@ pinned release:
 | `data/units/<locale>.json` | per-locale unit vocabulary: long/short/narrow display names, per-plural-category unit patterns, and the per/times/power2/power3 compound patterns (rhoella#40) |
 | `data/currencies/<locale>.json` | per-locale currency vocabulary: display names, standard + narrow symbols, and the per-plural-category amount patterns composed as `{0} <name>` (cldr-numbers-full) |
 | `data/date-formats/<locale>.json` | per-locale gregorian date/time patterns: the twelve standard formats (date/time/datetime × full/long/medium/short) and the `availableFormats` skeleton map (cldr-dates-full) |
+| `data/date-fields/<locale>.json` | per-locale relative-date vocabulary: field display names, the exact relatives (today/yesterday/tomorrow), and the future/past relative-time patterns (cldr-dates-full) |
 | `data/manifest.json` | **the seal**: the release pin + sha256 and byte size per artifact |
 
 Locales (the enumerable baked set — `BAKE_LOCALES` in `tools/bake_cldr.rb`

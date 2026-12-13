@@ -301,6 +301,12 @@ def bake_calendar(locale)
   puts "calendars/#{locale}.json"
   found, path = inherited_json(locale, "dates", "ca-gregorian.json")
   gregorian = JSON.parse(source(path)).dig("main", found, "dates", "calendars", "gregorian")
+  quarters = gregorian.dig("quarters", "format")&.slice("wide", "abbreviated") || {}
+  eras = {
+    "wide" => (gregorian.dig("eras", "eraNames") || {}).reject { |key, _| key.include?("-alt-variant") },
+    "abbreviated" => (gregorian.dig("eras", "eraAbbr") || {}).reject { |key, _| key.include?("-alt-variant") },
+    "narrow" => (gregorian.dig("eras", "eraNarrow") || {}).reject { |key, _| key.include?("-alt-variant") },
+  }
   record = {
     "cldr_release" => CLDR_RELEASE,
     "locale" => locale,
@@ -308,6 +314,8 @@ def bake_calendar(locale)
       "months" => keep_contexts(gregorian["months"], MONTH_CONTEXTS),
       "days" => keep_contexts(gregorian["days"], DAY_CONTEXTS),
       "dayPeriods" => keep_contexts(gregorian["dayPeriods"], DAY_PERIOD_CONTEXTS),
+      "quarters" => quarters,
+      "eras" => eras,
     },
   }
   record["inherited_from"] = found unless found == locale
@@ -364,6 +372,8 @@ def bake_number_symbols
       "symbols" => latn.slice("decimal", "group", "plusSign", "minusSign", "percentSign"),
       "minimum_grouping_digits" => numbers["minimumGroupingDigits"],
       "decimal_pattern" => numbers.dig("decimalFormats-numberSystem-latn", "standard"),
+      "percent_pattern" => numbers.dig("percentFormats-numberSystem-latn", "standard"),
+      "currency_pattern" => numbers.dig("currencyFormats-numberSystem-latn", "standard"),
     }
     record["inherited_from"] = found unless found == locale
     [locale, record]

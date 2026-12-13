@@ -106,9 +106,7 @@
       "date-fields/zh.json",
       "date-fields/zu.json"
     ],
-    "removed": [
-      "delta.json"
-    ],
+    "removed": [],
     "changed": [
       "calendars/af.json",
       "calendars/ar.json",

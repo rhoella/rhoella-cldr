@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.11](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.11) — 2026-12-13
+
+The calendar and number families **complete**. The per-locale `calendars/<locale>.json` gains **quarters** (format wide/abbreviated: "1st quarter" / "Q1") and **eras** (wide/abbreviated/narrow: "Before Christ"/"BC"/"B" — the plain keys; the `-alt-variant` forms stay out) — the same compact-discipline widening the months/days contexts use, read by the same `calendar_symbols` table (no accessor change). The `number-symbols.json` records gain **`percent_pattern`** ("#,##0%" — fr's narrow-space form included) and **`currency_pattern`** ("¤#,##0.00" / fr's suffix "#,##0.00 ¤") — the standard patterns from `numbers.json`, completing the plurimath migration's reader surface (rhoella-cldr#1); the `¤` placeholder stays the host's to fill (the number-boundary law's sibling).
+
+`verify_cldr` confirms 838 artifacts against the seal; the bake pipeline is byte-stable end to end (every family bake re-run in order reproduces the released tree).
+
 ## [v0.2.10](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.10) — 2026-12-13
 
 The per-locale **relative-date vocabulary** joins the sealed package: field display names ("day" / "jour"), the exact relatives ("today" / "yesterday" / "tomorrow" — fr reaches ±2 with "avant-hier" and "après-demain"), and the future/past relative-time patterns ("in {0} days" / "{0} days ago", per plural category) — baked from CLDR 49 `cldr-dates-full/main/<locale>/dateFields.json` into `data/date-fields/<locale>.json` for all 96 locales (the kept fields: year, quarter, month, week, day, weekday, hour, minute, second; the width variants and the weekday-name/zone entries stay out), sealed like every family and read by all four legs via `date_field_name` / `relative_date` / `relative_time_pattern`. The `{0}` stays the host's to fill — the number-boundary law's sibling.

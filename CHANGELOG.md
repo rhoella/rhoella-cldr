@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.13](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.13) — 2026-12-15
+
+The list patterns carry the **width variants** (`rhoella/rhoella#167`): `list-patterns.json` gains `standard-short`, `standard-narrow`, `or-short`, `or-narrow`, `unit-short`, and `unit-narrow` beside the three base types — `tools/bake_cldr.rb`'s `LIST_TYPES` widens to CLDR's nine `listPattern-type-*` tables, and every one of the 96 locales carries all nine (CLDR's inheritance fills them). `"{0}, & {1}"` (en standard-short), `"{0}、{1}"` (ja standard-short — the corner comma stays), the narrow joins and everything else travel verbatim.
+
+The bake pipeline ran byte-stable end to end: every family re-baked in order reproduced the released tree, with `list-patterns.json` the only data movement. `verify_cldr` confirms 935 artifacts against the seal.
+
 ## [v0.2.12](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.12) — 2026-12-15
 
 The **date interval formats** family joins the package (`rhoella/rhoella#166`): `tools/bake_date_intervals.rb` seals `data/date-intervals/<locale>.json` (96 locales) from `cldr-dates-full`'s `dateTimeFormats.intervalFormats` — the skeleton-keyed greatest-difference maps (`"yMMMd"` → `{"d": "MMM d – d, y", "M": "MMM d – MMM d, y", "y": …}`), the locale's `intervalFormatFallback` template (`"{0} – {1}"`, ja `"{0}～{1}"`) rising to the artifact's `fallback` key, and `intervalFormatRanges` (the numeric/mixed/non-numeric selection metadata) as `ranges`. The `{0}`/`{1}` placeholders stay the host's to fill (the number-boundary law's sibling); fr's narrow spaces and the en-dash bytes travel verbatim.

@@ -30,7 +30,8 @@
 #                            value, plus "roles": which ruleset serves
 #                            the spellout-cardinal / spellout-ordinal
 #                            surfaces for this locale
-#   list-patterns.json       per-locale listPattern types standard/or/unit
+#   list-patterns.json       per-locale listPattern types — standard/or/unit
+#                            plus the -short/-narrow width variants
 #                            (start/middle/end/"2" pairs)
 #   number-symbols.json      per-locale number-SYMBOL set (rhoella-cldr#1):
 #                            the latn symbols (decimal, group, plusSign,
@@ -111,8 +112,14 @@ MONTH_CONTEXTS = { "format" => %w[wide abbreviated] }.freeze
 DAY_CONTEXTS = { "format" => %w[wide abbreviated] }.freeze
 DAY_PERIOD_CONTEXTS = { "format" => %w[wide] }.freeze
 LIST_TYPES = { "listPattern-type-standard" => "standard",
+               "listPattern-type-standard-short" => "standard-short",
+               "listPattern-type-standard-narrow" => "standard-narrow",
                "listPattern-type-or" => "or",
-               "listPattern-type-unit" => "unit" }.freeze
+               "listPattern-type-or-short" => "or-short",
+               "listPattern-type-or-narrow" => "or-narrow",
+               "listPattern-type-unit" => "unit",
+               "listPattern-type-unit-short" => "unit-short",
+               "listPattern-type-unit-narrow" => "unit-narrow" }.freeze
 
 require_relative "cache_dir"
 

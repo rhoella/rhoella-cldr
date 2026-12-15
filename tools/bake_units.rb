@@ -95,6 +95,37 @@ def bake_compounds(units, form)
   end
 end
 
+# The durationUnit patterns (TR35 durationUnit: a special type of unit
+# used for composed time unit durations — "h:mm:ss"). The type is a
+# skeleton key (hm / hms / ms); the locale's pattern sits at the top
+# level of the units table as durationUnitPattern.
+DURATION_TYPES = %w[hm hms ms].freeze
+
+def bake_duration_patterns(units)
+  DURATION_TYPES.each_with_object({}) do |type, out|
+    entry = units["durationUnit-type-#{type}"]
+    next unless entry.is_a?(Hash)
+
+    pattern = entry["durationUnitPattern"]
+    out[type] = pattern if pattern
+  end
+end
+
+# The coordinateUnit patterns: the locale's degree/minute/second
+# composition directions ("{0} east" / "東経{0}" / ...) and the form's
+# display name ("cardinal direction" / "direction").
+COORDINATE_DIRECTIONS = %w[east north south west].freeze
+
+def bake_coordinate_unit(units, form)
+  entry = units.dig(form, "coordinateUnit")
+  return {} unless entry.is_a?(Hash)
+
+  out = {}
+  out["displayName"] = entry["displayName"] if entry["displayName"]
+  COORDINATE_DIRECTIONS.each { |direction| out[direction] = entry[direction] if entry[direction] }
+  out
+end
+
 pkg_manifest_path = File.expand_path("data/manifest.json", Dir.pwd)
 pkg_manifest = JSON.parse(File.read(pkg_manifest_path))
 baked_locales = pkg_manifest["locales"]
@@ -114,6 +145,8 @@ baked_locales.each do |locale|
     "inherited_from" => File.basename(dir),
     "forms" => FORMS.to_h { |form| [form, bake_form(units, form)] },
     "compound" => FORMS.to_h { |form| [form, bake_compounds(units, form)] },
+    "duration_patterns" => bake_duration_patterns(units),
+    "coordinate_unit" => FORMS.to_h { |form| [form, bake_coordinate_unit(units, form)] },
   }
   manifest["artifacts"]["#{locale}.json"] = write_sealed("#{locale}.json", payload)
 end

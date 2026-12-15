@@ -1,16 +1,14 @@
 {
   "schema": 1,
   "from": "v0.2.12",
-  "to": "0.2.12",
+  "to": "0.2.13",
   "locales": {
     "added": [],
     "removed": []
   },
   "artifacts": {
     "added": [],
-    "removed": [
-      "delta.json"
-    ],
+    "removed": [],
     "changed": [
       "list-patterns.json"
     ]

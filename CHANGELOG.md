@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.14](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.14) — 2026-12-15
+
+The display-names artifacts widen with the **setting vocabulary** (`rhoella/rhoella#171`): beside `languages`/`scripts`/`territories`, each `display-names/<locale>.json` now carries `keys` (the BCP 47 extension-key names — “calendar” → “Calendar”), `types` (the per-key value names — `calendar.buddhist` → “Buddhist Calendar”, CLDR’s `_core` alt sub-maps stripped, the same plain-key discipline as the eras), and `code_patterns` (`language` → “Language: {0}”, fr “langue : {0}” — the `{0}` stays the host’s to fill). The extraction reads `localeDisplayNames.json` for the three tables; the existing three stay byte-identical.
+
+`verify_cldr` confirms 935 artifacts against the seal; the delta records the widened display-names artifacts against v0.2.13.
+
 ## [v0.2.13](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.13) — 2026-12-15
 
 The list patterns carry the **width variants** (`rhoella/rhoella#167`): `list-patterns.json` gains `standard-short`, `standard-narrow`, `or-short`, `or-narrow`, `unit-short`, and `unit-narrow` beside the three base types — `tools/bake_cldr.rb`'s `LIST_TYPES` widens to CLDR's nine `listPattern-type-*` tables, and every one of the 96 locales carries all nine (CLDR's inheritance fills them). `"{0}, & {1}"` (en standard-short), `"{0}、{1}"` (ja standard-short — the corner comma stays), the narrow joins and everything else travel verbatim.

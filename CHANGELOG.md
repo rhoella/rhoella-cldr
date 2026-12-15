@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.16](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.16) — 2026-12-16
+
+The **non-gregorian calendars** join the sealed package (`rhoella/rhoella#169`): each `calendars/<locale>.json` now carries seventeen calendar symbol tables — `gregorian` plus `buddhist`, `chinese`, `coptic`, `dangi`, `ethiopic`, `ethiopic-amete-alem`, `hebrew`, `indian`, `islamic`, `islamic-civil`, `islamic-rgsa`, `islamic-tbla`, `islamic-umalqura`, `japanese`, `persian` and `roc` — each with the existing table shape (months wide/abbreviated, days wide/abbreviated, dayPeriods wide, quarters wide/abbreviated, eras wide/abbreviated/narrow, the `-alt-variant` era keys stripped). `tools/bake_cldr.rb` reads the per-calendar `cldr-cal-*-full` packages through the same inheritance ladder as gregorian (a locale inherits every calendar from the same ladder head); all 96 locales carry all seventeen calendars and the existing `gregorian` table stays byte-identical.
+
+`verify_cldr` confirms 935 artifacts against the seal; the delta records the widened calendars artifacts against v0.2.15.
+
 ## [v0.2.15](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.15) — 2026-12-15
 
 The units artifacts carry the **composed-unit vocabulary** (`rhoella/rhoella#168`): beside `forms` and `compound`, each `units/<locale>.json` now seals `duration_patterns` (the TR35 `durationUnit` patterns — `hm` → “h:mm”, `hms` → “h:mm:ss”, `ms` → “m:ss”) and `coordinate_unit` (per form `long`/`short`/`narrow`: the `displayName` “cardinal direction”/“direction” and the four direction templates `east`/`north`/`south`/`west` — en “{0} east”, ja “東経{0}”). The mixed-unit composition itself composes over the unit listPattern width variants already baked in `list-patterns.json` (TR35 Unit Sequences); all 96 locales carry all three duration types and all three coordinate forms; the existing `forms`/`compound` stay byte-identical.

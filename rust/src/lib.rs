@@ -178,7 +178,7 @@ fn calendar_name(locale: &str) -> String {
     format!("calendars/{}.json", locale)
 }
 
-/// The gregorian calendar artifact for a locale (exact key), or None when absent.
+/// The calendar artifact for a locale (exact key): the symbol tables of the gregorian and sixteen non-gregorian CLDR calendars, or None when absent.
 pub fn calendar(locale: &str) -> Result<Option<serde_json::Value>, CldrDataError> {
     let name = calendar_name(locale);
     if manifest()?.artifacts.contains_key(&name) {

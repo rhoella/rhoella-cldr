@@ -32,6 +32,9 @@ const REPO_ROOT = path.resolve(import.meta.dirname ?? ".", "..");
 interface CalendarArtifact {
   locale: string;
   gregorian?: { months?: { format?: { wide?: Record<string, string> } } };
+  buddhist?: { months?: { format?: { wide?: Record<string, string> } } };
+  hebrew?: { months?: { format?: { wide?: Record<string, string> } } };
+  japanese?: { eras?: { abbreviated?: Record<string, string> } };
 }
 interface RbnfArtifact {
   roles?: Record<string, string>;
@@ -97,6 +100,9 @@ test("the disk inventory matches the manifest exactly", () => {
 test("the exact-key accessors serve verified, parsed artifacts", () => {
   const en = calendar("en") as CalendarArtifact | null;
   assert.strictEqual(en?.gregorian?.months?.format?.wide?.[1], "January");
+  assert.strictEqual(en?.buddhist?.months?.format?.wide?.[1], "January");
+  assert.strictEqual(en?.hebrew?.months?.format?.wide?.[1], "Tishri");
+  assert.strictEqual(en?.japanese?.eras?.abbreviated?.[236], "Reiwa");
   const rbnfEn = rbnf("en") as RbnfArtifact | null;
   assert.strictEqual(rbnfEn?.roles?.cardinal, "SpelloutRules/spellout-cardinal");
   const rules = pluralRules() as PluralRulesArtifact;

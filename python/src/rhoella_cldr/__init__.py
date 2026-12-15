@@ -143,7 +143,8 @@ def locales(data_path: Optional[str] = None) -> Any:
 
 
 def calendar(locale: str, data_path: Optional[str] = None) -> Any:
-    """The gregorian calendar artifact for a locale (exact key), or None when absent."""
+    """The calendar artifact for a locale (exact key): the symbol tables of the gregorian
+    and sixteen non-gregorian CLDR calendars, or None when absent."""
     name = f"calendars/{locale}.json"
     if name not in manifest(data_path)["artifacts"]:
         return None

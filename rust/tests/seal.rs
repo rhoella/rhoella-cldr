@@ -56,6 +56,9 @@ fn inventory_matches_the_manifest_exactly() {
 fn exact_key_accessors_serve_verified_artifacts() {
     let en = calendar("en").expect("verified").expect("present");
     assert_eq!(en["gregorian"]["months"]["format"]["wide"]["1"], "January");
+    assert_eq!(en["buddhist"]["months"]["format"]["wide"]["1"], "January");
+    assert_eq!(en["hebrew"]["months"]["format"]["wide"]["1"], "Tishri");
+    assert_eq!(en["japanese"]["eras"]["abbreviated"]["236"], "Reiwa");
     let en = rbnf("en").expect("verified").expect("present");
     assert_eq!(en["roles"]["cardinal"], "SpelloutRules/spellout-cardinal");
     let rules = plural_rules().expect("verified");

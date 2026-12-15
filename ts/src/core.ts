@@ -154,7 +154,7 @@ function has(dir: string, name: string): boolean {
   return Boolean(manifest(dir).artifacts[name]);
 }
 
-/** The gregorian calendar artifact for a locale (exact key), or null when absent. */
+/** The calendar artifact for a locale (exact key): the symbol tables of the gregorian and sixteen non-gregorian CLDR calendars, or null when absent. */
 export function calendar(dir: string, locale: string): unknown | null {
   const name = `calendars/${locale}.json`;
   return has(dir, name) ? loadArtifact(dir, name) : null;

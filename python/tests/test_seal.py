@@ -70,6 +70,9 @@ def test_disk_inventory_matches_the_manifest(data_dir):
 
 def test_exact_key_accessors_serve_verified_artifacts(data_dir):
     assert calendar("en", data_dir)["gregorian"]["months"]["format"]["wide"]["1"] == "January"
+    assert calendar("en", data_dir)["buddhist"]["months"]["format"]["wide"]["1"] == "January"
+    assert calendar("en", data_dir)["hebrew"]["months"]["format"]["wide"]["1"] == "Tishri"
+    assert calendar("en", data_dir)["japanese"]["eras"]["abbreviated"]["236"] == "Reiwa"
     assert rbnf("en", data_dir)["roles"]["cardinal"] == "SpelloutRules/spellout-cardinal"
     assert plural_rules(data_dir)["cardinal"]["en"]["one"] == "i = 1 and v = 0"
     assert list_patterns(data_dir)["locales"]["en"]["types"]["standard"]["end"] == "{0}, and {1}"

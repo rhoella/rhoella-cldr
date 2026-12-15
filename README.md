@@ -29,7 +29,7 @@ pinned release:
 | artifact | contents |
 |---|---|
 | `data/plural-rules.json` | per-locale cardinal + ordinal rule strings, in CLDR evaluation order |
-| `data/calendars/<locale>.json` | gregorian months (wide/abbreviated), days (wide/abbreviated), dayPeriods (wide; am/pm among them), quarters (wide/abbreviated), eras (wide/abbreviated/narrow) |
+| `data/calendars/<locale>.json` | one symbol table per baked CLDR calendar — `gregorian` plus the sixteen non-gregorian calendars (`buddhist`, `chinese`, `coptic`, `dangi`, `ethiopic`, `ethiopic-amete-alem`, `hebrew`, `indian`, `islamic`, `islamic-civil`, `islamic-rgsa`, `islamic-tbla`, `islamic-umalqura`, `japanese`, `persian`, `roc`): months (wide/abbreviated), days (wide/abbreviated), dayPeriods (wide), quarters (wide/abbreviated), eras (wide/abbreviated/narrow) |
 | `data/rbnf/<locale>.json` | the SpelloutRules and OrdinalRules groups (citation variant), plus `roles` naming each locale's citation cardinal/ordinal ruleset |
 | `data/list-patterns.json` | per-locale listPattern standard/or/unit types |
 | `data/number-symbols.json` | per-locale number-symbol set: the latn symbols (decimal, group, plusSign, minusSign, percentSign), the DEFAULT numbering-system id, minimumGroupingDigits and the standard decimal, percent and currency format patterns — the plurimath migration's reader surface (rhoella-cldr#1) |

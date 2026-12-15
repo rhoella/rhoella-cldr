@@ -21,9 +21,13 @@
 #                            (compact CLDR rule bodies, @integer/@decimal
 #                            samples stripped; category order = CLDR
 #                            evaluation order)
-#   calendars/<locale>.json  gregorian months (wide/abbreviated), days
-#                            (wide/abbreviated), dayPeriods (wide; am/pm
-#                            among them)
+#   calendars/<locale>.json  one symbol table per baked CLDR calendar
+#                            (rhoella/rhoella#169): gregorian plus the
+#                            sixteen non-gregorian calendars — each with
+#                            months (wide/abbreviated), days
+#                            (wide/abbreviated), dayPeriods (wide),
+#                            quarters (wide/abbreviated) and eras
+#                            (wide/abbreviated/narrow)
 #   rbnf/<locale>.json       the SpelloutRules and OrdinalRules groups
 #                            verbatim (rule text cut at the first ';' —
 #                            the citation variant), keyed by CLDR base
@@ -111,6 +115,31 @@ ORDINAL_LADDER = %w[spellout-ordinal spellout-ordinal-masculine
 MONTH_CONTEXTS = { "format" => %w[wide abbreviated] }.freeze
 DAY_CONTEXTS = { "format" => %w[wide abbreviated] }.freeze
 DAY_PERIOD_CONTEXTS = { "format" => %w[wide] }.freeze
+# The CLDR calendar symbol sources (rhoella/rhoella#169): gregorian
+# lives in the dates package, the sixteen non-gregorian calendars in
+# their per-calendar cldr-cal-*-full packages. Each calendar bakes into
+# calendars/<locale>.json as its own top-level key with the gregorian
+# table shape; a locale inherits every calendar from the same ladder
+# head (verified across the baked set).
+CALENDAR_SOURCES = {
+  "gregorian" => %w[dates ca-gregorian.json],
+  "buddhist" => %w[cal-buddhist ca-buddhist.json],
+  "chinese" => %w[cal-chinese ca-chinese.json],
+  "coptic" => %w[cal-coptic ca-coptic.json],
+  "dangi" => %w[cal-dangi ca-dangi.json],
+  "ethiopic" => %w[cal-ethiopic ca-ethiopic.json],
+  "ethiopic-amete-alem" => %w[cal-ethiopic ca-ethiopic-amete-alem.json],
+  "hebrew" => %w[cal-hebrew ca-hebrew.json],
+  "indian" => %w[cal-indian ca-indian.json],
+  "islamic" => %w[cal-islamic ca-islamic.json],
+  "islamic-civil" => %w[cal-islamic ca-islamic-civil.json],
+  "islamic-rgsa" => %w[cal-islamic ca-islamic-rgsa.json],
+  "islamic-tbla" => %w[cal-islamic ca-islamic-tbla.json],
+  "islamic-umalqura" => %w[cal-islamic ca-islamic-umalqura.json],
+  "japanese" => %w[cal-japanese ca-japanese.json],
+  "persian" => %w[cal-persian ca-persian.json],
+  "roc" => %w[cal-roc ca-roc.json],
+}.freeze
 LIST_TYPES = { "listPattern-type-standard" => "standard",
                "listPattern-type-standard-short" => "standard-short",
                "listPattern-type-standard-narrow" => "standard-narrow",
@@ -304,28 +333,37 @@ def keep_contexts(source, kept)
   end.to_h
 end
 
-def bake_calendar(locale)
-  puts "calendars/#{locale}.json"
-  found, path = inherited_json(locale, "dates", "ca-gregorian.json")
-  gregorian = JSON.parse(source(path)).dig("main", found, "dates", "calendars", "gregorian")
-  quarters = gregorian.dig("quarters", "format")&.slice("wide", "abbreviated") || {}
-  eras = {
-    "wide" => (gregorian.dig("eras", "eraNames") || {}).reject { |key, _| key.include?("-alt-variant") },
-    "abbreviated" => (gregorian.dig("eras", "eraAbbr") || {}).reject { |key, _| key.include?("-alt-variant") },
-    "narrow" => (gregorian.dig("eras", "eraNarrow") || {}).reject { |key, _| key.include?("-alt-variant") },
-  }
-  record = {
-    "cldr_release" => CLDR_RELEASE,
-    "locale" => locale,
-    "gregorian" => {
-      "months" => keep_contexts(gregorian["months"], MONTH_CONTEXTS),
-      "days" => keep_contexts(gregorian["days"], DAY_CONTEXTS),
-      "dayPeriods" => keep_contexts(gregorian["dayPeriods"], DAY_PERIOD_CONTEXTS),
-      "quarters" => quarters,
-      "eras" => eras,
+def calendar_table(calendar)
+  {
+    "months" => keep_contexts(calendar["months"], MONTH_CONTEXTS),
+    "days" => keep_contexts(calendar["days"], DAY_CONTEXTS),
+    "dayPeriods" => keep_contexts(calendar["dayPeriods"], DAY_PERIOD_CONTEXTS),
+    "quarters" => calendar.dig("quarters", "format")&.slice("wide", "abbreviated") || {},
+    "eras" => {
+      "wide" => (calendar.dig("eras", "eraNames") || {}).reject { |key, _| key.include?("-alt-variant") },
+      "abbreviated" => (calendar.dig("eras", "eraAbbr") || {}).reject { |key, _| key.include?("-alt-variant") },
+      "narrow" => (calendar.dig("eras", "eraNarrow") || {}).reject { |key, _| key.include?("-alt-variant") },
     },
   }
-  record["inherited_from"] = found unless found == locale
+end
+
+def bake_calendar(locale)
+  puts "calendars/#{locale}.json"
+  record = { "cldr_release" => CLDR_RELEASE, "locale" => locale }
+  inherited = nil
+  CALENDAR_SOURCES.each do |name, (package, file)|
+    found, path = inherited_json(locale, package, file)
+    inherited ||= found
+    if found != inherited
+      raise "#{name} for #{locale} inherits from #{found}, gregorian from #{inherited}"
+    end
+
+    calendar = JSON.parse(source(path)).dig("main", found, "dates", "calendars", name)
+    raise "missing #{name} calendar data for #{locale}" unless calendar
+
+    record[name] = calendar_table(calendar)
+  end
+  record["inherited_from"] = inherited unless inherited == locale
   record
 end
 

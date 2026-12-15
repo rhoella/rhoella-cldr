@@ -10,7 +10,8 @@ Gem::Specification.new do |spec|
   spec.summary = "The sealed CLDR data package for the rhoella fleet"
   spec.description = "rhoella-cldr — the OPTIONAL CLDR locale data for the rhoella Fluent " \
     "engine: checksum-sealed JSON artifacts (plural rules, RBNF spellout/ordinal rule sets, " \
-    "gregorian calendar symbol tables, list patterns, per-locale number symbols) baked from " \
+    "calendar symbol tables for the gregorian and sixteen non-gregorian CLDR calendars, " \
+    "list patterns, per-locale number symbols) baked from " \
     "unicode-org/cldr-json at the release pinned in data/manifest.json. Pure data — no code " \
     "beyond the package PATH constant, no dependencies. Install it alongside rhoella when " \
     "the locale functions (SPELLOUT, ORDINAL, LIST, plural categories, calendar symbols, " \

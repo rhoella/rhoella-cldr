@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.12](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.12) — 2026-12-15
+
+The **date interval formats** family joins the package (`rhoella/rhoella#166`): `tools/bake_date_intervals.rb` seals `data/date-intervals/<locale>.json` (96 locales) from `cldr-dates-full`'s `dateTimeFormats.intervalFormats` — the skeleton-keyed greatest-difference maps (`"yMMMd"` → `{"d": "MMM d – d, y", "M": "MMM d – MMM d, y", "y": …}`), the locale's `intervalFormatFallback` template (`"{0} – {1}"`, ja `"{0}～{1}"`) rising to the artifact's `fallback` key, and `intervalFormatRanges` (the numeric/mixed/non-numeric selection metadata) as `ranges`. The `{0}`/`{1}` placeholders stay the host's to fill (the number-boundary law's sibling); fr's narrow spaces and the en-dash bytes travel verbatim.
+
+`verify_cldr` confirms 935 artifacts against the seal; the delta records +97 artifacts against v0.2.11.
+
 ## [v0.2.11](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.11) — 2026-12-13
 
 The calendar and number families **complete**. The per-locale `calendars/<locale>.json` gains **quarters** (format wide/abbreviated: "1st quarter" / "Q1") and **eras** (wide/abbreviated/narrow: "Before Christ"/"BC"/"B" — the plain keys; the `-alt-variant` forms stay out) — the same compact-discipline widening the months/days contexts use, read by the same `calendar_symbols` table (no accessor change). The `number-symbols.json` records gain **`percent_pattern`** ("#,##0%" — fr's narrow-space form included) and **`currency_pattern`** ("¤#,##0.00" / fr's suffix "#,##0.00 ¤") — the standard patterns from `numbers.json`, completing the plurimath migration's reader surface (rhoella-cldr#1); the `¤` placeholder stays the host's to fill (the number-boundary law's sibling).

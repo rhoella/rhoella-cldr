@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.15](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.15) — 2026-12-15
+
+The units artifacts carry the **composed-unit vocabulary** (`rhoella/rhoella#168`): beside `forms` and `compound`, each `units/<locale>.json` now seals `duration_patterns` (the TR35 `durationUnit` patterns — `hm` → “h:mm”, `hms` → “h:mm:ss”, `ms` → “m:ss”) and `coordinate_unit` (per form `long`/`short`/`narrow`: the `displayName` “cardinal direction”/“direction” and the four direction templates `east`/`north`/`south`/`west` — en “{0} east”, ja “東経{0}”). The mixed-unit composition itself composes over the unit listPattern width variants already baked in `list-patterns.json` (TR35 Unit Sequences); all 96 locales carry all three duration types and all three coordinate forms; the existing `forms`/`compound` stay byte-identical.
+
+`verify_cldr` confirms 935 artifacts against the seal; the delta records the widened units artifacts against v0.2.14.
+
 ## [v0.2.14](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.14) — 2026-12-15
 
 The display-names artifacts widen with the **setting vocabulary** (`rhoella/rhoella#171`): beside `languages`/`scripts`/`territories`, each `display-names/<locale>.json` now carries `keys` (the BCP 47 extension-key names — “calendar” → “Calendar”), `types` (the per-key value names — `calendar.buddhist` → “Buddhist Calendar”, CLDR’s `_core` alt sub-maps stripped, the same plain-key discipline as the eras), and `code_patterns` (`language` → “Language: {0}”, fr “langue : {0}” — the `{0}` stays the host’s to fill). The extraction reads `localeDisplayNames.json` for the three tables; the existing three stay byte-identical.

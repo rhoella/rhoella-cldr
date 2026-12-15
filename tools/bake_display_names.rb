@@ -68,12 +68,33 @@ baked_locales.each do |locale|
   dir = source_dir(locale)
   raise "no localenames data for #{locale} (or its parents)" unless dir
 
+  # The setting vocabulary (rhoella/rhoella#171): the BCP 47 extension
+  # KEYS ("calendar" → "Calendar"), the per-key VALUES ("calendar" →
+  # {"buddhist" → "Buddhist Calendar"}) with CLDR's "_core" alt sub-maps
+  # stripped (the plain names carry the display form — the same
+  # plain-key discipline as the eras), and the code patterns
+  # ("language" → "Language: {0}" — the {0} stays the host's to fill).
+  # keys/types/codePatterns live in localeDisplayNames.json (not the
+  # per-table files the languages/scripts/territories helper reads).
+  ldn_file = File.join(dir, "localeDisplayNames.json")
+  ldn = File.file?(ldn_file) ? JSON.parse(File.read(ldn_file)).dig("main", File.basename(dir), "localeDisplayNames") || {} : {}
+  keys = ldn["keys"] || {}
+  types = (ldn["types"] || {}).transform_values do |values|
+    values.reject { |value, _| value == "_core" }
+  end
+  code_patterns = (ldn["codePatterns"] || {}).transform_keys do |k|
+    k == "languageCode" ? "language" : k == "scriptCode" ? "script" : k == "territoryCode" ? "territory" : k
+  end
+
   payload = {
     "locale" => locale,
     "inherited_from" => File.basename(dir),
     "languages" => display_names("languages", dir),
     "scripts" => display_names("scripts", dir),
     "territories" => display_names("territories", dir),
+    "keys" => keys,
+    "types" => types,
+    "code_patterns" => code_patterns,
   }
   manifest["artifacts"]["#{locale}.json"] = write_sealed("#{locale}.json", payload)
 end

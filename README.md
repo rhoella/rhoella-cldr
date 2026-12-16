@@ -22,7 +22,7 @@ path explicitly).
 ## What ships
 
 Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
-dependencies. 652 KB, checksum-sealed, baked from
+dependencies. 935 artifacts, 25,380,181 bytes, checksum-sealed, baked from
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
 pinned release:
 
@@ -31,6 +31,7 @@ pinned release:
 | `data/plural-rules.json` | per-locale cardinal + ordinal rule strings, in CLDR evaluation order |
 | `data/calendars/<locale>.json` | one symbol table per baked CLDR calendar — `gregorian` plus the sixteen non-gregorian calendars (`buddhist`, `chinese`, `coptic`, `dangi`, `ethiopic`, `ethiopic-amete-alem`, `hebrew`, `indian`, `islamic`, `islamic-civil`, `islamic-rgsa`, `islamic-tbla`, `islamic-umalqura`, `japanese`, `persian`, `roc`): months (wide/abbreviated), days (wide/abbreviated), dayPeriods (wide), quarters (wide/abbreviated), eras (wide/abbreviated/narrow) |
 | `data/rbnf/<locale>.json` | the SpelloutRules and OrdinalRules groups (citation variant), plus `roles` naming each locale's citation cardinal/ordinal ruleset |
+| `data/collation/root.json`, `data/collation/<locale>.json` | the UCA 16.0.0 DUCET root table and the CLDR 49 per-locale tailorings (64 diverging locales plus the `de-u-co-phonebk` named variant; `collation/manifest.json` is the family index — cldr-common, rhoella#27) |
 | `data/list-patterns.json` | per-locale listPattern standard/or/unit types |
 | `data/number-symbols.json` | per-locale number-symbol set: the latn symbols (decimal, group, plusSign, minusSign, percentSign), the DEFAULT numbering-system id, minimumGroupingDigits and the standard decimal, percent and currency format patterns — the plurimath migration's reader surface (rhoella-cldr#1) |
 | `data/delimiters/<locale>.json` | per-locale CLDR delimiters — quotationStart/End and alternateQuotationStart/End (snake_case) — the punctuation profiles' quotes basis (rhoella#93) |
@@ -39,16 +40,18 @@ pinned release:
 | `data/currencies/<locale>.json` | per-locale currency vocabulary: display names, standard + narrow symbols, and the per-plural-category amount patterns composed as `{0} <name>` (cldr-numbers-full) |
 | `data/date-formats/<locale>.json` | per-locale gregorian date/time patterns: the twelve standard formats (date/time/datetime × full/long/medium/short) and the `availableFormats` skeleton map (cldr-dates-full) |
 | `data/date-fields/<locale>.json` | per-locale relative-date vocabulary: field display names, the exact relatives (today/yesterday/tomorrow), and the future/past relative-time patterns (cldr-dates-full) |
+| `data/date-intervals/<locale>.json` | per-locale gregorian interval formats: the skeleton-keyed greatest-difference maps, the `intervalFormatFallback` template and the `intervalFormatRanges` selection metadata (cldr-dates-full, rhoella/rhoella#166) |
 | `data/manifest.json` | **the seal**: the release pin + sha256 and byte size per artifact |
+| `data/delta.json` | the machine-readable delta against the previous release (added/removed/changed artifacts, `tools/bake_delta.rb`) |
 
 Locales (the enumerable baked set — `BAKE_LOCALES` in `tools/bake_cldr.rb`
 is THE checked-in constant; extend a group and re-bake to widen): the
-audited core `en ja zh zh-Hant fr de es ru ar ko it pt` plus the
-plurimath number-symbols set `sr-Cyrl-ME sr-Latn-ME en-001 en-150 en-AU
-en-CA en-GB en-IE en-IN en-NZ en-SG en-US en-ZA pt-PT nl-BE it-CH fr-BE
-fr-CA fr-CH de-AT de-CH es-419 es-AR es-CO es-MX es-US` (38 locales).
-Subtag locales without their own CLDR files serve their parent's
-through the inheritance ladder; the artifact records `inherited_from`.
+union of the three named tiers in the bake — `CORE_LOCALES` (12, the
+audited engine surface), `CONSUMER_LOCALES` (26, the consumer set) and
+`PLURIMATH_LOCALES` (58, the plurimath number-symbols set) — **96
+locales** after dedup. Subtag locales without their own CLDR files serve
+their parent's through the inheritance ladder; the artifact records
+`inherited_from`.
 
 ## The release pin
 

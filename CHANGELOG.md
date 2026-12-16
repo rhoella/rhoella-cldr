@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.20](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.20) — 2026-12-16
+
+The **currency fraction metadata** joins the sealed package (`rhoella/rhoella#193`): `tools/bake_currency_fractions.rb` seals the global `data/currency-fractions.json` from cldr-core supplemental `currencyData.json` (`fractions`) — the `default` record (digits 2, rounding 0, cash_digits 2, cash_rounding 0) and the 75 listed ISO-4217 codes, each resolved with TR35's defaults applied: `digits` (the decimal-digits count), `rounding` (the rounding increment in units of 10^-digits), `cash_digits` (`_cashDigits` falling to `digits`) and `cash_rounding` (`_cashRounding` falling to `rounding`). `JPY` 0/0/0/0, `BHD` 3/0/3/0, `CLF` 4/0/4/0, `CAD` 2/0/2/5, `DKK` 2/0/2/50, `MRU` 2/0/2/20, `HUF` 0/0/0/5, `AMD` 2/0/0/0; a code the table does not list (`USD`, `EUR`) takes the `default` record.
+
+`verify_cldr` confirms 1,036 artifacts against the seal; the delta adds 1 artifact against v0.2.19.
+
 ## [v0.2.19](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.19) — 2026-12-16
 
 The **week data vocabulary** joins the sealed package (`rhoella/rhoella#190`): `tools/bake_week_data.rb` seals the global `data/week-data.json` from cldr-core supplemental `weekData.json` (`firstDay`/`minDays`/`weekendStart`/`weekendEnd` — territory-keyed, default `001` — and the language-keyed `weekOfPreference`, default `und`), resolving the territory tables per baked locale through the locale's region (explicit region subtag → likelySubtags region → `001`) and the preference order through the subtag ladder (locale → language → `und`). Each of the 96 baked locale records carries `region` (`en` → `US`, `zh-Hant` → `TW`, `es-419` → `419`, `eo` → `001`), `first_day`, `min_days` (integer), `weekend_start`, `weekend_end` and `week_of_preference` — e.g. `en` sun/1/sat–sun, `en-GB` mon/4, `ar` sat/fri–sat, `en-IN` sun/sun–sun, `fa` sat/fri–fri.

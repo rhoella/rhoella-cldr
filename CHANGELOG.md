@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.19](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.19) — 2026-12-16
+
+The **week data vocabulary** joins the sealed package (`rhoella/rhoella#190`): `tools/bake_week_data.rb` seals the global `data/week-data.json` from cldr-core supplemental `weekData.json` (`firstDay`/`minDays`/`weekendStart`/`weekendEnd` — territory-keyed, default `001` — and the language-keyed `weekOfPreference`, default `und`), resolving the territory tables per baked locale through the locale's region (explicit region subtag → likelySubtags region → `001`) and the preference order through the subtag ladder (locale → language → `und`). Each of the 96 baked locale records carries `region` (`en` → `US`, `zh-Hant` → `TW`, `es-419` → `419`, `eo` → `001`), `first_day`, `min_days` (integer), `weekend_start`, `weekend_end` and `week_of_preference` — e.g. `en` sun/1/sat–sun, `en-GB` mon/4, `ar` sat/fri–sat, `en-IN` sun/sun–sun, `fa` sat/fri–fri.
+
+`verify_cldr` confirms 1,035 artifacts against the seal; the delta adds 1 artifact against v0.2.18.
+
 ## [v0.2.18](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.18) — 2026-12-16
 
 The **plural-ranges vocabulary** joins the sealed package (`rhoella/rhoella#187`): `tools/bake_plural_ranges.rb` seals the global `data/plural-ranges.json` from cldr-core supplemental `pluralRanges.json` (`supplemental.plurals`) — the TR35 `<start, end>` plural-category pair table for range phrasing ("1–2 days" vs "1–5 days" vs "3–5 days"), the CLDR keys `pluralRange-start-X-end-Y` folded to `X+Y`. All 92 CLDR language-level locales are baked as-is (447 pairs; the subtag ladder resolves 92 of the 96 baked locales — `bo`, `eo`, `mt` and `xh` carry no table). A pair the table omits falls to the TR35 default: the end category.

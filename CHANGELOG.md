@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.18](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.18) — 2026-12-16
+
+The **plural-ranges vocabulary** joins the sealed package (`rhoella/rhoella#187`): `tools/bake_plural_ranges.rb` seals the global `data/plural-ranges.json` from cldr-core supplemental `pluralRanges.json` (`supplemental.plurals`) — the TR35 `<start, end>` plural-category pair table for range phrasing ("1–2 days" vs "1–5 days" vs "3–5 days"), the CLDR keys `pluralRange-start-X-end-Y` folded to `X+Y`. All 92 CLDR language-level locales are baked as-is (447 pairs; the subtag ladder resolves 92 of the 96 baked locales — `bo`, `eo`, `mt` and `xh` carry no table). A pair the table omits falls to the TR35 default: the end category.
+
+`verify_cldr` confirms 1,034 artifacts against the seal; the delta adds 1 artifact against v0.2.17.
+
 ## [v0.2.17](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.17) — 2026-12-16
 
 The **time zone names vocabulary** joins the sealed package (`rhoella/rhoella#184`): `tools/bake_time_zones.rb` seals `data/time-zones/<locale>.json` (96 locales, from cldr-dates-full `timeZoneNames.json`) — the locale's format templates (`hour_format`, `gmt_format`, `gmt_unknown_format`, `dual_offset_format`, `region_format`, `region_format_daylight`, `region_format_standard`, `fallback_format`; the `-alt-utc` variants dropped), the metazone names (`metazones`: per metazone long/short × generic/standard/daylight; CLDR's coverage varies per locale — up to 155 metazones, `bo` carries none and `mt` six), and the zone table (`zones`: slash-joined zone ids → `exemplar_city` plus any explicit names — CLDR 49 carries explicit zone names only for `Etc/UTC`; the `-alt-` keys stripped) — plus the global `data/time-zone-metazones.json`, the derived current zone → metazone mapping from cldr-core supplemental `metaZones.json` (`metazoneInfo`: the last open-ended `usesMetazone` per zone — 415 zones; `Antarctica/Palmer`, `Asia/Amman`, `Asia/Damascus` and `Pacific/Bougainville` end their history and have no current metazone).

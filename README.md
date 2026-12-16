@@ -22,7 +22,7 @@ path explicitly).
 ## What ships
 
 Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
-dependencies. 1,035 artifacts, 28,342,191 bytes, checksum-sealed, baked from
+dependencies. 1,035 artifacts, 28,342,187 bytes, checksum-sealed, baked from
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
 pinned release:
 

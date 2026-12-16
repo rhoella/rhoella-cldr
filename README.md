@@ -22,7 +22,7 @@ path explicitly).
 ## What ships
 
 Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
-dependencies. 1,034 artifacts, 28,324,350 bytes, checksum-sealed, baked from
+dependencies. 1,035 artifacts, 28,342,191 bytes, checksum-sealed, baked from
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
 pinned release:
 
@@ -30,6 +30,7 @@ pinned release:
 |---|---|
 | `data/plural-rules.json` | per-locale cardinal + ordinal rule strings, in CLDR evaluation order |
 | `data/plural-ranges.json` | the plural-range tables from cldr-core supplemental `pluralRanges.json`: per locale (92 language-level locales), the `<start>+<end>` plural-category pair → result category — the TR35 range-phrasing rule (rhoella/rhoella#187) |
+| `data/week-data.json` | the week vocabulary from cldr-core supplemental `weekData.json`: per baked locale the resolved record — `region` (explicit subtag / likelySubtags / `001`), `first_day`, `min_days`, `weekend_start`, `weekend_end` (the territory tables over the `001` default) and `week_of_preference` (the language-keyed designation order) — rhoella/rhoella#190 |
 | `data/calendars/<locale>.json` | one symbol table per baked CLDR calendar — `gregorian` plus the sixteen non-gregorian calendars (`buddhist`, `chinese`, `coptic`, `dangi`, `ethiopic`, `ethiopic-amete-alem`, `hebrew`, `indian`, `islamic`, `islamic-civil`, `islamic-rgsa`, `islamic-tbla`, `islamic-umalqura`, `japanese`, `persian`, `roc`): months (wide/abbreviated), days (wide/abbreviated), dayPeriods (wide), quarters (wide/abbreviated), eras (wide/abbreviated/narrow) |
 | `data/rbnf/<locale>.json` | the SpelloutRules and OrdinalRules groups (citation variant), plus `roles` naming each locale's citation cardinal/ordinal ruleset |
 | `data/collation/root.json`, `data/collation/<locale>.json` | the UCA 16.0.0 DUCET root table and the CLDR 49 per-locale tailorings (64 diverging locales plus the `de-u-co-phonebk` named variant; `collation/manifest.json` is the family index — cldr-common, rhoella#27) |

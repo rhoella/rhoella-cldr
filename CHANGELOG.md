@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.21](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.21) — 2026-12-17
+
+The **supplemental calendar vocabulary** joins the sealed package (`rhoella/rhoella#196`): `tools/bake_calendar_preferences.rb` seals the global `data/calendar-preferences.json` from cldr-core supplemental `calendarPreferenceData.json` — per baked locale (96) the territory's ordered list of commonly used calendars, the territory resolved like `weekData` (explicit region subtag → likelySubtags region → `001`): `ja` → gregorian, japanese; `th` → buddhist, gregorian; `zh-Hant` → gregorian, roc, chinese; `fa` → persian, gregorian, …; `en` → gregorian. `tools/bake_time_data.rb` seals the global `data/time-data.json` from cldr-core supplemental `timeData.json` — per baked locale the record `{"preferred": …, "allowed": […]}`: the hour-cycle preference (`preferred` ∈ H/h — the `j` symbol; `allowed` the tokens in preference order — the `C` selection order), resolved through the locale-ID override (`language-region` with the effective region: `fr-CA`, `it-CH`, `en-001`, `hi-IN` …), then the region's entry, then `001`: `en` h [h, hb, H, hB]; `en-GB` H [H, h, hb, hB]; `ja` H [H, K, h]; `fr` H [H, hB]; `es` H [H, h, hB, hb] (the `es-ES` override); `hi` h [hB, h, H]; `en-150` the `001` default H [H, h].
+
+`verify_cldr` confirms 1,038 artifacts against the seal; the delta adds 2 artifacts against v0.2.20.
+
 ## [v0.2.20](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.20) — 2026-12-16
 
 The **currency fraction metadata** joins the sealed package (`rhoella/rhoella#193`): `tools/bake_currency_fractions.rb` seals the global `data/currency-fractions.json` from cldr-core supplemental `currencyData.json` (`fractions`) — the `default` record (digits 2, rounding 0, cash_digits 2, cash_rounding 0) and the 75 listed ISO-4217 codes, each resolved with TR35's defaults applied: `digits` (the decimal-digits count), `rounding` (the rounding increment in units of 10^-digits), `cash_digits` (`_cashDigits` falling to `digits`) and `cash_rounding` (`_cashRounding` falling to `rounding`). `JPY` 0/0/0/0, `BHD` 3/0/3/0, `CLF` 4/0/4/0, `CAD` 2/0/2/5, `DKK` 2/0/2/50, `MRU` 2/0/2/20, `HUF` 0/0/0/5, `AMD` 2/0/0/0; a code the table does not list (`USD`, `EUR`) takes the `default` record.

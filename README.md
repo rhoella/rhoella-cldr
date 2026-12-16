@@ -22,7 +22,7 @@ path explicitly).
 ## What ships
 
 Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
-dependencies. 935 artifacts, 25,380,181 bytes, checksum-sealed, baked from
+dependencies. 1,033 artifacts, 28,317,915 bytes, checksum-sealed, baked from
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
 pinned release:
 
@@ -41,6 +41,8 @@ pinned release:
 | `data/date-formats/<locale>.json` | per-locale gregorian date/time patterns: the twelve standard formats (date/time/datetime × full/long/medium/short) and the `availableFormats` skeleton map (cldr-dates-full) |
 | `data/date-fields/<locale>.json` | per-locale relative-date vocabulary: field display names, the exact relatives (today/yesterday/tomorrow), and the future/past relative-time patterns (cldr-dates-full) |
 | `data/date-intervals/<locale>.json` | per-locale gregorian interval formats: the skeleton-keyed greatest-difference maps, the `intervalFormatFallback` template and the `intervalFormatRanges` selection metadata (cldr-dates-full, rhoella/rhoella#166) |
+| `data/time-zones/<locale>.json` | per-locale time zone names vocabulary: the format templates (`hour_format`, `gmt_format`, `gmt_unknown_format`, `dual_offset_format`, `region_format`, `region_format_daylight`, `region_format_standard`, `fallback_format`), the metazone names (per metazone: long/short × generic/standard/daylight) and the zone table (zone id → `exemplar_city` plus any explicit names) — cldr-dates-full (rhoella/rhoella#184) |
+| `data/time-zone-metazones.json` | the derived current zone → metazone mapping from cldr-core supplemental `metaZones.json` (`metazoneInfo`, the last open-ended `usesMetazone` per zone — 415 zones) |
 | `data/manifest.json` | **the seal**: the release pin + sha256 and byte size per artifact |
 | `data/delta.json` | the machine-readable delta against the previous release (added/removed/changed artifacts, `tools/bake_delta.rb`) |
 

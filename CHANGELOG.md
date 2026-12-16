@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.17](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.17) — 2026-12-16
+
+The **time zone names vocabulary** joins the sealed package (`rhoella/rhoella#184`): `tools/bake_time_zones.rb` seals `data/time-zones/<locale>.json` (96 locales, from cldr-dates-full `timeZoneNames.json`) — the locale's format templates (`hour_format`, `gmt_format`, `gmt_unknown_format`, `dual_offset_format`, `region_format`, `region_format_daylight`, `region_format_standard`, `fallback_format`; the `-alt-utc` variants dropped), the metazone names (`metazones`: per metazone long/short × generic/standard/daylight, 154–155 metazones per locale), and the zone table (`zones`: slash-joined zone ids → `exemplar_city` plus any explicit names — CLDR 49 carries explicit zone names only for `Etc/UTC`; the `-alt-` keys stripped) — plus the global `data/time-zone-metazones.json`, the derived current zone → metazone mapping from cldr-core supplemental `metaZones.json` (`metazoneInfo`: the last open-ended `usesMetazone` per zone — 415 zones; `Antarctica/Palmer`, `Asia/Amman`, `Asia/Damascus` and `Pacific/Bougainville` end their history and have no current metazone).
+
+`verify_cldr` confirms 1,033 artifacts against the seal; the delta adds 98 artifacts against v0.2.16.
+
 ## [v0.2.16](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.16) — 2026-12-16
 
 The **non-gregorian calendars** join the sealed package (`rhoella/rhoella#169`): each `calendars/<locale>.json` now carries seventeen calendar symbol tables — `gregorian` plus `buddhist`, `chinese`, `coptic`, `dangi`, `ethiopic`, `ethiopic-amete-alem`, `hebrew`, `indian`, `islamic`, `islamic-civil`, `islamic-rgsa`, `islamic-tbla`, `islamic-umalqura`, `japanese`, `persian` and `roc` — each with the existing table shape (months wide/abbreviated, days wide/abbreviated, dayPeriods wide, quarters wide/abbreviated, eras wide/abbreviated/narrow, the `-alt-variant` era keys stripped). `tools/bake_cldr.rb` reads the per-calendar `cldr-cal-*-full` packages through the same inheritance ladder as gregorian (a locale inherits every calendar from the same ladder head); all 96 locales carry all seventeen calendars and the existing `gregorian` table stays byte-identical.

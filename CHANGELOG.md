@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.24](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.24) — 2026-12-17
+
+The **parent locales** join the sealed package (`rhoella/rhoella#206`): `tools/bake_parent_locales.rb` seals the global `data/parent-locales.json` (98,025 bytes) from cldr-core supplemental `parentLocales.json` + `likelySubtags.json` — the main-component `parent_locale` overrides (198 entries: `en-AU` → `en-001`, `pt-AO` → `pt-PT`, `es-AR` → `es-419`, `hi-Latn` → `en-IN`, `zh-Hant` → `und`, `zh-Hant-MO` → `zh-Hant-HK`, `nb`/`nn`/`no-NO` → `no`), the collation-component overrides (5 entries: `yue` → `zh-Hant`, `yue-CN` → `zh-Hans`, …), the `nonlikely_script` rule (normalized root → `und`) and the base-language `likely_scripts` map (7,284 languages, derived from the language-only `likelySubtags` entries) that the rule consults.
+
+`verify_cldr` confirms 1,041 artifacts against the seal; the delta adds 1 artifact against v0.2.23.
+
 ## [v0.2.23](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.23) — 2026-12-17
 
 The **unit preferences** join the sealed package (`rhoella/rhoella#202`): `tools/bake_unit_preferences.rb` seals the global `data/unit-preferences.json` (226,717 bytes) from cldr-core supplemental `unitPreferenceData.json` — per baked locale (96) the territory's resolved record `{category => {usage => ranked unit list}}` (15 categories, 41 category-usage pairs; the region resolved like `weekData`: explicit region subtag → likelySubtags region → `001`, with the `001` default where the region has no entry). Each ranked entry is `{"unit": …}` plus the `geq` threshold where CLDR carries one (in the listed unit). `en` length default → mile, foot, inch; `en` road → mile (geq 0.5), foot (geq 100), foot (geq 10), foot; `en-001` length default → kilometer, meter, centimeter; `fr-CA` person-height → foot-and-inch (geq 3), inch; `ja` temperature → celsius.

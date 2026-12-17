@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.27](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.27) — 2026-12-17
+
+The **locale aliases** join the sealed package (`rhoella/rhoella#215`): `tools/bake_locale_aliases.rb` seals the global `data/locale-aliases.json` (70,351 bytes) from cldr-core supplemental `aliases.json` — the CLDR alias tables preprocessed per TR35 Annex C into the 813 ordered Alias Rules (multimap `type`/`repl` field sets over language/script/territory/variant: `iw` → `he`, `sh` → `sr-Latn`, `zh-guoyu` → `zh`, script `Qaai` → `Zinh`, `UK` → `GB`, the 23 multi-replacement territories like `SU` → `RU AM AZ …` as a replacement set, `heploc` → `alalc97`) and the 27 BCP47 legacy rules (the invalid-id languageAlias types — `i-mingo` → `see-x-i-mingo`, `zh-cmn-Hans` → `zh-Hans`, `no-bok` → `nb`, `en-GB-oed` → `en-GB-oxendict`). The alpha-3 territory types are discarded per TR35.
+
+`verify_cldr` confirms 1,044 artifacts against the seal; the delta adds 1 artifact against v0.2.26.
+
 ## [v0.2.26](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.26) — 2026-12-17
 
 The **measurement data** join the sealed package (`rhoella/rhoella#212`): `tools/bake_measurement_data.rb` seals the global `data/measurement-data.json` (13,400 bytes) from cldr-core supplemental `measurementData.json` — per baked locale (96) the territory-resolved record `{region, measurement_system, temperature_system, paper_size}`: the measurementSystem table (001 metric, GB UK, LR US, MM UK, US US), the temperature-category overrides (BS/BZ/KY/PR/PW US, LR/MM metric) and the paperSize table (001 A4, the US-Letter territories). `en` → US / US / US-Letter; `en-GB` → UK / UK / A4; `en-001` → metric / metric / A4; `en-CA` → metric / metric / US-Letter; `my` → MM: UK / metric / A4 (the temperature override).

@@ -22,7 +22,7 @@ path explicitly).
 ## What ships
 
 Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
-dependencies. 1,038 artifacts, 28,354,533 bytes, checksum-sealed, baked from
+dependencies. 1,039 artifacts, 28,398,003 bytes, checksum-sealed, baked from
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
 pinned release:
 
@@ -34,6 +34,7 @@ pinned release:
 | `data/currency-fractions.json` | the currency fraction metadata from cldr-core supplemental `currencyData.json`: the `default` record and 75 ISO-4217 codes, each resolved to `digits`, `rounding`, `cash_digits` and `cash_rounding` (TR35's defaults applied) — rhoella/rhoella#193 |
 | `data/calendar-preferences.json` | the calendar preference data from cldr-core supplemental `calendarPreferenceData.json`: per baked locale the territory's ordered list of commonly used calendars (the territory resolved through explicit region / likelySubtags / `001`) — rhoella/rhoella#196 |
 | `data/time-data.json` | the hour-cycle time data from cldr-core supplemental `timeData.json`: per baked locale the `preferred` hour cycle and the `allowed` list in preference order (locale-ID override → region → `001`) — rhoella/rhoella#196 |
+| `data/day-period-rules.json` | the day-period rule tables from cldr-core supplemental `dayPeriods.json`: per locale (89 locale keys) the `format` and `selection` tables — the variable `from`/`before` intervals (midnight-spanning allowed) and the fixed `at` points (noon, midnight); the bake validates the exact 24-hour coverage — rhoella/rhoella#199 |
 | `data/calendars/<locale>.json` | one symbol table per baked CLDR calendar — `gregorian` plus the sixteen non-gregorian calendars (`buddhist`, `chinese`, `coptic`, `dangi`, `ethiopic`, `ethiopic-amete-alem`, `hebrew`, `indian`, `islamic`, `islamic-civil`, `islamic-rgsa`, `islamic-tbla`, `islamic-umalqura`, `japanese`, `persian`, `roc`): months (wide/abbreviated), days (wide/abbreviated), dayPeriods (wide), quarters (wide/abbreviated), eras (wide/abbreviated/narrow) |
 | `data/rbnf/<locale>.json` | the SpelloutRules and OrdinalRules groups (citation variant), plus `roles` naming each locale's citation cardinal/ordinal ruleset |
 | `data/collation/root.json`, `data/collation/<locale>.json` | the UCA 16.0.0 DUCET root table and the CLDR 49 per-locale tailorings (64 diverging locales plus the `de-u-co-phonebk` named variant; `collation/manifest.json` is the family index — cldr-common, rhoella#27) |

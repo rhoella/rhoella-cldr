@@ -22,7 +22,7 @@ path explicitly).
 ## What ships
 
 Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
-dependencies. 1,045 artifacts, 28,985,093 bytes, checksum-sealed, baked from
+dependencies. 1,046 artifacts, 28,988,952 bytes, checksum-sealed, baked from
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
 pinned release:
 
@@ -41,6 +41,7 @@ pinned release:
 | `data/measurement-data.json` | the measurement vocabulary from cldr-core supplemental `measurementData.json`: per baked locale the territory-resolved record — `measurement_system` (metric/US/UK), `temperature_system` (the category override where CLDR gives one) and `paper_size` (A4/US-Letter) — rhoella/rhoella#212 |
 | `data/locale-aliases.json` | the CLDR alias tables from cldr-core supplemental `aliases.json`, preprocessed per TR35 Annex C: the 813 ordered Alias Rules (language/script/territory/variant multimap rules — `iw` → `he`, `sh` → `sr-Latn`, `UK` → `GB`, `SU` → its replacement set, …) and the 27 BCP47 legacy rules — rhoella/rhoella#215 |
 | `data/numbering-systems.json` | the numbering-system registry from cldr-core supplemental `numberingSystems.json` (97 systems: 78 numeric with their 10-character `digits`, 19 algorithmic with their RBNF `rules`) and the per-locale record (`default_numbering_system`, `other_numbering_systems`: native/traditional/finance) — rhoella/rhoella#218 |
+| `data/territory-containment.json` | the territory containment hierarchy from cldr-core supplemental `territoryContainment.json`: the 35 container records (`contains`; `is_grouping` on the six grouping containers `003`/`202`/`419`/`EU`/`EZ`/`UN`; the `grouping` and `deprecated` status child lists) — rhoella/rhoella#221 |
 | `data/calendars/<locale>.json` | one symbol table per baked CLDR calendar — `gregorian` plus the sixteen non-gregorian calendars (`buddhist`, `chinese`, `coptic`, `dangi`, `ethiopic`, `ethiopic-amete-alem`, `hebrew`, `indian`, `islamic`, `islamic-civil`, `islamic-rgsa`, `islamic-tbla`, `islamic-umalqura`, `japanese`, `persian`, `roc`): months (wide/abbreviated), days (wide/abbreviated), dayPeriods (wide), quarters (wide/abbreviated), eras (wide/abbreviated/narrow) |
 | `data/rbnf/<locale>.json` | the SpelloutRules and OrdinalRules groups (citation variant), plus `roles` naming each locale's citation cardinal/ordinal ruleset |
 | `data/collation/root.json`, `data/collation/<locale>.json` | the UCA 16.0.0 DUCET root table and the CLDR 49 per-locale tailorings (64 diverging locales plus the `de-u-co-phonebk` named variant; `collation/manifest.json` is the family index — cldr-common, rhoella#27) |

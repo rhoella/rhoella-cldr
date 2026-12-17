@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.29](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.29) — 2026-12-18
+
+The **territory containment** joins the sealed package (`rhoella/rhoella#221`): `tools/bake_territory_containment.rb` seals the global `data/territory-containment.json` (3,855 bytes) from cldr-core supplemental `territoryContainment.json` — the 35 container records (`001` World → `019 002 150 142 009`; `019` Americas → `021 013 029 005`; `021` Northern America → `BM CA GL PM US`; …) with the six grouping containers marked `is_grouping` (`003` North America, `202` Sub-Saharan Africa, `419` Latin America and the Caribbean, `EU`, `EZ`, `UN`) and the two status channels: the status-grouping child lists (`001` → `EU EZ UN`, `002` → `202`, `019` → `003 419`) and the status-deprecated child lists (`001` → `QU`, `017` → `ZR`, `029` → `AN`, `035` → `BU TP`, `039` → `CS YU`, `145` → `NT YD`, `151` → `SU`, `155` → `DD FX`).
+
+`verify_cldr` confirms 1,046 artifacts against the seal; the delta adds 1 artifact against v0.2.28.
+
 ## [v0.2.28](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.28) — 2026-12-17
 
 The **numbering systems** join the sealed package (`rhoella/rhoella#218`): `tools/bake_numbering_systems.rb` seals the global `data/numbering-systems.json` (19,281 bytes) from cldr-core supplemental `numberingSystems.json` — the 97-system registry: 78 numeric (a 10-character `digits` string: `latn` → `0123456789`, `arab` → `٠١٢٣٤٥٦٧٨٩`, the astral-plane systems `adlm`, `ahom`, `bhks`, …) and 19 algorithmic (an RBNF `rules` reference: `roman` → `roman-upper`, `hans` → `zh/SpelloutRules/spellout-cardinal`, `armn` → `armenian-upper`) — plus the per-baked-locale record from `cldr-numbers-full`: the `default_numbering_system` (`bn` → `beng`, `fa` → `arabext`, `mr` → `deva`, `my` → `mymr`; all others `latn`) and the `other_numbering_systems` map (`native` on every locale; `traditional` for `ja`, `zh`, `zh-Hant`, `el`, `he`, `hy`, `ka`, `ta`; `finance` for `ja`, `zh`, `zh-Hant` — `zh` native `hanidec`, traditional `hans`, finance `hansfin`; `ja` native `latn`, traditional `jpan`, finance `jpanfin`), resolved through the subtag ladder (`en-US` → `en`, recorded in `inherited_from`).

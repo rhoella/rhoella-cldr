@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.25](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.25) — 2026-12-17
+
+The **likely subtags** join the sealed package (`rhoella/rhoella#209`): `tools/bake_likely_subtags.rb` seals the global `data/likely-subtags.json` (159,315 bytes) from cldr-core supplemental `likelySubtags.json` — 7,868 partial locale ids mapped to their most likely full `lang-Script-Region` form (`en` → `en-Latn-US`, `zh-TW` → `zh-Hant-TW`, `und-Arab-AF` → `fa-Arab-AF`), the table behind TR35's Add Likely Subtags (maximize) and Remove Likely Subtags (minimize) operations.
+
+`verify_cldr` confirms 1,042 artifacts against the seal; the delta adds 1 artifact against v0.2.24.
+
 ## [v0.2.24](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.24) — 2026-12-17
 
 The **parent locales** join the sealed package (`rhoella/rhoella#206`): `tools/bake_parent_locales.rb` seals the global `data/parent-locales.json` (98,025 bytes) from cldr-core supplemental `parentLocales.json` + `likelySubtags.json` — the main-component `parent_locale` overrides (198 entries: `en-AU` → `en-001`, `pt-AO` → `pt-PT`, `es-AR` → `es-419`, `hi-Latn` → `en-IN`, `zh-Hant` → `und`, `zh-Hant-MO` → `zh-Hant-HK`, `nb`/`nn`/`no-NO` → `no`), the collation-component overrides (5 entries: `yue` → `zh-Hant`, `yue-CN` → `zh-Hans`, …), the `nonlikely_script` rule (normalized root → `und`) and the base-language `likely_scripts` map (7,284 languages, derived from the language-only `likelySubtags` entries) that the rule consults.

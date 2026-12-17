@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.22](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.22) — 2026-12-17
+
+The **day-period rules** join the sealed package (`rhoella/rhoella#199`): `tools/bake_day_periods.rb` seals the global `data/day-period-rules.json` from cldr-core supplemental `dayPeriods.json` — per CLDR locale (89 language-level keys: `hi-Latn`, `und`, `no` included), the `format` and `selection` rule tables (the variable periods with `from`/`before` intervals, midnight-spanning ones like `night1` `from: "22:00"`, `before: "04:00"`, plus the fixed `at` points `noon` 12:00 and `midnight` 00:00). The bake validates every rule shape and the exact 24-hour coverage (each minute of the day covered once with the wrap handled): `en` morning1 [00:00,12:00), afternoon1 [12:00,18:00), evening1 [18:00,21:00), night1 [21:00,24:00), noon at 12:00, midnight at 00:00; `ja` has night1/night2 plus a 04:00 morning1 start; `de` has morning1/morning2 and afternoon1/afternoon2; `es` evening1 [12:00,20:00).
+
+`verify_cldr` confirms 1,039 artifacts against the seal; the delta adds 1 artifact against v0.2.21.
+
 ## [v0.2.21](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.21) — 2026-12-17
 
 The **supplemental calendar vocabulary** joins the sealed package (`rhoella/rhoella#196`): `tools/bake_calendar_preferences.rb` seals the global `data/calendar-preferences.json` from cldr-core supplemental `calendarPreferenceData.json` — per baked locale (96) the territory's ordered list of commonly used calendars, the territory resolved like `weekData` (explicit region subtag → likelySubtags region → `001`): `ja` → gregorian, japanese; `th` → buddhist, gregorian; `zh-Hant` → gregorian, roc, chinese; `fa` → persian, gregorian, …; `en` → gregorian. `tools/bake_time_data.rb` seals the global `data/time-data.json` from cldr-core supplemental `timeData.json` — per baked locale the record `{"preferred": …, "allowed": […]}`: the hour-cycle preference (`preferred` ∈ H/h — the `j` symbol; `allowed` the tokens in preference order — the `C` selection order), resolved through the locale-ID override (`language-region` with the effective region: `fr-CA`, `it-CH`, `en-001`, `hi-IN` …), then the region's entry, then `001`: `en` h [h, hb, H, hB]; `en-GB` H [H, h, hb, hB]; `ja` H [H, K, h]; `fr` H [H, hB]; `es` H [H, h, hB, hb] (the `es-ES` override); `hi` h [hB, h, H]; `en-150` the `001` default H [H, h].

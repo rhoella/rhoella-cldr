@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.28](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.28) — 2026-12-17
+
+The **numbering systems** join the sealed package (`rhoella/rhoella#218`): `tools/bake_numbering_systems.rb` seals the global `data/numbering-systems.json` (19,281 bytes) from cldr-core supplemental `numberingSystems.json` — the 97-system registry: 78 numeric (a 10-character `digits` string: `latn` → `0123456789`, `arab` → `٠١٢٣٤٥٦٧٨٩`, the astral-plane systems `adlm`, `ahom`, `bhks`, …) and 19 algorithmic (an RBNF `rules` reference: `roman` → `roman-upper`, `hans` → `zh/SpelloutRules/spellout-cardinal`, `armn` → `armenian-upper`) — plus the per-baked-locale record from `cldr-numbers-full`: the `default_numbering_system` (`bn` → `beng`, `fa` → `arabext`, `mr` → `deva`, `my` → `mymr`; all others `latn`) and the `other_numbering_systems` map (`native` on every locale; `traditional` for `ja`, `zh`, `zh-Hant`, `el`, `he`, `hy`, `ka`, `ta`; `finance` for `ja`, `zh`, `zh-Hant` — `zh` native `hanidec`, traditional `hans`, finance `hansfin`; `ja` native `latn`, traditional `jpan`, finance `jpanfin`), resolved through the subtag ladder (`en-US` → `en`, recorded in `inherited_from`).
+
+`verify_cldr` confirms 1,045 artifacts against the seal; the delta adds 1 artifact against v0.2.27.
+
 ## [v0.2.27](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.27) — 2026-12-17
 
 The **locale aliases** join the sealed package (`rhoella/rhoella#215`): `tools/bake_locale_aliases.rb` seals the global `data/locale-aliases.json` (70,351 bytes) from cldr-core supplemental `aliases.json` — the CLDR alias tables preprocessed per TR35 Annex C into the 813 ordered Alias Rules (multimap `type`/`repl` field sets over language/script/territory/variant: `iw` → `he`, `sh` → `sr-Latn`, `zh-guoyu` → `zh`, script `Qaai` → `Zinh`, `UK` → `GB`, the 23 multi-replacement territories like `SU` → `RU AM AZ …` as a replacement set, `heploc` → `alalc97`) and the 27 BCP47 legacy rules (the invalid-id languageAlias types — `i-mingo` → `see-x-i-mingo`, `zh-cmn-Hans` → `zh-Hans`, `no-bok` → `nb`, `en-GB-oed` → `en-GB-oxendict`). The alpha-3 territory types are discarded per TR35.

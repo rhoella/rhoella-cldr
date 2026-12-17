@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "from": "v0.2.23",
+  "from": "v0.2.24",
   "to": "0.2.24",
   "locales": {
     "added": [],
@@ -8,7 +8,7 @@
   },
   "artifacts": {
     "added": [
-      "parent-locales.json"
+      "likely-subtags.json"
     ],
     "removed": [],
     "changed": []

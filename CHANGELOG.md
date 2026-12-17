@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.26](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.26) — 2026-12-17
+
+The **measurement data** join the sealed package (`rhoella/rhoella#212`): `tools/bake_measurement_data.rb` seals the global `data/measurement-data.json` (13,400 bytes) from cldr-core supplemental `measurementData.json` — per baked locale (96) the territory-resolved record `{region, measurement_system, temperature_system, paper_size}`: the measurementSystem table (001 metric, GB UK, LR US, MM UK, US US), the temperature-category overrides (BS/BZ/KY/PR/PW US, LR/MM metric) and the paperSize table (001 A4, the US-Letter territories). `en` → US / US / US-Letter; `en-GB` → UK / UK / A4; `en-001` → metric / metric / A4; `en-CA` → metric / metric / US-Letter; `my` → MM: UK / metric / A4 (the temperature override).
+
+`verify_cldr` confirms 1,043 artifacts against the seal; the delta adds 1 artifact against v0.2.25.
+
 ## [v0.2.25](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.25) — 2026-12-17
 
 The **likely subtags** join the sealed package (`rhoella/rhoella#209`): `tools/bake_likely_subtags.rb` seals the global `data/likely-subtags.json` (159,315 bytes) from cldr-core supplemental `likelySubtags.json` — 7,868 partial locale ids mapped to their most likely full `lang-Script-Region` form (`en` → `en-Latn-US`, `zh-TW` → `zh-Hant-TW`, `und-Arab-AF` → `fa-Arab-AF`), the table behind TR35's Add Likely Subtags (maximize) and Remove Likely Subtags (minimize) operations.

@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.23](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.23) — 2026-12-17
+
+The **unit preferences** join the sealed package (`rhoella/rhoella#202`): `tools/bake_unit_preferences.rb` seals the global `data/unit-preferences.json` (226,717 bytes) from cldr-core supplemental `unitPreferenceData.json` — per baked locale (96) the territory's resolved record `{category => {usage => ranked unit list}}` (15 categories, 41 category-usage pairs; the region resolved like `weekData`: explicit region subtag → likelySubtags region → `001`, with the `001` default where the region has no entry). Each ranked entry is `{"unit": …}` plus the `geq` threshold where CLDR carries one (in the listed unit). `en` length default → mile, foot, inch; `en` road → mile (geq 0.5), foot (geq 100), foot (geq 10), foot; `en-001` length default → kilometer, meter, centimeter; `fr-CA` person-height → foot-and-inch (geq 3), inch; `ja` temperature → celsius.
+
+`verify_cldr` confirms 1,040 artifacts against the seal; the delta adds 1 artifact against v0.2.22.
+
 ## [v0.2.22](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.22) — 2026-12-17
 
 The **day-period rules** join the sealed package (`rhoella/rhoella#199`): `tools/bake_day_periods.rb` seals the global `data/day-period-rules.json` from cldr-core supplemental `dayPeriods.json` — per CLDR locale (89 language-level keys: `hi-Latn`, `und`, `no` included), the `format` and `selection` rule tables (the variable periods with `from`/`before` intervals, midnight-spanning ones like `night1` `from: "22:00"`, `before: "04:00"`, plus the fixed `at` points `noon` 12:00 and `midnight` 00:00). The bake validates every rule shape and the exact 24-hour coverage (each minute of the day covered once with the wrap handled): `en` morning1 [00:00,12:00), afternoon1 [12:00,18:00), evening1 [18:00,21:00), night1 [21:00,24:00), noon at 12:00, midnight at 00:00; `ja` has night1/night2 plus a 04:00 morning1 start; `de` has morning1/morning2 and afternoon1/afternoon2; `es` evening1 [12:00,20:00).

@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.31](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.31) — 2026-12-18
+
+The **subdivision containment** joins the sealed package (`rhoella/rhoella#227`): `tools/bake_subdivision_containment.rb` seals the global `data/subdivision-containment.json` (39,934 bytes) from cldr-core supplemental `subdivisionContainment.json` — the 413 container codes (200 upper-case region codes and 213 lower-case subdivision containers) mapped to their contained subdivision codes: 5,046 subdivisions in all, each in exactly one container — the region level (`US` → 57 subdivisions; `GB` → `gbeng gbnir gbsct gbwls`) and the nested cases (`AZ` → `aznx`; `aznx` → `azbab azcul azkan aznv azord azsad azsah azsar`; `BD` → `bda` … `bdh` → `bd01` …).
+
+`verify_cldr` confirms 1,048 artifacts against the seal; the delta adds 1 artifact against v0.2.30.
+
 ## [v0.2.30](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.30) — 2026-12-18
 
 The **Windows time zone mapping** joins the sealed package (`rhoella/rhoella#224`): `tools/bake_windows_zones.rb` seals the global `data/windows-zones.json` (18,009 bytes) from cldr-core supplemental `windowsZones.json` — the 142 Windows zone names mapped to IANA time zone ids per territory: 505 entries — the `001` default for every zone (`Eastern Standard Time` → `America/New_York`), the territory overrides (`Eastern Standard Time` / `CA` → `America/Toronto America/Iqaluit`, `US` → `America/New_York America/Detroit …`, `BS` → `America/Nassau`), the `ZZ` unknown-region entries (27 zones) and the 43 multi-id entries whose type carries several space-separated IANA ids (`Alaskan Standard Time` / `US` → `America/Anchorage America/Juneau …`). Every one of the 445 IANA ids maps back to exactly one Windows zone name.

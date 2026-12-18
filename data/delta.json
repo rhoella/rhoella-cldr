@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "from": "v0.2.29",
+  "from": "v0.2.30",
   "to": "0.2.30",
   "locales": {
     "added": [],
@@ -8,7 +8,7 @@
   },
   "artifacts": {
     "added": [
-      "windows-zones.json"
+      "subdivision-containment.json"
     ],
     "removed": [],
     "changed": []

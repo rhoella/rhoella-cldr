@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.34](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.34) — 2026-12-18
+
+The **grammatical features** join the sealed package (`rhoella/rhoella#236`): `tools/bake_grammatical_features.rb` seals the global `data/grammatical-features.json` (10,928 bytes) from cldr-core supplemental `grammaticalFeatures.json` (`grammaticalData`) and `gender.json` (`personList`) — the 61 nominal-target locale records (49 with `grammatical_case` / `grammatical_gender` / `grammatical_definiteness` value lists, the `units` scope restricted lists included; 12 locales listed with no features), the three grammatical derivation records (`und` root, `de`, `fr`: `derive_compound` gender rules and `derive_component` plural/case rules per compound structure) and the 55-locale person-list gender policy (`neutral` 28, `mixedNeutral` 2, `maleTaints` 25).
+
+`verify_cldr` confirms 1,051 artifacts against the seal; the delta adds 1 artifact against v0.2.33.
+
 ## [v0.2.33](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.33) — 2026-12-18
 
 The **language matching** data joins the sealed package (`rhoella/rhoella#233`): `tools/bake_language_matching.rb` seals the global `data/language-matching.json` (24,884 bytes) from cldr-core supplemental `languageMatching.json` (`written-new`) — the 381 `languageMatch` rules (desired → supported + distance; 349 oneway — `nb` → `no` 1, `sh` → `sr` 4, `af` → `en` 20, `en-*-$!enUS` → `en-*-GB` 3, the `*`/`*-*`/`*-*-*` defaults 80/50/4), the 6 paradigm locales (`en`, `en-GB`, `es`, `es-419`, `pt-BR`, `pt-PT`) and the 4 match variables (`$americas` = 019, `$cnsar` = HK+MO, `$enUS` = AS+CA+GU+MH+MP+PH+PR+UM+US+VI, `$maghreb` = MA+DZ+TN+LY+MR+EH) with their expanded region sets (019 → 64 regions incl. 419; 009 → 053 054 057 061 QO → …).

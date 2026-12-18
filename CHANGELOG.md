@@ -12,7 +12,7 @@ Three families join the sealed package:
 - **units grammatical variants** (`rhoella/rhoella#250`): `tools/bake_units.rb` widens the `units/<locale>.json` entries with the per-unit `gender` (long form; 45 locales) and the case-qualified `grammatical` patterns (`{case => {count category => pattern}}` — 15 case values, ~34k field entries across the locales).
 - **derived emoji annotations** (`rhoella/rhoella#251`): `tools/bake_annotations_derived.rb` seals the per-locale family `data/annotations-derived/<locale>.json` (77 locales, 167,512 entries) plus the family index `data/annotations-derived/manifest.json` from CLDR 49 `cldr-annotations-derived-full` — the annotation tables for the derived emoji (skin-tone and gender sequences).
 
-`verify_cldr` confirms 1,307 artifacts against the seal; the delta adds 79 artifacts and changes 50 (the units files) against v0.2.37.
+`verify_cldr` confirms 1,307 artifacts against the seal; the delta adds 79 artifacts and changes 50 (the units files) against v0.2.37. The `rhoella-cldr` Rust crate now embeds the sealed tree as a zstd payload (`rust/payload.tar.zst`, ~7.3 MB — `tools/bake_crate_payload.rb`) unpacked by `build.rs` at build time, keeping the crate under crates.io's 10 MiB upload cap (the raw `data/` tree is ~80 MiB).
 
 ## [v0.2.37](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.37) — 2026-12-18
 

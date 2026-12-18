@@ -21,7 +21,7 @@ use std::collections::BTreeMap;
 
 /// The sealed manifest, embedded at compile time. It is the trust root:
 /// everything else verifies against it.
-pub const MANIFEST_BYTES: &[u8] = include_bytes!("../data/manifest.json");
+pub const MANIFEST_BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/data/manifest.json"));
 
 include!(concat!(env!("OUT_DIR"), "/embedded.rs"));
 

@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.35](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.35) — 2026-12-18
+
+The **emoji annotations** join the sealed package (`rhoella/rhoella#239`): `tools/bake_annotations.rb` seals the per-locale family `data/annotations/<locale>.json` (78 locales, 138,598 entries) plus the family index `data/annotations/manifest.json` from CLDR 49 `cldr-annotations-full` — the per-locale emoji annotation tables, each entry carrying the `default` search keywords and/or the `tts` name (`😀` → cheerful/cheery/face/grin/… + `grinning face`), 65 complete 1,975-entry maps and 13 partial override maps (`en-AU` 310, `en-001` 492, `de-CH` 188, `es-419` 1,405, …). The derived annotations (`cldr-annotations-derived-full`) are out of scope.
+
+`verify_cldr` confirms 1,130 artifacts against the seal; the delta adds 79 artifacts against v0.2.34.
+
 ## [v0.2.34](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.34) — 2026-12-18
 
 The **grammatical features** join the sealed package (`rhoella/rhoella#236`): `tools/bake_grammatical_features.rb` seals the global `data/grammatical-features.json` (10,928 bytes) from cldr-core supplemental `grammaticalFeatures.json` (`grammaticalData`) and `gender.json` (`personList`) — the 61 nominal-target locale records (49 with `grammatical_case` / `grammatical_gender` / `grammatical_definiteness` value lists, the `units` scope restricted lists included; 12 locales listed with no features), the three grammatical derivation records (`und` root, `de`, `fr`: `derive_compound` gender rules and `derive_component` plural/case rules per compound structure) and the 55-locale person-list gender policy (`neutral` 28, `mixedNeutral` 2, `maleTaints` 25).

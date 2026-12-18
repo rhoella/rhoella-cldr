@@ -22,7 +22,7 @@ path explicitly).
 ## What ships
 
 Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
-dependencies. 1,132 artifacts, 47,011,132 bytes, checksum-sealed, baked from
+dependencies. 1,228 artifacts, 47,367,724 bytes, checksum-sealed, baked from
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
 pinned release:
 
@@ -57,6 +57,7 @@ pinned release:
 | `data/delimiters/<locale>.json` | per-locale CLDR delimiters — quotationStart/End and alternateQuotationStart/End (snake_case) — the punctuation profiles' quotes basis (rhoella#93) |
 | `data/display-names/<locale>.json` | per-locale display names for languages, scripts and territories (cldr-localenames-full), the subtag ladder recorded in `inherited_from` (rhoella#39) |
 | `data/annotations/<locale>.json` | per-locale emoji annotations from cldr-annotations-full (78 baked locales, 138,598 entries): emoji → {`default`: search keywords, `tts`: text-to-speech name} — 65 complete 1,975-entry maps and 13 partial override maps (`en-AU`, `en-001`, `de-CH`, `es-419`, …); `annotations/manifest.json` is the family index — rhoella/rhoella#239 |
+| `data/person-names/<locale>.json` | per-locale person-name formats from cldr-person-names-full (95 locales): the `givenFirst` / `surnameFirst` lists, the default `formality` and `length`, the space replacements, the `initial` / `initialSequence` patterns, the `personName` graph (order × length × usage × formality) and `sampleName`; `person-names/manifest.json` is the family index — rhoella/rhoella#245 |
 | `data/units/<locale>.json` | per-locale unit vocabulary: long/short/narrow display names, per-plural-category unit patterns, and the per/times/power2/power3 compound patterns (rhoella#40) |
 | `data/currencies/<locale>.json` | per-locale currency vocabulary: display names, standard + narrow symbols, and the per-plural-category amount patterns composed as `{0} <name>` (cldr-numbers-full) |
 | `data/date-formats/<locale>.json` | per-locale gregorian date/time patterns: the twelve standard formats (date/time/datetime × full/long/medium/short) and the `availableFormats` skeleton map (cldr-dates-full) |

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "from": "v0.2.30",
+  "from": "v0.2.31",
   "to": "0.2.31",
   "locales": {
     "added": [],
@@ -8,7 +8,7 @@
   },
   "artifacts": {
     "added": [
-      "subdivision-containment.json"
+      "character-fallbacks.json"
     ],
     "removed": [],
     "changed": []

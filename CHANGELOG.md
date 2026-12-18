@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.32](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.32) — 2026-12-18
+
+The **character fallbacks** join the sealed package (`rhoella/rhoella#230`): `tools/bake_character_fallbacks.rb` seals the global `data/character-fallbacks.json` (2,940 bytes) from cldr-core supplemental `characterFallbacks.json` — the 169 code points mapped to their ordered substitute strings (179 substitutes: 160 single, 8 pairs, 1 triple; `U+00AD` → `-`, `U+2019` → `'`, `U+2015` → `—` then `-`, `U+00A9` → `(C)`, `U+058F` → `AMD`, `U+FF9E` → `゛`, `U+3000` → two spaces).
+
+`verify_cldr` confirms 1,049 artifacts against the seal; the delta adds 1 artifact against v0.2.31.
+
 ## [v0.2.31](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.31) — 2026-12-18
 
 The **subdivision containment** joins the sealed package (`rhoella/rhoella#227`): `tools/bake_subdivision_containment.rb` seals the global `data/subdivision-containment.json` (39,934 bytes) from cldr-core supplemental `subdivisionContainment.json` — the 413 container codes (200 upper-case region codes and 213 lower-case subdivision containers) mapped to their contained subdivision codes: 5,046 subdivisions in all, each in exactly one container — the region level (`US` → 57 subdivisions; `GB` → `gbeng gbnir gbsct gbwls`) and the nested cases (`AZ` → `aznx`; `aznx` → `azbab azcul azkan aznv azord azsad azsah azsar`; `BD` → `bda` … `bdh` → `bd01` …).

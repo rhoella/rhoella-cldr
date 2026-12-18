@@ -22,7 +22,7 @@ path explicitly).
 ## What ships
 
 Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
-dependencies. 1,048 artifacts, 29,046,897 bytes, checksum-sealed, baked from
+dependencies. 1,049 artifacts, 29,049,833 bytes, checksum-sealed, baked from
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
 pinned release:
 
@@ -44,6 +44,7 @@ pinned release:
 | `data/territory-containment.json` | the territory containment hierarchy from cldr-core supplemental `territoryContainment.json`: the 35 container records (`contains`; `is_grouping` on the six grouping containers `003`/`202`/`419`/`EU`/`EZ`/`UN`; the `grouping` and `deprecated` status child lists) — rhoella/rhoella#221 |
 | `data/windows-zones.json` | the Windows time zone mapping from cldr-core supplemental `windowsZones.json`: the 142 Windows zone names → territory → IANA time zone ids (505 entries; the `001` default for every zone, the territory overrides, the `ZZ` entries and the multi-id types) — rhoella/rhoella#224 |
 | `data/subdivision-containment.json` | the subdivision containment hierarchy from cldr-core supplemental `subdivisionContainment.json`: the 413 container codes → contained subdivision codes (5,046 subdivisions; the regions and the nested subdivision containers — `AZ` → `aznx`, `aznx` → `azbab …`) — rhoella/rhoella#227 |
+| `data/character-fallbacks.json` | the character fallback data from cldr-core supplemental `characterFallbacks.json`: the 169 code points → ordered substitute strings (`U+00AD` → `-`, `U+2015` → `—` then `-`, `U+00A9` → `(C)`; 179 substitutes) — rhoella/rhoella#230 |
 | `data/calendars/<locale>.json` | one symbol table per baked CLDR calendar — `gregorian` plus the sixteen non-gregorian calendars (`buddhist`, `chinese`, `coptic`, `dangi`, `ethiopic`, `ethiopic-amete-alem`, `hebrew`, `indian`, `islamic`, `islamic-civil`, `islamic-rgsa`, `islamic-tbla`, `islamic-umalqura`, `japanese`, `persian`, `roc`): months (wide/abbreviated), days (wide/abbreviated), dayPeriods (wide), quarters (wide/abbreviated), eras (wide/abbreviated/narrow) |
 | `data/rbnf/<locale>.json` | the SpelloutRules and OrdinalRules groups (citation variant), plus `roles` naming each locale's citation cardinal/ordinal ruleset |
 | `data/collation/root.json`, `data/collation/<locale>.json` | the UCA 16.0.0 DUCET root table and the CLDR 49 per-locale tailorings (64 diverging locales plus the `de-u-co-phonebk` named variant; `collation/manifest.json` is the family index — cldr-common, rhoella#27) |

@@ -64,10 +64,22 @@ def bake_form(units, form)
     next if key.start_with?("10p", "1024p", "durationUnit")
 
     patterns = {}
+    grammatical = {}
     value.each do |field, text|
-      patterns[Regexp.last_match(1)] = text if field =~ /\AunitPattern-count-(.+)\z/
+      if field =~ /\AunitPattern-count-(.+)\z/
+        patterns[Regexp.last_match(1)] = text
+      elsif (match = field.match(/\A([a-z]+)-count-(.+)\z/))
+        grammatical[match[1]] ||= {}
+        grammatical[match[1]][match[2]] = text
+      end
     end
     entry = { "displayName" => value["displayName"], "patterns" => patterns }
+    entry["gender"] = value["gender"] if value["gender"]
+    unless grammatical.empty?
+      entry["grammatical"] = grammatical.keys.sort.to_h do |name|
+        [name, grammatical[name].keys.sort.to_h { |category| [category, grammatical[name][category]] }]
+      end
+    end
     entry["perUnitPattern"] = value["perUnitPattern"] if value["perUnitPattern"]
     # A few CLDR draft units (e.g. duration-day-person in ar/ca) carry
     # neither a display name nor patterns — nothing is servable, so the

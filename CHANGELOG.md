@@ -4,6 +4,16 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.38](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.38) — 2026-12-18
+
+Three families join the sealed package:
+
+- **segmentations** (`rhoella/rhoella#249`): `tools/bake_segmentations.rb` seals the global `data/segmentations.json` (17,388 bytes) from CLDR 49 `cldr-segments-full` — the 12 locales' segmentation metadata: the SentenceBreak `standard` suppression lists (`en` 151, `de` 241, `es` 164, `fr` 82, `it` 45, `pt`, `ru`), the `variables` and the `segment_rules` for the break types.
+- **units grammatical variants** (`rhoella/rhoella#250`): `tools/bake_units.rb` widens the `units/<locale>.json` entries with the per-unit `gender` (long form; 45 locales) and the case-qualified `grammatical` patterns (`{case => {count category => pattern}}` — 15 case values, ~34k field entries across the locales).
+- **derived emoji annotations** (`rhoella/rhoella#251`): `tools/bake_annotations_derived.rb` seals the per-locale family `data/annotations-derived/<locale>.json` (77 locales, 167,512 entries) plus the family index `data/annotations-derived/manifest.json` from CLDR 49 `cldr-annotations-derived-full` — the annotation tables for the derived emoji (skin-tone and gender sequences).
+
+`verify_cldr` confirms 1,307 artifacts against the seal; the delta adds 79 artifacts and changes 50 (the units files) against v0.2.37.
+
 ## [v0.2.37](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.37) — 2026-12-18
 
 The **person names** join the sealed package (`rhoella/rhoella#245`): `tools/bake_person_names.rb` seals the per-locale family `data/person-names/<locale>.json` (95 locales) plus the family index `data/person-names/manifest.json` from CLDR 49 `cldr-person-names-full` — the per-locale person-name records: `givenFirst` / `surnameFirst` locale lists, the default `formality` and `length`, `nativeSpaceReplacement` / `foreignSpaceReplacement`, `initial` / `initialSequence`, the `personName` pattern graph (order × length × usage × formality) and `sampleName`.

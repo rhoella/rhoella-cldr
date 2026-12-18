@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.33](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.33) — 2026-12-18
+
+The **language matching** data joins the sealed package (`rhoella/rhoella#233`): `tools/bake_language_matching.rb` seals the global `data/language-matching.json` (24,884 bytes) from cldr-core supplemental `languageMatching.json` (`written-new`) — the 381 `languageMatch` rules (desired → supported + distance; 349 oneway — `nb` → `no` 1, `sh` → `sr` 4, `af` → `en` 20, `en-*-$!enUS` → `en-*-GB` 3, the `*`/`*-*`/`*-*-*` defaults 80/50/4), the 6 paradigm locales (`en`, `en-GB`, `es`, `es-419`, `pt-BR`, `pt-PT`) and the 4 match variables (`$americas` = 019, `$cnsar` = HK+MO, `$enUS` = AS+CA+GU+MH+MP+PH+PR+UM+US+VI, `$maghreb` = MA+DZ+TN+LY+MR+EH) with their expanded region sets (019 → 64 regions incl. 419; 009 → 053 054 057 061 QO → …).
+
+`verify_cldr` confirms 1,050 artifacts against the seal; the delta adds 1 artifact against v0.2.32.
+
 ## [v0.2.32](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.32) — 2026-12-18
 
 The **character fallbacks** join the sealed package (`rhoella/rhoella#230`): `tools/bake_character_fallbacks.rb` seals the global `data/character-fallbacks.json` (2,940 bytes) from cldr-core supplemental `characterFallbacks.json` — the 169 code points mapped to their ordered substitute strings (179 substitutes: 160 single, 8 pairs, 1 triple; `U+00AD` → `-`, `U+2019` → `'`, `U+2015` → `—` then `-`, `U+00A9` → `(C)`, `U+058F` → `AMD`, `U+FF9E` → `゛`, `U+3000` → two spaces).

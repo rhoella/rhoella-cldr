@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.30](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.30) — 2026-12-18
+
+The **Windows time zone mapping** joins the sealed package (`rhoella/rhoella#224`): `tools/bake_windows_zones.rb` seals the global `data/windows-zones.json` (18,009 bytes) from cldr-core supplemental `windowsZones.json` — the 142 Windows zone names mapped to IANA time zone ids per territory: 505 entries — the `001` default for every zone (`Eastern Standard Time` → `America/New_York`), the territory overrides (`Eastern Standard Time` / `CA` → `America/Toronto America/Iqaluit`, `US` → `America/New_York America/Detroit …`, `BS` → `America/Nassau`), the `ZZ` unknown-region entries (27 zones) and the 43 multi-id entries whose type carries several space-separated IANA ids (`Alaskan Standard Time` / `US` → `America/Anchorage America/Juneau …`). Every one of the 445 IANA ids maps back to exactly one Windows zone name.
+
+`verify_cldr` confirms 1,047 artifacts against the seal; the delta adds 1 artifact against v0.2.29.
+
 ## [v0.2.29](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.29) — 2026-12-18
 
 The **territory containment** joins the sealed package (`rhoella/rhoella#221`): `tools/bake_territory_containment.rb` seals the global `data/territory-containment.json` (3,855 bytes) from cldr-core supplemental `territoryContainment.json` — the 35 container records (`001` World → `019 002 150 142 009`; `019` Americas → `021 013 029 005`; `021` Northern America → `BM CA GL PM US`; …) with the six grouping containers marked `is_grouping` (`003` North America, `202` Sub-Saharan Africa, `419` Latin America and the Caribbean, `EU`, `EZ`, `UN`) and the two status channels: the status-grouping child lists (`001` → `EU EZ UN`, `002` → `202`, `019` → `003 419`) and the status-deprecated child lists (`001` → `QU`, `017` → `ZR`, `029` → `AN`, `035` → `BU TP`, `039` → `CS YU`, `145` → `NT YD`, `151` → `SU`, `155` → `DD FX`).

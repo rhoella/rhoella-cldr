@@ -22,7 +22,7 @@ path explicitly).
 ## What ships
 
 Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
-dependencies. 1,130 artifacts, 46,919,540 bytes, checksum-sealed, baked from
+dependencies. 1,132 artifacts, 47,011,132 bytes, checksum-sealed, baked from
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
 pinned release:
 
@@ -47,6 +47,8 @@ pinned release:
 | `data/character-fallbacks.json` | the character fallback data from cldr-core supplemental `characterFallbacks.json`: the 169 code points → ordered substitute strings (`U+00AD` → `-`, `U+2015` → `—` then `-`, `U+00A9` → `(C)`; 179 substitutes) — rhoella/rhoella#230 |
 | `data/language-matching.json` | the written language-matching data from cldr-core supplemental `languageMatching.json` (`written-new`): the 381 languageMatch rules (desired → supported + distance; 349 oneway), the 6 paradigm locales and the 4 match variables with their expanded region sets — rhoella/rhoella#233 |
 | `data/grammatical-features.json` | the grammatical features from cldr-core supplemental `grammaticalFeatures.json` (`grammaticalData`) and `gender.json`: the 61 nominal-target locale records (`grammatical_case` / `grammatical_gender` / `grammatical_definiteness`, the `units` scope lists), the three derivation records (`und`, `de`, `fr` — `derive_compound` gender and `derive_component` plural/case rules) and the 55-locale person-list gender policy — rhoella/rhoella#236 |
+| `data/bcp47-keywords.json` | the BCP 47 extension keyword registry from cldr-bcp47 (`bcp47/*.json`): the 29 `u` and 8 `t` extension keywords (1,080 values — `ca` calendar, `co` collation, `nu` number, `tz` timezone, …), each with its description and optional alias/value_type/since/deprecated and the value table — rhoella/rhoella#242 |
+| `data/subdivision-zone-aliases.json` | the subdivision and time zone aliases from cldr-core supplemental `aliases.json`: the 147 `subdivisionAlias` entries (`cn11` → `cnbj`, `lud` → `lucl ludi lurd luvd luwi`) and the 41 flat `zoneAlias` ids (`Africa/Timbuktu` → `Africa/Bamako`, `CST6CDT` → `America/Chicago`, `SystemV/PST8` → …) — rhoella/rhoella#242 |
 | `data/calendars/<locale>.json` | one symbol table per baked CLDR calendar — `gregorian` plus the sixteen non-gregorian calendars (`buddhist`, `chinese`, `coptic`, `dangi`, `ethiopic`, `ethiopic-amete-alem`, `hebrew`, `indian`, `islamic`, `islamic-civil`, `islamic-rgsa`, `islamic-tbla`, `islamic-umalqura`, `japanese`, `persian`, `roc`): months (wide/abbreviated), days (wide/abbreviated), dayPeriods (wide), quarters (wide/abbreviated), eras (wide/abbreviated/narrow) |
 | `data/rbnf/<locale>.json` | the SpelloutRules and OrdinalRules groups (citation variant), plus `roles` naming each locale's citation cardinal/ordinal ruleset |
 | `data/collation/root.json`, `data/collation/<locale>.json` | the UCA 16.0.0 DUCET root table and the CLDR 49 per-locale tailorings (64 diverging locales plus the `de-u-co-phonebk` named variant; `collation/manifest.json` is the family index — cldr-common, rhoella#27) |

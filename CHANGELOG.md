@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.36](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.36) — 2026-12-18
+
+The **BCP 47 keyword registry** and the **subdivision and zone aliases** join the sealed package (`rhoella/rhoella#242`): `tools/bake_bcp47_keywords.rb` seals the global `data/bcp47-keywords.json` (83,100 bytes) from CLDR 49 `cldr-bcp47/bcp47/*.json` — the 29 `u` extension keywords (`ca` calendar, `co` collation, `nu` number, `tz` timezone, …) and 8 `t` extension keywords (`d0`, `h0`, `i0`, `k0`, `m0`, `s0`, `t0`, `x0`), 1,080 values (each keyword and value carrying its description and optional alias/since/deprecated/value_type/preferred/iana/region). `tools/bake_subdivision_zone_aliases.rb` seals the global `data/subdivision-zone-aliases.json` (10,762 bytes) from cldr-core supplemental `aliases.json` — the 147 `subdivisionAlias` entries (`cn11` → `cnbj`; `lud` → `lucl ludi lurd luvd luwi`; deprecated 120 / overlong 27) and the 41 flat `zoneAlias` ids (`Africa/Timbuktu` → `Africa/Bamako`, `America/Montreal` → `America/Toronto`, `CST6CDT` → `America/Chicago`, `SystemV/PST8` → …).
+
+`verify_cldr` confirms 1,132 artifacts against the seal; the delta adds 2 artifacts against v0.2.35.
+
 ## [v0.2.35](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.35) — 2026-12-18
 
 The **emoji annotations** join the sealed package (`rhoella/rhoella#239`): `tools/bake_annotations.rb` seals the per-locale family `data/annotations/<locale>.json` (78 locales, 138,598 entries) plus the family index `data/annotations/manifest.json` from CLDR 49 `cldr-annotations-full` — the per-locale emoji annotation tables, each entry carrying the `default` search keywords and/or the `tts` name (`😀` → cheerful/cheery/face/grin/… + `grinning face`), 65 complete 1,975-entry maps and 13 partial override maps (`en-AU` 310, `en-001` 492, `de-CH` 188, `es-419` 1,405, …). The derived annotations (`cldr-annotations-derived-full`) are out of scope.

@@ -78,7 +78,7 @@ end
 #    classes of ARBITRARY input marks, so production carries the table in
 #    the sealed data instead of an engine-side UCD dependency.
 # ---------------------------------------------------------------------------
-UCD_URL = "https://www.unicode.org/Public/#{UCA_VERSION}.0.0/ucd/UnicodeData.txt"
+UCD_URL = "https://www.unicode.org/Public/#{UCA_VERSION}/ucd/UnicodeData.txt"
 
 def combining_classes
   path = File.join(CACHE, "UnicodeData.txt")

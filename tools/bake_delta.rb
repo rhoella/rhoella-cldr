@@ -87,6 +87,10 @@ current["artifacts"]["delta.json"] = {
   "sha256" => Digest::SHA256.file(path).hexdigest,
   "bytes" => File.size(path),
 }
+# Canonical artifact order: the manifest is written with its artifacts
+# sorted by path, so a full re-bake (tools/bake_all.rb) reproduces the
+# committed seal byte for byte regardless of tool order.
+current["artifacts"] = current["artifacts"].sort.to_h
 File.write(File.join(DATA, "manifest.json"), JSON.pretty_generate(current) << "\n")
 
 puts "delta vs #{prev_ref.inspect}: locales +#{locale_delta['added'].size} " \

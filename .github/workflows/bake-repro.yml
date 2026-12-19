@@ -1,0 +1,41 @@
+name: Bake reproduction
+
+# The CLDR 50 readiness gate (rhoella/rhoella#263): re-runs the full
+# offline bake pipeline for the pinned CLDR release and requires the
+# committed seal to be reproduced byte for byte. Manual + weekly.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 4 * * 1"
+
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    env:
+      CLDR_CACHE: ${{ github.workspace }}/.bake-cache/cldr
+      COLLATION_CACHE: ${{ github.workspace }}/.bake-cache/collation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0 # bake_delta reads the committed delta's "from" tag
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: "4.0"
+      - name: Fetch the pinned CLDR 49 sources into the bake cache
+        run: |
+          set -e
+          mkdir -p "$CLDR_CACHE" "$COLLATION_CACHE"
+          curl -sL -o "$CLDR_CACHE/cldr-49.0.0-json-full.zip" \
+            "https://github.com/unicode-org/cldr-json/releases/download/49.0.0/cldr-49.0.0-json-full.zip"
+          unzip -q "$CLDR_CACHE/cldr-49.0.0-json-full.zip" -d "$CLDR_CACHE/cldr-49.0.0"
+          curl -sL -o "$CLDR_CACHE/rgScope-49.0.0.xml" \
+            "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/supplemental/rgScope.xml"
+          curl -sL -o /tmp/cldr-common.zip "https://unicode.org/Public/cldr/49/cldr-common-49.zip"
+          unzip -q /tmp/cldr-common.zip -d "$COLLATION_CACHE"
+          curl -sL -o "$COLLATION_CACHE/allkeys.txt" \
+            "https://www.unicode.org/Public/UCA/16.0.0/allkeys.txt"
+          curl -sL -o "$COLLATION_CACHE/UnicodeData.txt" \
+            "https://www.unicode.org/Public/16.0.0/ucd/UnicodeData.txt"
+      - name: Re-bake everything and require a byte-identical tree
+        run: ruby tools/bake_all.rb

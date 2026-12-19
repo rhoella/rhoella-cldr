@@ -4,6 +4,10 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.42](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.42) — 2026-12-19
+
+Build hygiene (`rhoella/rhoella#263`): `tools/bake_all.rb` runs the whole offline bake pipeline in its canonical order (bake_cldr, every family bake, bake_delta x2, the crate payload, verify_cldr) and fails when the re-bake leaves `data/` or `rust/payload.tar.zst` dirty; `tools/bake_delta.rb` writes `manifest.json` with its artifacts in canonical (path-sorted) order; `.github/workflows/bake-repro.yml` runs the reproduction rehearsal weekly and on dispatch (fetching the pinned CLDR 49 archives into the cache first). `bake_collation.rb`'s UCD URL constant is fixed (`Public/<uca>/ucd/UnicodeData.txt`). No artifact content changed — the seal's 1,316 artifact hashes are the v0.2.41 set; the delta against v0.2.41 is empty by content.
+
 ## [v0.2.41](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.41) — 2026-12-19
 
 The **regional-grouping scope** joins the sealed package (`rhoella/rhoella#261`): `tools/bake_rg_scope.rb` seals the global `data/rg-scope.json` (1,566 bytes) from the CLDR repository's `common/supplemental/rgScope.xml` — an XML-only supplemental, not projected into cldr-json — the 16 ordered `<rgPath>` XPath declarations of the region-grouped value arrays (`currencyData/fractions`, `calendarPreferenceData`, `weekData`, `timeData`, `measurementData`, `unitPreferenceData`).

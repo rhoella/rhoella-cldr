@@ -98,6 +98,14 @@ same tool = byte-identical output; the byte-diff against the previous
 artifacts shows exactly which locales/rules changed), commit, ship as a
 rhoella-cldr release. A render never generates data.
 
+`ruby tools/bake_all.rb` runs the whole offline bake pipeline in the
+canonical order (`bake_cldr.rb`, every family bake, `bake_delta.rb`
+twice, `bake_crate_payload.rb`, `verify_cldr.rb`) and fails when the
+re-bake leaves `data/` or `rust/payload.tar.zst` dirty — the
+reproducibility rehearsal; `.github/workflows/bake-repro.yml` runs it
+weekly and on dispatch. The CLDR 50 migration checklist lives in the
+rhoella gem's `docs/locale-data-package.md` (§ The bake pipeline).
+
 ## The seal discipline
 
 `data/manifest.json` carries a sha256 and the byte size for every

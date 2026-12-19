@@ -1,15 +1,13 @@
 {
   "schema": 1,
-  "from": "v0.2.40",
-  "to": "0.2.41",
+  "from": "v0.2.41",
+  "to": "0.2.42",
   "locales": {
     "added": [],
     "removed": []
   },
   "artifacts": {
-    "added": [
-      "rg-scope.json"
-    ],
+    "added": [],
     "removed": [],
     "changed": []
   }

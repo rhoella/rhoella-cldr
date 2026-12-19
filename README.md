@@ -22,7 +22,7 @@ path explicitly).
 ## What ships
 
 Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
-dependencies. 1,307 artifacts, 84,313,722 bytes, checksum-sealed, baked from
+dependencies. 1,312 artifacts, 85,148,192 bytes, checksum-sealed, baked from
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
 pinned release:
 
@@ -60,6 +60,11 @@ pinned release:
 | `data/person-names/<locale>.json` | per-locale person-name formats from cldr-person-names-full (95 locales): the `givenFirst` / `surnameFirst` lists, the default `formality` and `length`, the space replacements, the `initial` / `initialSequence` patterns, the `personName` graph (order × length × usage × formality) and `sampleName`; `person-names/manifest.json` is the family index — rhoella/rhoella#245 |
 | `data/annotations-derived/<locale>.json` | per-locale derived emoji annotations from cldr-annotations-derived-full (77 baked locales, 167,512 entries): the annotation tables for the derived emoji — skin-tone and gender sequences (`👋🏻` → `waving hand: light skin tone`) — `default` / `tts` per entry; `annotations-derived/manifest.json` is the family index — rhoella/rhoella#251 |
 | `data/segmentations.json` | the segmentation metadata from cldr-segments-full (12 locales): the SentenceBreak `standard` suppression lists (abbreviations that do not end a sentence — `en` 151, `de` 241, `es` 164, `fr` 82), the `variables` and the `segment_rules` for the break types — rhoella/rhoella#249 |
+| `data/layout.json` | the locale text-direction facts from cldr-misc-full `layout.json` (96 baked locales, via the subtag ladder): `character_order` (`left-to-right` / `right-to-left`) and `line_order` (`top-to-bottom`) — rhoella/rhoella#259 |
+| `data/context-transforms.json` | the context transforms from cldr-misc-full `contextTransforms.json` (96 baked locales): the `usage` → `context` (`stand_alone` / `ui_list_or_menu`) → transform (`titlecase-firstword` / `no-change`) map; the 48 locales whose ladder declares none take `{}` — rhoella/rhoella#256 |
+| `data/character-labels.json` | the character labels from cldr-misc-full `characterLabels.json` (96 baked locales): the `labels` map (86 keys for `en` — `digits` → "digit", `emoji` → "emoji", …) and the `patterns` map (`{0} — all`, `{0}: {1}`, the pluralized `strokes_count_*` templates) — rhoella/rhoella#257 |
+| `data/typographic-names.json` | the typographic names from cldr-misc-full `typographic.json` (96 baked locales): `axis_names` (`ital` → italic, `wght` → weight), `style_names` (`ital-subtype-1` → cursive, `opsz-subtype-12` → text) and `feature_names` (`frac` → diagonal fractions, …) — rhoella/rhoella#258 |
+| `data/exemplar-characters.json` | the character sets from cldr-misc-full `characters.json` (96 baked locales): the snake_cased characters record — `exemplar_characters` (main), `auxiliary`, `index`, `numbers`, `punctuation`, `ellipsis`, the lenient/stricter scope sets and the rest, as CLDR's bracketed UnicodeSet strings — rhoella/rhoella#255 |
 | `data/units/<locale>.json` | per-locale unit vocabulary: long/short/narrow display names, per-plural-category unit patterns, the per/times/power2/power3 compound patterns (rhoella#40), the per-unit grammatical `gender` and the case-qualified `grammatical` patterns (rhoella/rhoella#250) |
 | `data/currencies/<locale>.json` | per-locale currency vocabulary: display names, standard + narrow symbols, and the per-plural-category amount patterns composed as `{0} <name>` (cldr-numbers-full) |
 | `data/date-formats/<locale>.json` | per-locale gregorian date/time patterns: the twelve standard formats (date/time/datetime × full/long/medium/short) and the `availableFormats` skeleton map (cldr-dates-full) |

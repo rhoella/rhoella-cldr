@@ -4,6 +4,16 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.40](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.40) — 2026-12-19
+
+Three numbers.json families join the sealed package:
+
+- **compact decimal formats** (`rhoella/rhoella#254`): `tools/bake_compact_decimals.rb` seals the global `data/compact-decimals.json` (138,147 bytes) — the 96 baked locales' short/long magnitude maps from `decimalFormats-numberSystem-latn` (`1000-count-other` → "0K" short / "0 thousand" long; fr long 1000 → the literal "1" exception "mille").
+- **currency spacing** (`rhoella/rhoella#260`): `tools/bake_currency_spacing.rb` seals the global `data/currency-spacing.json` (21,639 bytes) — the per-locale `currencyFormats-numberSystem-latn.currencySpacing` rules: `before_currency` / `after_currency`, each with `currency_match`, `surrounding_match` and `insert_between`.
+- **numbering-system symbols** (`rhoella/rhoella#262`): `tools/bake_numbering_system_symbols.rb` seals the global `data/numbering-system-symbols.json` (22,029 bytes) — every numbering system each locale's numbers.json carries (112 system records across the 96 locales; 16 locales carry two — ar arab/latn, zh hanidec/latn, hi deva/latn, …), each in the number-symbols record shape (the five symbols + the decimal, percent and currency standard patterns).
+
+`verify_cldr` confirms 1,315 artifacts against the seal; the delta adds 3 artifacts against v0.2.39. The crate payload (`rust/payload.tar.zst`) is re-baked.
+
 ## [v0.2.39](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.39) — 2026-12-19
 
 Five cldr-misc families join the sealed package:

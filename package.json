@@ -21,7 +21,8 @@
   },
   "files": [
     "data",
-    "dist"
+    "dist",
+    "schemas"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node ts/scripts/finalize-cjs.mjs",

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/likely-subtags.schema.json",
+  "title": "likely-subtags.json — likely subtags",
+  "description": "The likely-subtags map: language/region key → likely subtag.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "likely_subtags"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "likely_subtags": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map"
+    }
+  }
+}

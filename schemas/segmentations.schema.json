@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/segmentations.schema.json",
+  "title": "segmentations.json — segmentation rules",
+  "description": "Per-locale segmentation data: GraphemeClusterBreak/LineBreak/SentenceBreak/WordBreak sections (a standard list, or variables + numbered segment_rules).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/locale_record"
+      }
+    }
+  },
+  "$defs": {
+    "variable": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "standard_section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "standard"
+      ],
+      "properties": {
+        "standard": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        }
+      }
+    },
+    "rule_section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "variables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/variable"
+          }
+        },
+        "segment_rules": {
+          "$ref": "cldr-common.schema.json#/$defs/string_map"
+        }
+      },
+      "minProperties": 1
+    },
+    "section": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/standard_section"
+        },
+        {
+          "$ref": "#/$defs/rule_section"
+        }
+      ]
+    },
+    "locale_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "GraphemeClusterBreak": {
+          "$ref": "#/$defs/section"
+        },
+        "LineBreak": {
+          "$ref": "#/$defs/section"
+        },
+        "SentenceBreak": {
+          "$ref": "#/$defs/section"
+        },
+        "WordBreak": {
+          "$ref": "#/$defs/section"
+        }
+      },
+      "minProperties": 1
+    }
+  }
+}

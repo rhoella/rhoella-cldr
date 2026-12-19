@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/character-labels.schema.json",
+  "title": "character-labels.json — character labels and label patterns",
+  "description": "Per-locale character-label vocabulary: labels (category → name) and patterns (label → pattern).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "labels",
+          "patterns"
+        ],
+        "properties": {
+          "labels": {
+            "$ref": "cldr-common.schema.json#/$defs/string_map"
+          },
+          "patterns": {
+            "$ref": "cldr-common.schema.json#/$defs/string_map"
+          }
+        }
+      }
+    }
+  }
+}

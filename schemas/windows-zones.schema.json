@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/windows-zones.schema.json",
+  "title": "windows-zones.json — Windows time zone mapping",
+  "description": "The Windows time zone mapping: Windows zone name → region → [IANA zone ids].",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "zones"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "zones": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "$ref": "cldr-common.schema.json#/$defs/locale"
+        },
+        "additionalProperties": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        }
+      }
+    }
+  }
+}

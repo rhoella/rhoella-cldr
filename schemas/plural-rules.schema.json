@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/plural-rules.schema.json",
+  "title": "plural-rules.json — plural rules",
+  "description": "The cardinal and ordinal plural rules: locale → category → rule condition.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "cardinal",
+    "ordinal"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "cardinal": {
+      "$ref": "#/$defs/rules_by_locale"
+    },
+    "ordinal": {
+      "$ref": "#/$defs/rules_by_locale"
+    }
+  },
+  "$defs": {
+    "rules_by_locale": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/categories"
+      }
+    },
+    "categories": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(?:zero|one|two|few|many|other)$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  }
+}

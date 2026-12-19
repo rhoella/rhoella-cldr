@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/territory-containment.schema.json",
+  "title": "territory-containment.json — territory containment",
+  "description": "Territory containment: container code → {contains, grouping?, deprecated?, is_grouping?}.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "containers"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "containers": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/container"
+      }
+    }
+  },
+  "$defs": {
+    "container": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contains"
+      ],
+      "properties": {
+        "contains": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "grouping": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "deprecated": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "is_grouping": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

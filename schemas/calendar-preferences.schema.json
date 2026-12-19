@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/calendar-preferences.schema.json",
+  "title": "calendar-preferences.json — preferred calendar per locale",
+  "description": "Per-locale ordered calendar preferences.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/string_array"
+      }
+    }
+  }
+}

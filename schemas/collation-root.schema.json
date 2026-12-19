@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/collation-root.schema.json",
+  "title": "collation/root.json — the UCA root collation",
+  "description": "The root UCA collation artifact: the root weights (p/s/t/v quadruples), the combining classes, and the assigned code point ranges.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "uca_version",
+    "weights",
+    "combining_classes",
+    "assigned_ranges"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "uca_version": {
+      "type": "string"
+    },
+    "weights": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/weight"
+        }
+      }
+    },
+    "combining_classes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "assigned_ranges": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    }
+  },
+  "$defs": {
+    "weight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "p",
+        "s",
+        "t",
+        "v"
+      ],
+      "properties": {
+        "p": {
+          "type": "integer"
+        },
+        "s": {
+          "type": "integer"
+        },
+        "t": {
+          "type": "integer"
+        },
+        "v": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

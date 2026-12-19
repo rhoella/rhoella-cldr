@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/time-zones.schema.json",
+  "title": "time-zones/<locale>.json — time zone names",
+  "description": "Per-locale time zone vocabulary: the GMT/offset formats, metazone names and zone names (long/short, generic/standard/daylight) plus exemplar cities.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locale",
+    "formats",
+    "metazones",
+    "zones"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locale": {
+      "type": "string"
+    },
+    "inherited_from": {
+      "type": "string"
+    },
+    "formats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hour_format",
+        "gmt_format",
+        "gmt_unknown_format",
+        "dual_offset_format",
+        "region_format",
+        "region_format_daylight",
+        "region_format_standard",
+        "fallback_format"
+      ],
+      "properties": {
+        "hour_format": {
+          "type": "string"
+        },
+        "gmt_format": {
+          "type": "string"
+        },
+        "gmt_unknown_format": {
+          "type": "string"
+        },
+        "dual_offset_format": {
+          "type": "string"
+        },
+        "region_format": {
+          "type": "string"
+        },
+        "region_format_daylight": {
+          "type": "string"
+        },
+        "region_format_standard": {
+          "type": "string"
+        },
+        "fallback_format": {
+          "type": "string"
+        }
+      }
+    },
+    "metazones": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/named_forms"
+      }
+    },
+    "zones": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/zone"
+      }
+    }
+  },
+  "$defs": {
+    "forms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "generic": {
+          "type": "string"
+        },
+        "standard": {
+          "type": "string"
+        },
+        "daylight": {
+          "type": "string"
+        }
+      }
+    },
+    "named_forms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "long": {
+          "$ref": "#/$defs/forms"
+        },
+        "short": {
+          "$ref": "#/$defs/forms"
+        }
+      },
+      "minProperties": 1
+    },
+    "zone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "exemplar_city": {
+          "type": "string"
+        },
+        "long": {
+          "$ref": "#/$defs/forms"
+        },
+        "short": {
+          "$ref": "#/$defs/forms"
+        }
+      },
+      "minProperties": 1
+    }
+  }
+}

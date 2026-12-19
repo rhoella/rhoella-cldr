@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/time-zone-metazones.schema.json",
+  "title": "time-zone-metazones.json — zone to metazone map",
+  "description": "The time-zone → metazone map.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "metazones"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "metazones": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map"
+    }
+  }
+}

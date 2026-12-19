@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/day-period-rules.schema.json",
+  "title": "day-period-rules.json — day period rules",
+  "description": "Per-locale day-period rules: format and selection maps, period → {at} or {from, before}.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "format",
+          "selection"
+        ],
+        "properties": {
+          "format": {
+            "$ref": "#/$defs/day_periods"
+          },
+          "selection": {
+            "$ref": "#/$defs/day_periods"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "day_periods": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "before": {
+          "type": "string"
+        }
+      },
+      "minProperties": 1
+    }
+  }
+}

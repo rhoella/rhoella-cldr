@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/annotations-derived.schema.json",
+  "title": "annotations-derived/<locale>.json — derived emoji annotations",
+  "description": "Per-locale derived emoji annotations (variants, keycaps, currency fallbacks): emoji → {default: [...], tts: [...]}. Same shape as annotations/.",
+  "$ref": "annotations.schema.json"
+}

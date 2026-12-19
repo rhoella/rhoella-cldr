@@ -2,7 +2,7 @@
 
 # The rhoella-cldr package gate: pure stdlib, no engine dependency.
 #
-#   ruby tools/verify_cldr.rb    # what CI runs — two checks:
+#   ruby tools/verify_cldr.rb    # what CI runs — three checks:
 #
 #   1. THE SEAL — every manifest artifact's sha256 and byte size match
 #      the file on disk.
@@ -10,6 +10,8 @@
 #      unmanifested files, none missing), every baked locale carries its
 #      calendar and rbnf artifact, and the locale list agrees with the
 #      per-artifact sets.
+#   3. THE SCHEMA — every sealed artifact structurally validates against
+#      its family's JSON Schema in schemas/ (tools/schema_check.rb).
 #
 # Engine-mediated verification (the checksum-verifying loader in rhoella
 # exercising every read) runs in rhoella's own suite and CI; the
@@ -109,9 +111,18 @@ unless unit_locales == MANIFEST["locales"].sort
               "#{MANIFEST['locales'].sort}"
 end
 
+# 7. The schema (rhoella#265): every sealed artifact structurally
+#    validates against its family's JSON Schema in schemas/ — the
+#    machine-readable contract alongside the sha256 seals.
+require_relative "schema_check"
+failures.concat(SchemaCheck.run(DATA_DIR))
+
 if failures.empty?
+  schema_files = MANIFEST["artifacts"].keys.map { |path| SchemaCheck.schema_file_for(path) }.uniq
   warn "seal: #{MANIFEST['artifacts'].size} artifacts verify against the manifest " \
        "(CLDR #{MANIFEST['cldr_release']}; locales: #{MANIFEST['locales'].join(' ')})"
+  warn "schema: #{MANIFEST['artifacts'].size} artifacts validate against " \
+       "#{schema_files.size} family schemas (schemas/)"
 else
   warn "verify FAILED — #{failures.size} problem(s):"
   failures.each { |failure| warn "  - #{failure}" }

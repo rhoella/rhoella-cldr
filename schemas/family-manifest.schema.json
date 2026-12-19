@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/family-manifest.schema.json",
+  "title": "Family manifest — a per-family seal",
+  "description": "A per-family manifest (annotations/manifest.json, units/manifest.json, collation/manifest.json, ...): the CLDR release, the family's sealed artifacts by file name, and (collation) the UCA version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "artifacts"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "uca_version": {
+      "type": "string"
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/artifact_entry"
+      }
+    }
+  }
+}

@@ -112,11 +112,32 @@ rhoella gem's `docs/locale-data-package.md` (§ The bake pipeline).
 artifact. Every loader verifies every read against it; a corrupted or
 stale artifact raises a named error instead of silently serving wrong
 locale data. `ruby tools/verify_cldr.rb` is the offline CI gate: the
-seal (every manifest entry matches its file) and the inventory (the disk
+seal (every manifest entry matches its file), the inventory (the disk
 matches the manifest exactly — no unmanifested files, none missing, and
-every baked locale carries its calendar and rbnf artifacts). The
-committed artifacts are never regenerated in place; a data upgrade is a
-deliberate re-bake at a bumped release.
+every baked locale carries its calendar and rbnf artifacts) and the
+schema (every artifact validates against its family JSON Schema in
+`schemas/`). The committed artifacts are never regenerated in place; a
+data upgrade is a deliberate re-bake at a bumped release.
+
+## JSON Schemas
+
+`schemas/` holds one [JSON Schema](https://json-schema.org/) (draft
+2020-12) per artifact family — the machine-readable contract alongside
+the sha256 seal. `schemas/manifest.schema.json` and
+`schemas/delta.schema.json` describe the top-level seal and delta;
+`schemas/family-manifest.schema.json` every `<family>/manifest.json`;
+`schemas/collation-root.schema.json` the UCA root table; and
+`schemas/<family>.schema.json` validates both `<family>/<locale>.json`
+and `<family>.json` (the 48 families share `schemas/cldr-common.schema.json`
+for the release string, locale codes, string maps and manifest entries).
+
+`ruby tools/schema_check.rb` validates all 1,316 sealed artifacts against
+their schemas with a stdlib-only draft-2020-12 subset validator;
+`ruby tools/verify_cldr.rb` embeds the same check as its third gate. A
+schema violation fails the seal gate like a checksum mismatch. The
+schemas state the JSON shape; the lookup laws live in the rhoella gem's
+`docs/locale-data-package.md`. The gem, npm and PyPI wrappers ship
+`schemas/` alongside `data/`.
 
 The twitter_cldr equivalence oracle (the retirement gate that made
 "replaces twitter_cldr" TRUE rather than asserted) runs in the rhoella
@@ -159,7 +180,8 @@ plural SELECT arm) read it.
 ## Development
 
 ```
-ruby tools/verify_cldr.rb        # the CI gate: seal + inventory
+ruby tools/verify_cldr.rb        # the CI gate: seal + inventory + schema
+ruby tools/schema_check.rb       # the schema gate alone (all 1,316 artifacts)
 ruby tools/bake_cldr.rb          # re-bake at the pinned release (deliberate, offline)
 ```
 

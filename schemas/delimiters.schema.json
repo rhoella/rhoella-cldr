@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/delimiters.schema.json",
+  "title": "delimiters/<locale>.json — quotation delimiters",
+  "description": "Per-locale quotation start/end and alternate quotation start/end delimiters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "locale",
+    "inherited_from",
+    "delimiters"
+  ],
+  "properties": {
+    "locale": {
+      "type": "string"
+    },
+    "inherited_from": {
+      "type": "string"
+    },
+    "delimiters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quotation_start",
+        "quotation_end",
+        "alternate_quotation_start",
+        "alternate_quotation_end"
+      ],
+      "properties": {
+        "quotation_start": {
+          "type": "string"
+        },
+        "quotation_end": {
+          "type": "string"
+        },
+        "alternate_quotation_start": {
+          "type": "string"
+        },
+        "alternate_quotation_end": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/language-matching.schema.json",
+  "title": "language-matching.json — language matching data",
+  "description": "The CLDR language-matching data: paradigm locales, match variables and their regions, and the language_match distance records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "paradigm_locales",
+    "match_variables",
+    "match_variable_regions",
+    "language_match"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "paradigm_locales": {
+      "$ref": "cldr-common.schema.json#/$defs/string_array"
+    },
+    "match_variables": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map"
+    },
+    "match_variable_regions": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/string_array"
+      }
+    },
+    "language_match": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/match"
+      }
+    }
+  },
+  "$defs": {
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "desired",
+        "supported",
+        "distance"
+      ],
+      "properties": {
+        "desired": {
+          "type": "string"
+        },
+        "supported": {
+          "type": "string"
+        },
+        "distance": {
+          "type": "integer"
+        },
+        "oneway": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

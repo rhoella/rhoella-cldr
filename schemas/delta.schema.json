@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/delta.schema.json",
+  "title": "delta.json — the release-to-release delta",
+  "description": "The baked delta between the previous release tag and the current tree: added/removed locales and added/removed/changed artifact paths.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "from",
+    "to",
+    "locales",
+    "artifacts"
+  ],
+  "properties": {
+    "schema": {
+      "type": "integer",
+      "const": 1
+    },
+    "from": {
+      "type": "string"
+    },
+    "to": {
+      "type": "string"
+    },
+    "locales": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "added",
+        "removed"
+      ],
+      "properties": {
+        "added": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "removed": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "added",
+        "removed",
+        "changed"
+      ],
+      "properties": {
+        "added": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "removed": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "changed": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/week-data.schema.json",
+  "title": "week-data.json — week data",
+  "description": "Per-locale week data: region, first day, minimal days, weekend start/end and week-of preference.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cldr_release",
+          "locale",
+          "region",
+          "first_day",
+          "min_days",
+          "weekend_start",
+          "weekend_end",
+          "week_of_preference"
+        ],
+        "properties": {
+          "cldr_release": {
+            "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "first_day": {
+            "type": "string"
+          },
+          "min_days": {
+            "type": "integer"
+          },
+          "weekend_start": {
+            "type": "string"
+          },
+          "weekend_end": {
+            "type": "string"
+          },
+          "week_of_preference": {
+            "$ref": "cldr-common.schema.json#/$defs/string_array"
+          }
+        }
+      }
+    }
+  }
+}

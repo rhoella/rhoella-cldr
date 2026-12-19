@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/annotations.schema.json",
+  "title": "annotations/<locale>.json — emoji annotations",
+  "description": "Per-locale emoji annotation map: emoji → {default: [keywords], tts: [text-to-speech labels]}.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locale",
+    "annotations"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locale": {
+      "type": "string"
+    },
+    "annotations": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/annotation"
+      }
+    }
+  },
+  "$defs": {
+    "annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "default": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "tts": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        }
+      },
+      "minProperties": 1
+    }
+  }
+}

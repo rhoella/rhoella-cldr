@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/calendars.schema.json",
+  "title": "calendars/<locale>.json — calendar symbol tables",
+  "description": "Per-locale calendar symbols for the gregorian and sixteen non-gregorian CLDR calendars: months, days, day periods, quarters and eras in their names/forms maps.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locale",
+    "buddhist",
+    "chinese",
+    "coptic",
+    "dangi",
+    "ethiopic",
+    "ethiopic-amete-alem",
+    "gregorian",
+    "hebrew",
+    "indian",
+    "islamic",
+    "islamic-civil",
+    "islamic-rgsa",
+    "islamic-tbla",
+    "islamic-umalqura",
+    "japanese",
+    "persian",
+    "roc"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locale": {
+      "type": "string"
+    },
+    "inherited_from": {
+      "type": "string"
+    },
+    "buddhist": {
+      "$ref": "#/$defs/calendar"
+    },
+    "chinese": {
+      "$ref": "#/$defs/calendar"
+    },
+    "coptic": {
+      "$ref": "#/$defs/calendar"
+    },
+    "dangi": {
+      "$ref": "#/$defs/calendar"
+    },
+    "ethiopic": {
+      "$ref": "#/$defs/calendar"
+    },
+    "ethiopic-amete-alem": {
+      "$ref": "#/$defs/calendar"
+    },
+    "gregorian": {
+      "$ref": "#/$defs/calendar"
+    },
+    "hebrew": {
+      "$ref": "#/$defs/calendar"
+    },
+    "indian": {
+      "$ref": "#/$defs/calendar"
+    },
+    "islamic": {
+      "$ref": "#/$defs/calendar"
+    },
+    "islamic-civil": {
+      "$ref": "#/$defs/calendar"
+    },
+    "islamic-rgsa": {
+      "$ref": "#/$defs/calendar"
+    },
+    "islamic-tbla": {
+      "$ref": "#/$defs/calendar"
+    },
+    "islamic-umalqura": {
+      "$ref": "#/$defs/calendar"
+    },
+    "japanese": {
+      "$ref": "#/$defs/calendar"
+    },
+    "persian": {
+      "$ref": "#/$defs/calendar"
+    },
+    "roc": {
+      "$ref": "#/$defs/calendar"
+    }
+  },
+  "$defs": {
+    "forms_map": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/string_map"
+      }
+    },
+    "calendar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "months",
+        "days",
+        "dayPeriods",
+        "quarters",
+        "eras"
+      ],
+      "properties": {
+        "months": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "format"
+          ],
+          "properties": {
+            "format": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "wide",
+                "abbreviated"
+              ],
+              "properties": {
+                "wide": {
+                  "$ref": "cldr-common.schema.json#/$defs/string_map"
+                },
+                "abbreviated": {
+                  "$ref": "cldr-common.schema.json#/$defs/string_map"
+                }
+              }
+            }
+          }
+        },
+        "days": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "format"
+          ],
+          "properties": {
+            "format": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "wide",
+                "abbreviated"
+              ],
+              "properties": {
+                "wide": {
+                  "$ref": "cldr-common.schema.json#/$defs/string_map"
+                },
+                "abbreviated": {
+                  "$ref": "cldr-common.schema.json#/$defs/string_map"
+                }
+              }
+            }
+          }
+        },
+        "dayPeriods": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "format"
+          ],
+          "properties": {
+            "format": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "wide"
+              ],
+              "properties": {
+                "wide": {
+                  "$ref": "cldr-common.schema.json#/$defs/string_map"
+                }
+              }
+            }
+          }
+        },
+        "quarters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wide",
+            "abbreviated"
+          ],
+          "properties": {
+            "wide": {
+              "$ref": "cldr-common.schema.json#/$defs/string_map"
+            },
+            "abbreviated": {
+              "$ref": "cldr-common.schema.json#/$defs/string_map"
+            }
+          }
+        },
+        "eras": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wide",
+            "abbreviated",
+            "narrow"
+          ],
+          "properties": {
+            "wide": {
+              "$ref": "cldr-common.schema.json#/$defs/string_map"
+            },
+            "abbreviated": {
+              "$ref": "cldr-common.schema.json#/$defs/string_map"
+            },
+            "narrow": {
+              "$ref": "cldr-common.schema.json#/$defs/string_map"
+            }
+          }
+        }
+      }
+    }
+  }
+}

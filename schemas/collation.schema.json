@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/collation.schema.json",
+  "title": "collation/<locale>.json — tailored collation weights",
+  "description": "A tailored collation artifact: locale, type (standard/phonebook/pinyin/stroke), and the optional tailoring data — weights, reorder map, prefixes, alternate handling, case-first, backwards secondary, suppressed contractions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "locale",
+    "type"
+  ],
+  "properties": {
+    "locale": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "weights": {
+      "$ref": "#/$defs/tailored_weights"
+    },
+    "reorder": {
+      "$ref": "cldr-common.schema.json#/$defs/string_array"
+    },
+    "reorder_map": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reorder_entry"
+      }
+    },
+    "prefixes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/weight_tuple"
+          }
+        }
+      }
+    },
+    "alternate": {
+      "type": "string"
+    },
+    "backwards_secondary": {
+      "type": "boolean"
+    },
+    "case_first": {
+      "type": "string"
+    },
+    "suppress_contractions": {
+      "$ref": "cldr-common.schema.json#/$defs/string_array"
+    }
+  },
+  "$defs": {
+    "weight_tuple": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 7,
+      "maxItems": 7
+    },
+    "tailored_weights": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/weight_tuple"
+        }
+      }
+    },
+    "reorder_entry": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/numbering-systems.schema.json",
+  "title": "numbering-systems.json — numbering systems registry",
+  "description": "The numbering-system registry (numeric: digits; algorithmic: rules) and each locale's default and other numbering systems.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "systems",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "systems": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/system"
+      }
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/locale_record"
+      }
+    }
+  },
+  "$defs": {
+    "system": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "digits": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "string"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "digits"
+          ]
+        },
+        {
+          "required": [
+            "rules"
+          ]
+        }
+      ]
+    },
+    "locale_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cldr_release",
+        "locale",
+        "default_numbering_system",
+        "other_numbering_systems"
+      ],
+      "properties": {
+        "cldr_release": {
+          "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "inherited_from": {
+          "type": "string"
+        },
+        "default_numbering_system": {
+          "type": "string"
+        },
+        "other_numbering_systems": {
+          "$ref": "cldr-common.schema.json#/$defs/string_map"
+        }
+      }
+    }
+  }
+}

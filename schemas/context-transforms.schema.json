@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/context-transforms.schema.json",
+  "title": "context-transforms.json — context transforms",
+  "description": "Per-locale context transform map: context → {stand_alone, ui_list_or_menu} capitalization directives.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/$defs/transform"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "stand_alone": {
+          "type": "string"
+        },
+        "ui_list_or_menu": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

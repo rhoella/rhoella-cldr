@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/date-fields.schema.json",
+  "title": "date-fields/<locale>.json — relative date fields",
+  "description": "Per-locale date-field vocabulary: display name, relative strings by offset, and relative-time patterns by tense and count.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "locale",
+    "inherited_from",
+    "fields"
+  ],
+  "properties": {
+    "locale": {
+      "type": "string"
+    },
+    "inherited_from": {
+      "type": "string"
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/field"
+      }
+    }
+  },
+  "$defs": {
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "displayName"
+      ],
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "relative": {
+          "$ref": "cldr-common.schema.json#/$defs/string_map"
+        },
+        "relativeTime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "future": {
+              "$ref": "cldr-common.schema.json#/$defs/string_map"
+            },
+            "past": {
+              "$ref": "cldr-common.schema.json#/$defs/string_map"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/locale-aliases.schema.json",
+  "title": "locale-aliases.json — locale aliases",
+  "description": "The legacy alias map and the language/script/region/variant alias rules (type → repl).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "legacy",
+    "rules"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "legacy": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "repl"
+        ],
+        "properties": {
+          "type": {
+            "$ref": "#/$defs/parts"
+          },
+          "repl": {
+            "$ref": "#/$defs/parts"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "parts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "l",
+        "s",
+        "r",
+        "v"
+      ],
+      "properties": {
+        "l": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "s": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "r": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "v": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        }
+      }
+    }
+  }
+}

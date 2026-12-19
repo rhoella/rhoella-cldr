@@ -4,6 +4,10 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.43](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.43) — 2026-12-19
+
+The **JSON Schemas** join the package (`rhoella/rhoella#265`): `schemas/` holds one JSON Schema (draft 2020-12) per artifact family — `manifest.schema.json`, `delta.schema.json`, `family-manifest.schema.json` (every `<family>/manifest.json`), `collation-root.schema.json` (`collation/root.json`) and 48 `<family>.schema.json` files covering both `<family>/<locale>.json` and `<family>.json`, with the shared definitions in `cldr-common.schema.json`. `tools/schema_check.rb` validates all 1,316 sealed artifacts against the schemas (stdlib-only draft-2020-12 subset validator); `tools/verify_cldr.rb` embeds the same check as its third gate — THE SEAL, THE INVENTORY, THE SCHEMA. The gem, npm and PyPI wrappers ship `schemas/` next to `data/`. No artifact content changed — the seal's 1,316 artifact hashes are the v0.2.42 set; the delta against v0.2.42 is empty by content.
+
 ## [v0.2.42](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.42) — 2026-12-19
 
 Build hygiene (`rhoella/rhoella#263`): `tools/bake_all.rb` runs the whole offline bake pipeline in its canonical order (bake_cldr, every family bake, bake_delta x2, the crate payload, verify_cldr) and fails when the re-bake leaves `data/` or `rust/payload.tar.zst` dirty; `tools/bake_delta.rb` writes `manifest.json` with its artifacts in canonical (path-sorted) order; `.github/workflows/bake-repro.yml` runs the reproduction rehearsal weekly and on dispatch (fetching the pinned CLDR 49 archives into the cache first). `bake_collation.rb`'s UCD URL constant is fixed (`Public/<uca>/ucd/UnicodeData.txt`). No artifact content changed — the seal's 1,316 artifact hashes are the v0.2.41 set; the delta against v0.2.41 is empty by content.

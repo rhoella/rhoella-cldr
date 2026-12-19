@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/measurement-data.schema.json",
+  "title": "measurement-data.json — measurement data",
+  "description": "Per-locale measurement data: region, measurement system, temperature system and paper size.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cldr_release",
+          "locale",
+          "region",
+          "measurement_system",
+          "temperature_system",
+          "paper_size"
+        ],
+        "properties": {
+          "cldr_release": {
+            "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "measurement_system": {
+            "type": "string"
+          },
+          "temperature_system": {
+            "type": "string"
+          },
+          "paper_size": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

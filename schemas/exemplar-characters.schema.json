@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/exemplar-characters.schema.json",
+  "title": "exemplar-characters.json — exemplar character sets",
+  "description": "Per-locale exemplar character sets: main/auxiliary/index/number/punctuation exemplars, ellipsis patterns, bracket replacements, lenient and stricter scope sets.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/locale_record"
+      }
+    }
+  },
+  "$defs": {
+    "value": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "cldr-common.schema.json#/$defs/string_map"
+        }
+      ]
+    },
+    "locale_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exemplar_characters",
+        "auxiliary",
+        "index",
+        "numbers",
+        "numbers_auxiliary",
+        "punctuation",
+        "punctuation_auxiliary",
+        "punctuation_person",
+        "ellipsis",
+        "nested_bracket_replacement",
+        "more_information",
+        "lenient_scope_date",
+        "lenient_scope_general",
+        "lenient_scope_number",
+        "stricter_scope_number",
+        "datetime_type_digit_digit"
+      ],
+      "properties": {
+        "exemplar_characters": {
+          "$ref": "#/$defs/value"
+        },
+        "auxiliary": {
+          "$ref": "#/$defs/value"
+        },
+        "index": {
+          "$ref": "#/$defs/value"
+        },
+        "numbers": {
+          "$ref": "#/$defs/value"
+        },
+        "numbers_auxiliary": {
+          "$ref": "#/$defs/value"
+        },
+        "punctuation": {
+          "$ref": "#/$defs/value"
+        },
+        "punctuation_auxiliary": {
+          "$ref": "#/$defs/value"
+        },
+        "punctuation_person": {
+          "$ref": "#/$defs/value"
+        },
+        "ellipsis": {
+          "$ref": "#/$defs/value"
+        },
+        "nested_bracket_replacement": {
+          "$ref": "#/$defs/value"
+        },
+        "more_information": {
+          "$ref": "#/$defs/value"
+        },
+        "lenient_scope_date": {
+          "$ref": "#/$defs/value"
+        },
+        "lenient_scope_general": {
+          "$ref": "#/$defs/value"
+        },
+        "lenient_scope_number": {
+          "$ref": "#/$defs/value"
+        },
+        "stricter_scope_number": {
+          "$ref": "#/$defs/value"
+        },
+        "datetime_type_digit_digit": {
+          "$ref": "#/$defs/value"
+        }
+      }
+    }
+  }
+}

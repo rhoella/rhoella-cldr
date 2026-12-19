@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/units.schema.json",
+  "title": "units/<locale>.json — unit vocabulary",
+  "description": "Per-locale unit vocabulary: display names and pluralized patterns in long/short/narrow forms, the compound (per/times/power) patterns, duration patterns and coordinate units.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "locale",
+    "inherited_from",
+    "forms",
+    "compound",
+    "duration_patterns",
+    "coordinate_unit"
+  ],
+  "properties": {
+    "locale": {
+      "type": "string"
+    },
+    "inherited_from": {
+      "type": "string"
+    },
+    "forms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "long",
+        "short",
+        "narrow"
+      ],
+      "properties": {
+        "long": {
+          "$ref": "#/$defs/unit_map"
+        },
+        "short": {
+          "$ref": "#/$defs/unit_map"
+        },
+        "narrow": {
+          "$ref": "#/$defs/unit_map"
+        }
+      }
+    },
+    "compound": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "long",
+        "short",
+        "narrow"
+      ],
+      "properties": {
+        "long": {
+          "$ref": "#/$defs/compound"
+        },
+        "short": {
+          "$ref": "#/$defs/compound"
+        },
+        "narrow": {
+          "$ref": "#/$defs/compound"
+        }
+      }
+    },
+    "duration_patterns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hm",
+        "hms",
+        "ms"
+      ],
+      "properties": {
+        "hm": {
+          "type": "string"
+        },
+        "hms": {
+          "type": "string"
+        },
+        "ms": {
+          "type": "string"
+        }
+      }
+    },
+    "coordinate_unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "long",
+        "short",
+        "narrow"
+      ],
+      "properties": {
+        "long": {
+          "$ref": "#/$defs/coordinate"
+        },
+        "short": {
+          "$ref": "#/$defs/coordinate"
+        },
+        "narrow": {
+          "$ref": "#/$defs/coordinate"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "displayName",
+        "patterns"
+      ],
+      "properties": {
+        "displayName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "patterns": {
+          "$ref": "cldr-common.schema.json#/$defs/string_map"
+        },
+        "perUnitPattern": {
+          "type": "string"
+        },
+        "gender": {
+          "type": "string"
+        },
+        "grammatical": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "cldr-common.schema.json#/$defs/string_map"
+          }
+        }
+      }
+    },
+    "unit_map": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/unit"
+      }
+    },
+    "compound": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "per",
+        "times",
+        "power2",
+        "power3",
+        "power2_counts",
+        "power3_counts"
+      ],
+      "properties": {
+        "per": {
+          "type": "string"
+        },
+        "times": {
+          "type": "string"
+        },
+        "power2": {
+          "type": "string"
+        },
+        "power3": {
+          "type": "string"
+        },
+        "power2_counts": {
+          "$ref": "cldr-common.schema.json#/$defs/string_map"
+        },
+        "power3_counts": {
+          "$ref": "cldr-common.schema.json#/$defs/string_map"
+        }
+      }
+    },
+    "coordinate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "displayName"
+      ],
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "east": {
+          "type": "string"
+        },
+        "north": {
+          "type": "string"
+        },
+        "south": {
+          "type": "string"
+        },
+        "west": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/display-names.schema.json",
+  "title": "display-names/<locale>.json — display names",
+  "description": "Per-locale display names for languages, scripts, territories, keys and the typed keyword values, plus the code patterns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "locale",
+    "inherited_from",
+    "languages",
+    "scripts",
+    "territories",
+    "keys",
+    "types",
+    "code_patterns"
+  ],
+  "properties": {
+    "locale": {
+      "type": "string"
+    },
+    "inherited_from": {
+      "type": "string"
+    },
+    "languages": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map"
+    },
+    "scripts": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map"
+    },
+    "territories": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map"
+    },
+    "keys": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map"
+    },
+    "types": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/string_map"
+      }
+    },
+    "code_patterns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "script",
+        "territory"
+      ],
+      "properties": {
+        "language": {
+          "type": "string"
+        },
+        "script": {
+          "type": "string"
+        },
+        "territory": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

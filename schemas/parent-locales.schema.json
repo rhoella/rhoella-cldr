@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/parent-locales.schema.json",
+  "title": "parent-locales.json — parent locales and likely scripts",
+  "description": "The parent-locale overrides, collation parents, the non-likely script and the likely-script map.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "parent_locales",
+    "collations",
+    "nonlikely_script",
+    "likely_scripts"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "parent_locales": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map"
+    },
+    "collations": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map"
+    },
+    "nonlikely_script": {
+      "type": "string"
+    },
+    "likely_scripts": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map"
+    }
+  }
+}

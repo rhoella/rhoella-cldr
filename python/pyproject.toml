@@ -29,3 +29,4 @@ packages = ["src/rhoella_cldr"]
 # the complete-source distributions.)
 [tool.hatch.build.targets.wheel.force-include]
 "../data" = "rhoella_cldr/data"
+"../schemas" = "rhoella_cldr/schemas"

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/numbering-system-symbols.schema.json",
+  "title": "numbering-system-symbols.json — symbols per numbering system",
+  "description": "Per-locale per-numbering-system symbols and decimal/percent/currency patterns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/$defs/system_symbols"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "symbols": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decimal",
+        "group",
+        "plusSign",
+        "minusSign",
+        "percentSign"
+      ],
+      "properties": {
+        "decimal": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        },
+        "plusSign": {
+          "type": "string"
+        },
+        "minusSign": {
+          "type": "string"
+        },
+        "percentSign": {
+          "type": "string"
+        }
+      }
+    },
+    "system_symbols": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symbols",
+        "decimal_pattern",
+        "percent_pattern",
+        "currency_pattern"
+      ],
+      "properties": {
+        "symbols": {
+          "$ref": "#/$defs/symbols"
+        },
+        "decimal_pattern": {
+          "type": "string"
+        },
+        "percent_pattern": {
+          "type": "string"
+        },
+        "currency_pattern": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/plural-ranges.schema.json",
+  "title": "plural-ranges.json — plural range categories",
+  "description": "Per-locale plural-range map: pair (e.g. one+other) → resulting plural category.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "pattern": "^[a-z]+\\+[a-z]+$"
+        },
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

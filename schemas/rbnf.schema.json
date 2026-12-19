@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/rbnf.schema.json",
+  "title": "rbnf/<locale>.json — RBNF rule sets",
+  "description": "Per-locale RBNF spellout and ordinal rule sets: the rule sets by name and the rule map rule-key → replacement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locale",
+    "roles",
+    "SpelloutRules",
+    "OrdinalRules"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locale": {
+      "type": "string"
+    },
+    "inherited_from": {
+      "type": "string"
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "SpelloutRules": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/string_map"
+      }
+    },
+    "OrdinalRules": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/string_map"
+      }
+    }
+  }
+}

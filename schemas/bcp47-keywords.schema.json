@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/bcp47-keywords.schema.json",
+  "title": "bcp47-keywords.json — BCP 47 keyword registry",
+  "description": "The BCP 47 keyword registries (u- and t- extensions): keyword → description/alias/since/values.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "keywords"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "keywords": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "u",
+        "t"
+      ],
+      "properties": {
+        "u": {
+          "$ref": "#/$defs/keyword_map"
+        },
+        "t": {
+          "$ref": "#/$defs/keyword_map"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "keyword_map": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/keyword"
+      }
+    },
+    "value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "alias": {
+          "type": "string"
+        },
+        "since": {
+          "type": "string"
+        },
+        "deprecated": {
+          "type": "boolean"
+        },
+        "preferred": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "iana": {
+          "type": "string"
+        }
+      }
+    },
+    "keyword": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "alias": {
+          "type": "string"
+        },
+        "since": {
+          "type": "string"
+        },
+        "deprecated": {
+          "type": "boolean"
+        },
+        "preferred": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "iana": {
+          "type": "string"
+        },
+        "value_type": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/value"
+          }
+        }
+      }
+    }
+  }
+}

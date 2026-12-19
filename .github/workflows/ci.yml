@@ -15,7 +15,7 @@ jobs:
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: "4.0"
-      - name: The manifest seals match the files, and the inventory matches the manifest
+      - name: The manifest seals match the files, the inventory matches the manifest, and the schemas validate
         run: ruby tools/verify_cldr.rb
       - name: The committed delta is current (rhoella#33 — the delta cannot be forgotten)
         run: |
@@ -48,7 +48,9 @@ jobs:
               actual = Digest::SHA256.file(File.join(path, file)).hexdigest
               raise "seal mismatch in installed gem: #{file}" if actual != entry["sha256"]
             end
-            puts "installed gem: PATH=#{path} (#{manifest["artifacts"].size} artifacts verify)"
+            schemas = File.expand_path("../schemas", path)
+            raise "schemas missing in installed gem: #{schemas}" unless File.file?(File.join(schemas, "manifest.schema.json"))
+            puts "installed gem: PATH=#{path} (#{manifest["artifacts"].size} artifacts verify; schemas=#{schemas})"
           '
 
   ts:
@@ -62,6 +64,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm pack --dry-run
+      - run: npm pack --dry-run 2>&1 | grep -q "schemas/manifest.schema.json"
 
   python:
     runs-on: ubuntu-latest
@@ -72,7 +75,7 @@ jobs:
           python-version: "3.11"
       - run: pip install pytest build
       - run: PYTHONPATH=python/src pytest python/tests/ -q
-      - run: cd python && python -m build --wheel && python -c "import zipfile,glob; wheels=glob.glob('dist/*.whl'); assert wheels and 'data/' in ''.join(zipfile.ZipFile(wheels[0]).namelist())"
+      - run: cd python && python -m build --wheel && python -c "import zipfile,glob; wheels=glob.glob('dist/*.whl'); names=''.join(zipfile.ZipFile(wheels[0]).namelist()); assert wheels and 'data/' in names and 'schemas/manifest.schema.json' in names"
 
   rust:
     runs-on: ubuntu-latest

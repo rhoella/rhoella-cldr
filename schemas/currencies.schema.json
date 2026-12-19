@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/currencies.schema.json",
+  "title": "currencies/<locale>.json — currency vocabulary",
+  "description": "Per-locale currency display names, symbols, narrow symbols and pluralized patterns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "locale",
+    "inherited_from",
+    "currencies"
+  ],
+  "properties": {
+    "locale": {
+      "type": "string"
+    },
+    "inherited_from": {
+      "type": "string"
+    },
+    "currencies": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Z]{3}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/currency"
+      }
+    }
+  },
+  "$defs": {
+    "currency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "patterns"
+      ],
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "narrow": {
+          "type": "string"
+        },
+        "patterns": {
+          "$ref": "cldr-common.schema.json#/$defs/string_map"
+        }
+      }
+    }
+  }
+}

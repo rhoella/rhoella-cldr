@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/subdivision-containment.schema.json",
+  "title": "subdivision-containment.json — subdivision containment",
+  "description": "Subdivision containment: container code → contained subdivision codes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "containers"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "containers": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/string_array"
+      }
+    }
+  }
+}

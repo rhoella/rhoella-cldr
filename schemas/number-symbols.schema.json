@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/number-symbols.schema.json",
+  "title": "number-symbols.json — number symbols per locale",
+  "description": "Per-locale number configuration: default numbering system, the five symbols, minimum grouping digits, and the decimal/percent/currency patterns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/locale_record"
+      }
+    }
+  },
+  "$defs": {
+    "symbols": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decimal",
+        "group",
+        "plusSign",
+        "minusSign",
+        "percentSign"
+      ],
+      "properties": {
+        "decimal": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        },
+        "plusSign": {
+          "type": "string"
+        },
+        "minusSign": {
+          "type": "string"
+        },
+        "percentSign": {
+          "type": "string"
+        }
+      }
+    },
+    "locale_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cldr_release",
+        "locale",
+        "default_numbering_system",
+        "symbols",
+        "minimum_grouping_digits",
+        "decimal_pattern",
+        "percent_pattern",
+        "currency_pattern"
+      ],
+      "properties": {
+        "cldr_release": {
+          "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "inherited_from": {
+          "type": "string"
+        },
+        "default_numbering_system": {
+          "type": "string"
+        },
+        "symbols": {
+          "$ref": "#/$defs/symbols"
+        },
+        "minimum_grouping_digits": {
+          "type": "string"
+        },
+        "decimal_pattern": {
+          "type": "string"
+        },
+        "percent_pattern": {
+          "type": "string"
+        },
+        "currency_pattern": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

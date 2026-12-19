@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/date-intervals.schema.json",
+  "title": "date-intervals/<locale>.json — date interval patterns",
+  "description": "Per-locale date-interval formats: the fallback, the mixed/non-numeric/numeric ranges, and the per-skeleton interval patterns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "locale",
+    "inherited_from",
+    "fallback",
+    "ranges",
+    "skeletons"
+  ],
+  "properties": {
+    "locale": {
+      "type": "string"
+    },
+    "inherited_from": {
+      "type": "string"
+    },
+    "fallback": {
+      "type": "string"
+    },
+    "ranges": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mixed",
+        "non-numeric",
+        "numeric"
+      ],
+      "properties": {
+        "mixed": {
+          "type": "string"
+        },
+        "non-numeric": {
+          "type": "string"
+        },
+        "numeric": {
+          "type": "string"
+        }
+      }
+    },
+    "skeletons": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/string_map"
+      }
+    }
+  }
+}

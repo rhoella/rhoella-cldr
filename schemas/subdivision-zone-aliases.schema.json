@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/subdivision-zone-aliases.schema.json",
+  "title": "subdivision-zone-aliases.json — subdivision and zone aliases",
+  "description": "Subdivision and time-zone alias maps: code → {replacement, reason}.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "subdivision_aliases",
+    "zone_aliases"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "subdivision_aliases": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/alias"
+      }
+    },
+    "zone_aliases": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/alias"
+      }
+    }
+  },
+  "$defs": {
+    "alias": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "replacement",
+        "reason"
+      ],
+      "properties": {
+        "replacement": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

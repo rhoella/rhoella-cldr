@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/currency-fractions.schema.json",
+  "title": "currency-fractions.json — currency fraction metadata",
+  "description": "The default and per-currency digit/rounding metadata: digits, rounding, cash_digits, cash_rounding.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "default",
+    "fractions"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "default": {
+      "$ref": "#/$defs/fraction"
+    },
+    "fractions": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/fraction"
+      }
+    }
+  },
+  "$defs": {
+    "fraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "digits",
+        "rounding",
+        "cash_digits",
+        "cash_rounding"
+      ],
+      "properties": {
+        "digits": {
+          "type": "integer"
+        },
+        "rounding": {
+          "type": "integer"
+        },
+        "cash_digits": {
+          "type": "integer"
+        },
+        "cash_rounding": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

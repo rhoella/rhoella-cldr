@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/grammatical-features.schema.json",
+  "title": "grammatical-features.json — grammatical features",
+  "description": "Per-locale grammatical features (case, definiteness, gender, units), the derivation tables, and the person-list gender map.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales",
+    "derivations",
+    "person_list_gender"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/locale_record"
+      }
+    },
+    "derivations": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/derivation"
+      }
+    },
+    "person_list_gender": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "locale_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "grammatical_case": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "grammatical_definiteness": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "grammatical_gender": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "units": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "grammatical_case": {
+              "$ref": "cldr-common.schema.json#/$defs/string_array"
+            },
+            "grammatical_gender": {
+              "$ref": "cldr-common.schema.json#/$defs/string_array"
+            }
+          }
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value0",
+        "value1"
+      ],
+      "properties": {
+        "value0": {
+          "type": "string"
+        },
+        "value1": {
+          "type": "string"
+        }
+      }
+    },
+    "derivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "derive_compound": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "cldr-common.schema.json#/$defs/string_map"
+          }
+        },
+        "derive_component": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/component"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/date-formats.schema.json",
+  "title": "date-formats/<locale>.json — date/time patterns and skeletons",
+  "description": "Per-locale date, time and datetime format patterns (full/long/medium/short) plus the available-formats skeleton map.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "locale",
+    "inherited_from",
+    "formats",
+    "skeletons"
+  ],
+  "properties": {
+    "locale": {
+      "type": "string"
+    },
+    "inherited_from": {
+      "type": "string"
+    },
+    "formats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "time",
+        "datetime"
+      ],
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/lengths"
+        },
+        "time": {
+          "$ref": "#/$defs/lengths"
+        },
+        "datetime": {
+          "$ref": "#/$defs/lengths"
+        }
+      }
+    },
+    "skeletons": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map"
+    }
+  },
+  "$defs": {
+    "lengths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "full",
+        "long",
+        "medium",
+        "short"
+      ],
+      "properties": {
+        "full": {
+          "type": "string"
+        },
+        "long": {
+          "type": "string"
+        },
+        "medium": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

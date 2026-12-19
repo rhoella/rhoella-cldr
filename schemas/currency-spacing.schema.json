@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/currency-spacing.schema.json",
+  "title": "currency-spacing.json — currency spacing rules",
+  "description": "Per-locale currency spacing: before/after currency → {currency_match, surrounding_match, insert_between}.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "before_currency",
+          "after_currency"
+        ],
+        "properties": {
+          "before_currency": {
+            "$ref": "#/$defs/spacing"
+          },
+          "after_currency": {
+            "$ref": "#/$defs/spacing"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "spacing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency_match",
+        "surrounding_match",
+        "insert_between"
+      ],
+      "properties": {
+        "currency_match": {
+          "type": "string"
+        },
+        "surrounding_match": {
+          "type": "string"
+        },
+        "insert_between": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

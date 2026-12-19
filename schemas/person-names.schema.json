@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/person-names.schema.json",
+  "title": "person-names/<locale>.json — person-name formats",
+  "description": "Per-locale person-name patterns: given-first/surname-first orders, the name patterns by length/usage/formality, and the sample names.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locale",
+    "person_names"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locale": {
+      "type": "string"
+    },
+    "person_names": {
+      "$ref": "#/$defs/person_names"
+    }
+  },
+  "$defs": {
+    "name_forms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formal",
+        "informal"
+      ],
+      "properties": {
+        "formal": {
+          "type": "string"
+        },
+        "informal": {
+          "type": "string"
+        },
+        "formal-alt-1": {
+          "type": "string"
+        },
+        "informal-alt-1": {
+          "type": "string"
+        }
+      }
+    },
+    "arm_length": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "referring",
+        "addressing",
+        "monogram"
+      ],
+      "properties": {
+        "referring": {
+          "$ref": "#/$defs/name_forms"
+        },
+        "addressing": {
+          "$ref": "#/$defs/name_forms"
+        },
+        "monogram": {
+          "$ref": "#/$defs/name_forms"
+        }
+      }
+    },
+    "arm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "long",
+        "medium",
+        "short"
+      ],
+      "properties": {
+        "long": {
+          "$ref": "#/$defs/arm_length"
+        },
+        "medium": {
+          "$ref": "#/$defs/arm_length"
+        },
+        "short": {
+          "$ref": "#/$defs/arm_length"
+        }
+      }
+    },
+    "sorting_length": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "referring"
+      ],
+      "properties": {
+        "referring": {
+          "$ref": "#/$defs/name_forms"
+        }
+      }
+    },
+    "sorting_arm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "long",
+        "medium",
+        "short"
+      ],
+      "properties": {
+        "long": {
+          "$ref": "#/$defs/sorting_length"
+        },
+        "medium": {
+          "$ref": "#/$defs/sorting_length"
+        },
+        "short": {
+          "$ref": "#/$defs/sorting_length"
+        }
+      }
+    },
+    "person_name": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "givenFirst",
+        "surnameFirst",
+        "sorting"
+      ],
+      "properties": {
+        "givenFirst": {
+          "$ref": "#/$defs/arm"
+        },
+        "surnameFirst": {
+          "$ref": "#/$defs/arm"
+        },
+        "sorting": {
+          "$ref": "#/$defs/sorting_arm"
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "given": {
+          "type": "string"
+        },
+        "surname": {
+          "type": "string"
+        },
+        "given2": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "given-informal": {
+          "type": "string"
+        },
+        "surname-core": {
+          "type": "string"
+        },
+        "generation": {
+          "type": "string"
+        },
+        "credentials": {
+          "type": "string"
+        },
+        "surname-prefix": {
+          "type": "string"
+        },
+        "surname2": {
+          "type": "string"
+        }
+      }
+    },
+    "person_names": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "givenFirst",
+        "surnameFirst",
+        "formality",
+        "length",
+        "nativeSpaceReplacement",
+        "foreignSpaceReplacement",
+        "initial",
+        "initialSequence",
+        "personName"
+      ],
+      "properties": {
+        "givenFirst": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "surnameFirst": {
+          "$ref": "cldr-common.schema.json#/$defs/string_array"
+        },
+        "formality": {
+          "type": "string"
+        },
+        "length": {
+          "type": "string"
+        },
+        "nativeSpaceReplacement": {
+          "type": "string"
+        },
+        "foreignSpaceReplacement": {
+          "type": "string"
+        },
+        "initial": {
+          "type": "string"
+        },
+        "initialSequence": {
+          "type": "string"
+        },
+        "personName": {
+          "$ref": "#/$defs/person_name"
+        },
+        "sampleName": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/sample"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/list-patterns.schema.json",
+  "title": "list-patterns.json — list patterns",
+  "description": "Per-locale list patterns: type (standard/or/unit and their short/narrow forms) → {start, middle, end, 2}.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/locale_record"
+      }
+    }
+  },
+  "$defs": {
+    "list_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "2",
+        "start",
+        "middle",
+        "end"
+      ],
+      "properties": {
+        "2": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "middle": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "locale_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cldr_release",
+        "locale",
+        "types"
+      ],
+      "properties": {
+        "cldr_release": {
+          "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "inherited_from": {
+          "type": "string"
+        },
+        "types": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/list_type"
+          }
+        }
+      }
+    }
+  }
+}

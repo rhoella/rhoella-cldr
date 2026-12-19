@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/typographic-names.schema.json",
+  "title": "typographic-names.json — typographic names",
+  "description": "Per-locale typographic names: axis_names, style_names and feature_names.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "axis_names",
+          "style_names",
+          "feature_names"
+        ],
+        "properties": {
+          "axis_names": {
+            "$ref": "cldr-common.schema.json#/$defs/string_map"
+          },
+          "style_names": {
+            "$ref": "cldr-common.schema.json#/$defs/string_map"
+          },
+          "feature_names": {
+            "$ref": "cldr-common.schema.json#/$defs/string_map"
+          }
+        }
+      }
+    }
+  }
+}

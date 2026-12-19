@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/character-fallbacks.schema.json",
+  "title": "character-fallbacks.json — character fallbacks",
+  "description": "Character fallback map: code point (U+XXXX) → fallback strings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "fallbacks"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "fallbacks": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^U\\+[0-9A-F]+$"
+      },
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/string_array"
+      }
+    }
+  }
+}

@@ -22,7 +22,7 @@ path explicitly).
 ## What ships
 
 Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
-dependencies. 1,312 artifacts, 85,148,192 bytes, checksum-sealed, baked from
+dependencies. 1,315 artifacts, 85,329,957 bytes, checksum-sealed, baked from
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
 pinned release:
 
@@ -65,6 +65,9 @@ pinned release:
 | `data/character-labels.json` | the character labels from cldr-misc-full `characterLabels.json` (96 baked locales): the `labels` map (86 keys for `en` — `digits` → "digit", `emoji` → "emoji", …) and the `patterns` map (`{0} — all`, `{0}: {1}`, the pluralized `strokes_count_*` templates) — rhoella/rhoella#257 |
 | `data/typographic-names.json` | the typographic names from cldr-misc-full `typographic.json` (96 baked locales): `axis_names` (`ital` → italic, `wght` → weight), `style_names` (`ital-subtype-1` → cursive, `opsz-subtype-12` → text) and `feature_names` (`frac` → diagonal fractions, …) — rhoella/rhoella#258 |
 | `data/exemplar-characters.json` | the character sets from cldr-misc-full `characters.json` (96 baked locales): the snake_cased characters record — `exemplar_characters` (main), `auxiliary`, `index`, `numbers`, `punctuation`, `ellipsis`, the lenient/stricter scope sets and the rest, as CLDR's bracketed UnicodeSet strings — rhoella/rhoella#255 |
+| `data/compact-decimals.json` | the compact decimal patterns from cldr-numbers-full `numbers.json` `decimalFormats-numberSystem-latn` (96 baked locales): per style (`short` / `long`) the magnitude → count → pattern map — `1000` → {"one": "0K", "other": "0K"} short; the count keys stay CLDR's own (plural categories plus the literal "1" exception: fr long 1000 → "mille") — rhoella/rhoella#254 |
+| `data/currency-spacing.json` | the currency spacing rules from cldr-numbers-full `numbers.json` `currencyFormats-numberSystem-latn.currencySpacing` (96 baked locales): `before_currency` / `after_currency`, each `currency_match` / `surrounding_match` / `insert_between` — rhoella/rhoella#260 |
+| `data/numbering-system-symbols.json` | the per-numbering-system symbol records from cldr-numbers-full `numbers.json` (96 baked locales; 112 system records): every `symbols-numberSystem-<ns>` system each locale carries (latn, plus arab, hanidec, deva, beng, …), each in the number-symbols record shape — the five symbols + the decimal, percent and currency standard patterns — rhoella/rhoella#262 |
 | `data/units/<locale>.json` | per-locale unit vocabulary: long/short/narrow display names, per-plural-category unit patterns, the per/times/power2/power3 compound patterns (rhoella#40), the per-unit grammatical `gender` and the case-qualified `grammatical` patterns (rhoella/rhoella#250) |
 | `data/currencies/<locale>.json` | per-locale currency vocabulary: display names, standard + narrow symbols, and the per-plural-category amount patterns composed as `{0} <name>` (cldr-numbers-full) |
 | `data/date-formats/<locale>.json` | per-locale gregorian date/time patterns: the twelve standard formats (date/time/datetime × full/long/medium/short) and the `availableFormats` skeleton map (cldr-dates-full) |

@@ -22,7 +22,7 @@ path explicitly).
 ## What ships
 
 Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
-dependencies. 1,315 artifacts, 85,329,957 bytes, checksum-sealed, baked from
+dependencies. 1,316 artifacts, 85,331,445 bytes, checksum-sealed, baked from
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
 pinned release:
 
@@ -68,6 +68,7 @@ pinned release:
 | `data/compact-decimals.json` | the compact decimal patterns from cldr-numbers-full `numbers.json` `decimalFormats-numberSystem-latn` (96 baked locales): per style (`short` / `long`) the magnitude → count → pattern map — `1000` → {"one": "0K", "other": "0K"} short; the count keys stay CLDR's own (plural categories plus the literal "1" exception: fr long 1000 → "mille") — rhoella/rhoella#254 |
 | `data/currency-spacing.json` | the currency spacing rules from cldr-numbers-full `numbers.json` `currencyFormats-numberSystem-latn.currencySpacing` (96 baked locales): `before_currency` / `after_currency`, each `currency_match` / `surrounding_match` / `insert_between` — rhoella/rhoella#260 |
 | `data/numbering-system-symbols.json` | the per-numbering-system symbol records from cldr-numbers-full `numbers.json` (96 baked locales; 112 system records): every `symbols-numberSystem-<ns>` system each locale carries (latn, plus arab, hanidec, deva, beng, …), each in the number-symbols record shape — the five symbols + the decimal, percent and currency standard patterns — rhoella/rhoella#262 |
+| `data/rg-scope.json` | the CLDR regional-grouping scope table from the CLDR repository's `common/supplemental/rgScope.xml` (an XML-only supplemental — not projected into cldr-json): the 16 ordered `rgPath` XPath declarations of the region-grouped value arrays (`currencyData/fractions`, `calendarPreferenceData`, `weekData`, `timeData`, `measurementData`, `unitPreferenceData`) — rhoella/rhoella#261 |
 | `data/units/<locale>.json` | per-locale unit vocabulary: long/short/narrow display names, per-plural-category unit patterns, the per/times/power2/power3 compound patterns (rhoella#40), the per-unit grammatical `gender` and the case-qualified `grammatical` patterns (rhoella/rhoella#250) |
 | `data/currencies/<locale>.json` | per-locale currency vocabulary: display names, standard + narrow symbols, and the per-plural-category amount patterns composed as `{0} <name>` (cldr-numbers-full) |
 | `data/date-formats/<locale>.json` | per-locale gregorian date/time patterns: the twelve standard formats (date/time/datetime × full/long/medium/short) and the `availableFormats` skeleton map (cldr-dates-full) |

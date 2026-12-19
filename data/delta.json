@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "from": "v0.2.39",
+  "from": "v0.2.40",
   "to": "0.2.40",
   "locales": {
     "added": [],
@@ -8,9 +8,7 @@
   },
   "artifacts": {
     "added": [
-      "compact-decimals.json",
-      "currency-spacing.json",
-      "numbering-system-symbols.json"
+      "rg-scope.json"
     ],
     "removed": [],
     "changed": []

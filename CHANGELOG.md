@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.41](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.41) — 2026-12-19
+
+The **regional-grouping scope** joins the sealed package (`rhoella/rhoella#261`): `tools/bake_rg_scope.rb` seals the global `data/rg-scope.json` (1,566 bytes) from the CLDR repository's `common/supplemental/rgScope.xml` — an XML-only supplemental, not projected into cldr-json — the 16 ordered `<rgPath>` XPath declarations of the region-grouped value arrays (`currencyData/fractions`, `calendarPreferenceData`, `weekData`, `timeData`, `measurementData`, `unitPreferenceData`).
+
+`verify_cldr` confirms 1,316 artifacts against the seal; the delta adds 1 artifact against v0.2.40. The crate payload (`rust/payload.tar.zst`) is re-baked.
+
 ## [v0.2.40](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.40) — 2026-12-19
 
 Three numbers.json families join the sealed package:

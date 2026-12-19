@@ -4,6 +4,18 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.39](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.39) — 2026-12-19
+
+Five cldr-misc families join the sealed package:
+
+- **locale layout** (`rhoella/rhoella#259`): `tools/bake_layout.rb` seals the global `data/layout.json` (96 baked locales, via the subtag ladder) — `character_order` (`left-to-right` / `right-to-left`) and `line_order` (`top-to-bottom`).
+- **context transforms** (`rhoella/rhoella#256`): `tools/bake_context_transforms.rb` seals the global `data/context-transforms.json` — the `usage` → `context` → transform map (`titlecase-firstword` / `no-change`) from CLDR 49 `cldr-misc-full`; the 48 locales whose ladder declares none take `{}`.
+- **character labels** (`rhoella/rhoella#257`): `tools/bake_character_labels.rb` seals the global `data/character-labels.json` — the `labels` map (86 keys for `en`) and the `patterns` map (`{0} — all`, `{0}: {1}`, the pluralized `strokes_count_*` templates).
+- **typographic names** (`rhoella/rhoella#258`): `tools/bake_typographic_names.rb` seals the global `data/typographic-names.json` — `axis_names`, `style_names` and `feature_names`.
+- **exemplar characters** (`rhoella/rhoella#255`): `tools/bake_exemplar_characters.rb` seals the global `data/exemplar-characters.json` — the snake_cased characters record (`exemplar_characters` main, `auxiliary`, `index`, `numbers`, `punctuation`, `ellipsis`, the lenient/stricter scope sets and the rest).
+
+`verify_cldr` confirms 1,312 artifacts against the seal; the delta adds 5 artifacts against v0.2.38. The crate payload (`rust/payload.tar.zst`) is re-baked.
+
 ## [v0.2.38](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.38) — 2026-12-18
 
 Three families join the sealed package:

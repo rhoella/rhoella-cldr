@@ -6,6 +6,9 @@ description = "rhoella-cldr — the sealed CLDR locale data for the rhoella Flue
 license = "BSD-2-Clause"
 repository = "https://github.com/rhoella/rhoella-cldr"
 homepage = "https://www.rhoella.org"
+documentation = "https://www.rhoella.org"
+keywords = ["cldr", "unicode", "l10n", "i18n", "localization"]
+categories = ["internationalization", "localization"]
 include = ["src/**", "tests/**", "build.rs", "Cargo.toml", "payload.tar.zst"]
 build = "build.rs"
 

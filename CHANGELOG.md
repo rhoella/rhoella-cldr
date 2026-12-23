@@ -4,6 +4,15 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.44](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.44) — 2026-12-23
+
+Package hygiene release — no artifact content changed; the seal's 1,316 artifact hashes are the v0.2.43 set and the delta against v0.2.43 is empty by content.
+
+- The **crate payload is re-baked from the 0.2.43 data tree** (rhoella/rhoella-cldr#149): `rust/payload.tar.zst` had been baked while the embedded `manifest.json`/`delta.json` were still the 0.2.41 pair, so the published `rhoella-cldr` crate reported stale versions from inside the payload. The `tools/payload_check.rb` gate — a payload-only re-bake is accepted when the decompressed tar is byte-identical — is part of `tools/bake_all.rb`'s CHECK, and CI's verify job now bakes and checks the payload on every run (rhoella/rhoella-cldr#150, #151).
+- **Package metadata** (rhoella/rhoella#296): npm `keywords` + `bugs`; crates `keywords`, `categories`, `documentation`.
+- **CI hardening** (rhoella/rhoella-cldr#150–#153): the payload freshness gate, the tar-based payload check (compressed bytes may differ across zstd CLI versions — the decompressed tar may not), pinned bake-repro gems (moxml 0.6.64, nokogiri 1.19.7) and the workflow concurrency group.
+- Dependency updates: zstd 0.14.5 (`/rust`), typescript 7.1.2, tsx 4.23.16 and the metanorma/ci reusable pin.
+
 ## [v0.2.43](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.43) — 2026-12-19
 
 The **JSON Schemas** join the package (`rhoella/rhoella#265`): `schemas/` holds one JSON Schema (draft 2020-12) per artifact family — `manifest.schema.json`, `delta.schema.json`, `family-manifest.schema.json` (every `<family>/manifest.json`), `collation-root.schema.json` (`collation/root.json`) and 48 `<family>.schema.json` files covering both `<family>/<locale>.json` and `<family>.json`, with the shared definitions in `cldr-common.schema.json`. `tools/schema_check.rb` validates all 1,316 sealed artifacts against the schemas (stdlib-only draft-2020-12 subset validator); `tools/verify_cldr.rb` embeds the same check as its third gate — THE SEAL, THE INVENTORY, THE SCHEMA. The gem, npm and PyPI wrappers ship `schemas/` next to `data/`. No artifact content changed — the seal's 1,316 artifact hashes are the v0.2.42 set; the delta against v0.2.42 is empty by content.

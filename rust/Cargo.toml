@@ -1,6 +1,6 @@
 [package]
 name = "rhoella-cldr"
-version = "0.2.43"
+version = "0.2.44"
 edition = "2021"
 description = "rhoella-cldr — the sealed CLDR locale data for the rhoella Fluent engine: checksum-sealed JSON artifacts (plural rules, RBNF spellout/ordinal rule sets, calendar symbol tables for the gregorian and sixteen non-gregorian CLDR calendars, list patterns, per-locale number symbols) baked from unicode-org/cldr-json at the release pinned in data/manifest.json. Pure data — no code beyond the thin verifying loader; the artifacts are embedded at compile time from a zstd-compressed payload (rust/payload.tar.zst, built from the repo's single data/ tree by tools/bake_crate_payload.rb) that keeps the crate under crates.io's 10 MiB upload cap."
 license = "BSD-2-Clause"

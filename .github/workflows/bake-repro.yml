@@ -23,7 +23,7 @@ jobs:
         with:
           ruby-version: "4.0"
       - name: Install the LDML collation compiler's gems (moxml + its nokogiri adapter)
-        run: gem install moxml nokogiri --no-document
+        run: gem install moxml -v 0.6.64 nokogiri -v 1.19.7 --no-document
       - name: Fetch the pinned CLDR 49 sources into the bake cache
         run: |
           set -e

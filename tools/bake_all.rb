@@ -55,6 +55,13 @@ end
 
 if CHECK
   dirty = `git status --porcelain -- data rust/payload.tar.zst`.lines.map(&:chomp)
+  # The payload's compressed bytes depend on the zstd CLI version: when it is
+  # the only dirty path, the decompressed tar is the contract (payload_check).
+  payload_only = !dirty.empty? && dirty.all? { |line| line.strip.end_with?("rust/payload.tar.zst") }
+  if payload_only && system("ruby", File.join("tools", "payload_check.rb"))
+    puts "bake reproduction: clean (data/ matches; the payload tar matches — zstd CLI version differs)"
+    dirty = []
+  end
   if dirty.empty?
     puts "bake reproduction: clean (data/ and rust/payload.tar.zst match the committed tree)"
   else

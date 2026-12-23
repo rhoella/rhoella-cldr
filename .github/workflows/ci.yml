@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -22,6 +26,10 @@ jobs:
           ruby tools/bake_delta.rb
           git diff --exit-code -- data/delta.json data/manifest.json \
             || { echo "::error::data/delta.json is stale — run ruby tools/bake_delta.rb and commit the result"; exit 1; }
+      - name: The crate payload is current (re-bake before commit — rhoella-cldr#150)
+        run: |
+          ruby tools/bake_crate_payload.rb
+          ruby tools/payload_check.rb
 
   # Packaged-gem gate: build the gemspec, install the tarball in a scratch
   # dir, and require the data file — PATH must resolve to the packaged

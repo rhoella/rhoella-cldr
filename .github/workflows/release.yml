@@ -47,7 +47,7 @@ permissions:
 
 jobs:
   release:
-    uses: metanorma/ci/.github/workflows/rubygems-release.yml@1f46c7ffe87267f2b88401589d73a1159d76498e # main
+    uses: metanorma/ci/.github/workflows/rubygems-release.yml@74438c82f87deb7c424b3b2668f4baa5a877ea7d # main
     with:
       next_version: ${{ github.event.inputs.next_version }}
       # Opt out of the auto-generated GitHub Release notes floor added in

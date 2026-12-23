@@ -2,6 +2,6 @@
 
 module Rhoella
   module Cldr
-    VERSION = "0.2.43"
+    VERSION = "0.2.44"
   end
 end

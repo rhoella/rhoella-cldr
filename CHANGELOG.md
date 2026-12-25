@@ -4,6 +4,12 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.45](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.45) — 2026-12-25
+
+CI release — no artifact or gem content changed; the seal's 1,316 artifact hashes are the v0.2.44 set and the delta against v0.2.44 is empty by content.
+
+- **Ruby 4.1** (rhoella/rhoella-cldr#157): the Ruby CI jobs (`verify`, `gem-smoke`) now run as a matrix on 4.0 and 4.1; the lanes resolve through ruby-builder and run 4.1.0 final once its build is published. Verified by hand on Ruby 4.1.0 final (released 2026-12-25): `tools/verify_cldr.rb` (1,316 artifacts verify, 51 family schemas validate), `tools/bake_delta.rb` leaves the committed delta current, the crate-payload gates, and the built gem installed + seals verified from the install.
+
 ## [v0.2.44](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.44) — 2026-12-23
 
 Package hygiene release — no artifact content changed; the seal's 1,316 artifact hashes are the v0.2.43 set and the delta against v0.2.43 is empty by content.

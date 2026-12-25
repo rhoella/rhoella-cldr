@@ -10,15 +10,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The Ruby lanes resolve through ruby/ruby-builder: "4.1" is Ruby 4.1.0
+  # once its build is published there (rhoella/rhoella-cldr#157).
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby-version: ["4.0", "4.1"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0 # the delta gate reads the previous release tag
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
-          ruby-version: "4.0"
+          ruby-version: ${{ matrix.ruby-version }}
       - name: The manifest seals match the files, the inventory matches the manifest, and the schemas validate
         run: ruby tools/verify_cldr.rb
       - name: The committed delta is current (rhoella#33 — the delta cannot be forgotten)
@@ -36,11 +42,15 @@ jobs:
   # data/ tree and the seals must verify inside the installed gem.
   gem-smoke:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby-version: ["4.0", "4.1"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
-          ruby-version: "4.0"
+          ruby-version: ${{ matrix.ruby-version }}
       - name: Build and install the gem, then check PATH + seals from the install
         run: |
           gem build rhoella-cldr.gemspec

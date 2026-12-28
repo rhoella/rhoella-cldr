@@ -8,8 +8,8 @@
 #   "RHCB" | u8 version=1 | u8[3] reserved
 #   u32 uca_len | uca bytes | pad to 4
 #   u32 single_count | u32 single_keys[] | u32 single_starts[count+1]
-#   u32 multi_count | u32 multi_key_cps[] | u32 multi_key_starts[count+1]
-#       | u32 multi_starts[count+1]
+#   u32 multi_count | u32 multi_cps_total | u32 multi_key_cps[]
+#       | u32 multi_key_starts[count+1] | u32 multi_starts[count+1]
 #   u32 element_count | u32 elements[4*count]        (p, s, t, v)
 #   u32 ccc_count | u32 ccc_keys[] | u8 ccc_values[] | pad to 4
 #   u32 assigned_count | u32 assigned[2*count]       (lo, hi)
@@ -64,6 +64,7 @@ module UcaRootBin
     singles.each { |cps, _| buf << [cps[0]].pack("V") }
     single_starts.each { |s| buf << [s].pack("V") }
     buf << [multis.length].pack("V")
+    buf << [key_cps.length].pack("V")
     key_cps.each { |cp| buf << [cp].pack("V") }
     key_starts.each { |s| buf << [s].pack("V") }
     multi_starts.each { |s| buf << [s].pack("V") }

@@ -1292,7 +1292,7 @@
       "bytes": 906
     },
     "collation/manifest.json": {
-      "sha256": "32ce5893896020240f90ef3fa5511d45914c8fdb1cc4351c1d86a3a205e35eb8",
+      "sha256": "1a40044bb2a5f7cc31e34591e961a3cab8cec9de43607cb16581bf2a14bfbf76",
       "bytes": 8626
     },
     "collation/mk.json": {
@@ -5366,8 +5366,8 @@
   },
   "baked": {
     "collation/root.bin": {
-      "sha256": "390e30f0b8021cdd2b407caf0c789631e534921aa89b207569fe0d7961fb96ad",
-      "bytes": 1376644,
+      "sha256": "5e4b50c641650e4b594922e1eab21fc6325318f6d96e812fccdfc610f271c1a4",
+      "bytes": 1376648,
       "source": "collation/root.json",
       "format": "uca-root-v1"
     }

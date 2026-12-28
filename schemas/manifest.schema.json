@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://rhoella.dev/schemas/manifest.schema.json",
   "title": "manifest.json — the package seal",
-  "description": "The top-level manifest: the CLDR release, the baked locale list, and every sealed artifact's sha256 and byte size.",
+  "description": "The top-level manifest: the CLDR release, the baked locale list, and every sealed artifact's sha256 and byte size. Optional baked binary artifacts are sealed under baked.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -25,6 +25,13 @@
       "type": "object",
       "additionalProperties": {
         "$ref": "cldr-common.schema.json#/$defs/artifact_entry"
+      }
+    },
+    "baked": {
+      "type": "object",
+      "description": "The baked binary artifacts sealed beside their JSON sources (rhoella/rhoella#398). Optional: a package without it reads the JSON.",
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/baked_entry"
       }
     }
   }

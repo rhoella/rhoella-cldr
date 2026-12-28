@@ -41,6 +41,37 @@
           "minimum": 0
         }
       }
+    },
+    "baked_entry": {
+      "type": "object",
+      "description": "A baked binary form sealed beside its JSON source (rhoella/rhoella#398): the source artifact's path, the binary's sha256 and byte size, and the format id the reader checks.",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "bytes",
+        "source",
+        "format"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "uca-root-v1"
+          ]
+        }
+      }
     }
   }
 }

@@ -56,6 +56,46 @@ end
   failures << "#{path.inspect} is in the manifest but missing on disk"
 end
 
+# 2b. The baked binary artifacts (rhoella/rhoella#398): each entry in the
+#     manifest's `baked` map seals a binary beside its JSON source —
+#     sha256, byte size, the source artifact listed, and the format
+#     magic/version at the head of the file.
+require_relative "uca_root_bin"
+baked = MANIFEST["baked"] || {}
+baked.each do |path, entry|
+  full = File.join(DATA_DIR, path)
+  unless File.file?(full)
+    failures << "manifest seals baked #{path.inspect}, but the file does not exist"
+    next
+  end
+  actual = Digest::SHA256.file(full).hexdigest
+  if actual != entry["sha256"]
+    failures << "baked checksum mismatch for #{path.inspect}: manifest #{entry['sha256']}, disk #{actual}"
+  end
+  size = File.size(full)
+  if size != entry["bytes"]
+    failures << "baked byte size mismatch for #{path.inspect}: manifest #{entry['bytes']}, disk #{size}"
+  end
+  unless MANIFEST["artifacts"].key?(entry["source"])
+    failures << "baked #{path.inspect} names source #{entry['source'].inspect}, " \
+                "which is not a sealed artifact"
+  end
+  head = File.binread(full, 5).to_s
+  unless head.bytesize >= 5 && head[0, 4] == UcaRootBin::MAGIC && head.getbyte(4) == UcaRootBin::VERSION
+    failures << "baked #{path.inspect} does not start with #{UcaRootBin::MAGIC.inspect}/v#{UcaRootBin::VERSION}"
+  end
+  if entry["format"] != UcaRootBin::FORMAT
+    failures << "baked #{path.inspect} format #{entry['format'].inspect} != #{UcaRootBin::FORMAT}"
+  end
+end
+on_disk_bin = Dir.glob("**/*.bin", base: DATA_DIR).sort
+(on_disk_bin - baked.keys.sort).each do |path|
+  failures << "#{path.inspect} exists on disk but is not sealed under the manifest's baked map"
+end
+(baked.keys.sort - on_disk_bin).each do |path|
+  failures << "baked #{path.inspect} is sealed but missing on disk"
+end
+
 # 3. Coherence: every baked locale carries its calendar artifact, and
 #    the artifact sets agree with the locale list. rbnf is optional per
 #    locale (CLDR 49 carries no RBNF for bo, eu, gl, nb, xh, zu — the

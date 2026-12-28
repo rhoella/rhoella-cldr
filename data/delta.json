@@ -9,6 +9,8 @@
   "artifacts": {
     "added": [],
     "removed": [],
-    "changed": []
+    "changed": [
+      "collation/manifest.json"
+    ]
   }
 }

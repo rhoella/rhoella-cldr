@@ -21,6 +21,7 @@ require "digest"
 require "fileutils"
 require "json"
 require_relative "cache_dir"
+require_relative "uca_root_bin"
 
 UCA_VERSION = ENV.fetch("UCA_VERSION", "16.0.0")
 CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.0.0")
@@ -132,17 +133,28 @@ raise "combining classes parsed empty" if ccc.empty?
 assigned = assigned_ranges
 raise "assigned ranges parsed empty" if assigned.empty?
 
+root_payload = {
+  "uca_version" => UCA_VERSION,
+  "cldr_release" => CLDR_RELEASE,
+  "weights" => root,
+  "combining_classes" => ccc,
+  "assigned_ranges" => assigned,
+}
+root_bin = UcaRootBin.build(root_payload)
+FileUtils.mkdir_p(DATA)
+File.binwrite(File.join(DATA, "root.bin"), root_bin)
+
 manifest = {
   "cldr_release" => CLDR_RELEASE,
   "uca_version" => UCA_VERSION,
-  "artifacts" => {
-    "root.json" => write_sealed("root.json", {
-      "uca_version" => UCA_VERSION,
-      "cldr_release" => CLDR_RELEASE,
-      "weights" => root,
-      "combining_classes" => ccc,
-      "assigned_ranges" => assigned,
-    }),
+  "artifacts" => { "root.json" => write_sealed("root.json", root_payload) },
+  "baked" => {
+    "root.bin" => {
+      "sha256" => Digest::SHA256.hexdigest(root_bin),
+      "bytes" => root_bin.bytesize,
+      "source" => "root.json",
+      "format" => UcaRootBin::FORMAT,
+    },
   },
 }
 
@@ -209,6 +221,12 @@ pkg_manifest["artifacts"]["collation/manifest.json"] = {
   "sha256" => Digest::SHA256.file(File.join(DATA, "manifest.json")).hexdigest,
   "bytes" => File.size(File.join(DATA, "manifest.json")),
 }
+pkg_manifest["baked"] = (pkg_manifest["baked"] || {}).reject { |k, _| k.start_with?("collation/") }
+pkg_manifest["baked"].merge!(
+  manifest["baked"].to_h do |name, entry|
+    ["collation/#{name}", entry.merge("source" => "collation/#{entry["source"]}")]
+  end,
+)
 File.write(pkg_manifest_path, JSON.pretty_generate(pkg_manifest) << "\n")
 
 puts "baked root: #{root.size} codepoint/sequence entries, #{ccc.size} combining classes " \

@@ -32,6 +32,6 @@ Gem::Specification.new do |spec|
   }
 
   spec.required_ruby_version = ">= 3.0"
-  spec.files = Dir["lib/**/*.rb", "data/**/*.json", "schemas/**/*.json", "README.md"]
+  spec.files = Dir["lib/**/*.rb", "data/**/*.json", "data/**/*.bin", "schemas/**/*.json", "README.md"]
   spec.require_paths = ["lib"]
 end

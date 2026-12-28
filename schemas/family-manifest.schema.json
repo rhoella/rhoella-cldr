@@ -21,6 +21,13 @@
       "additionalProperties": {
         "$ref": "cldr-common.schema.json#/$defs/artifact_entry"
       }
+    },
+    "baked": {
+      "type": "object",
+      "description": "The baked binary artifacts sealed beside their JSON sources (rhoella/rhoella#398). Optional: a package without it reads the JSON.",
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/baked_entry"
+      }
     }
   }
 }

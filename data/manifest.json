@@ -1292,8 +1292,8 @@
       "bytes": 906
     },
     "collation/manifest.json": {
-      "sha256": "f8ed99e07afb0bae28aeda8199614128264309d166e05356cbba5308873d98f7",
-      "bytes": 8417
+      "sha256": "32ce5893896020240f90ef3fa5511d45914c8fdb1cc4351c1d86a3a205e35eb8",
+      "bytes": 8626
     },
     "collation/mk.json": {
       "sha256": "83fd0fcd5fa19f54c5acf9a15ede1eb7c6131466371c3d41568090c5bd606e84",
@@ -3352,8 +3352,8 @@
       "bytes": 165
     },
     "delta.json": {
-      "sha256": "8806d7f9144d788d185c2adc5f48f5fa338c4e0c18e47ed052b78020395d0b62",
-      "bytes": 188
+      "sha256": "7943aed97e38e41936ae0d2101223c98efe397f7f0d14a6782f6ec31c59cce36",
+      "bytes": 225
     },
     "display-names/af.json": {
       "sha256": "61ffe324c038f2b36ccf7a2beb37483d799f820d30ac2272ef52b2fb28231b5f",
@@ -5362,6 +5362,14 @@
     "windows-zones.json": {
       "sha256": "3a42c9d4cb0525475f3f788997d2f440beac3649db1b0c16e7dbf3ac6eafc4bc",
       "bytes": 18009
+    }
+  },
+  "baked": {
+    "collation/root.bin": {
+      "sha256": "390e30f0b8021cdd2b407caf0c789631e534921aa89b207569fe0d7961fb96ad",
+      "bytes": 1376644,
+      "source": "collation/root.json",
+      "format": "uca-root-v1"
     }
   }
 }

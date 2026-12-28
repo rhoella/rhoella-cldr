@@ -4,6 +4,10 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.46](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.46) — 2026-12-28
+
+The baked UCA root (rhoella/rhoella#398): `collation/root.bin` — the UCA 16.0.0 root table (39,407 weight keys: 38,443 single code points and 964 contractions; 45,509 elements; 934 combining classes; assigned ranges) as sorted little-endian tables the Rust core reads by reference through an mmap — sealed beside its JSON source in the manifest's new `baked` map (`{sha256, bytes, source: "collation/root.json", format: "uca-root-v1"}`; 1,376,648 bytes against the 2,331,620-byte JSON). The JSON stays the source of truth and the fallback: a package without the baked form serves from JSON. `tools/uca_root_bin.rb` is the writer; `tools/bake_collation.rb` emits and seals the baked file; `manifest.schema.json` and `family-manifest.schema.json` gain the optional `baked` map (`cldr-common.schema.json` gains `$defs.baked_entry`); `tools/verify_cldr.rb` checks every baked seal, byte size, source membership and the format magic/version, and requires every `*.bin` on disk to be sealed. The gemspec packs `data/**/*.bin`; the npm and Python packages carry the data tree whole; the crate payload is re-baked. Data delta vs v0.2.45: no artifact content changed except `collation/manifest.json` (its `baked` entry).
+
 ## [v0.2.45](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.45) — 2026-12-25
 
 CI release — no artifact or gem content changed; the seal's 1,316 artifact hashes are the v0.2.44 set and the delta against v0.2.44 is empty by content.

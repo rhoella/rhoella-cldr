@@ -46,7 +46,7 @@ def data_dir() -> str:
 
 def test_seal_verification_passes(data_dir):
     seal = manifest(data_dir)
-    assert seal["cldr_release"] == "49.0.0"
+    assert seal["cldr_release"] == "49.1.0"
     assert verify(data_dir) == len(seal["artifacts"])
     assert len(locales(data_dir)) == 96
     assert "en" in locales(data_dir) and "zh-Hant" in locales(data_dir)

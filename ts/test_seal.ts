@@ -65,7 +65,7 @@ test("seal verification passes: every manifest artifact loads and verifies", () 
   const count = verify();
   assert.strictEqual(count, Object.keys(seal.artifacts).length);
   // The baked release and locale set are present.
-  assert.strictEqual(seal.cldr_release, "49.0.0");
+  assert.strictEqual(seal.cldr_release, "49.1.0");
   assert.strictEqual(seal.locales.length, 96);
   assert.ok(seal.locales.includes("en") && seal.locales.includes("zh-Hant"));
   // The plurimath migration set (rhoella-cldr#1) is baked.

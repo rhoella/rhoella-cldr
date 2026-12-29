@@ -19,7 +19,7 @@ require "digest"
 require "json"
 require_relative "cache_dir"
 
-CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.0.0")
+CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.1.0")
 CLDR_CACHE_DIR = RhoellaCache.subdir("cldr", env_var: "CLDR_CACHE", legacy_dir: ".cldr-cache")
 SOURCE = File.join(CLDR_CACHE_DIR, "rgScope-#{CLDR_RELEASE}.xml")
 SOURCE_URL = "https://raw.githubusercontent.com/unicode-org/cldr/" \

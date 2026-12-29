@@ -24,7 +24,7 @@ require_relative "cache_dir"
 require_relative "uca_root_bin"
 
 UCA_VERSION = ENV.fetch("UCA_VERSION", "16.0.0")
-CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.0.0")
+CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.1.0")
 
 CACHE = RhoellaCache.subdir("collation", env_var: "COLLATION_CACHE", legacy_dir: ".collation-work")
 CLDR_CACHE_DIR = RhoellaCache.subdir("cldr", env_var: "CLDR_CACHE", legacy_dir: ".cldr-cache")

@@ -20,7 +20,7 @@ require "fileutils"
 require "json"
 require_relative "cache_dir"
 
-CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.0.0")
+CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.1.0")
 CLDR_CACHE_DIR = RhoellaCache.subdir("cldr", env_var: "CLDR_CACHE", legacy_dir: ".cldr-cache")
 TREE = File.join(CLDR_CACHE_DIR, "cldr-json-#{CLDR_RELEASE}")
 DATES_DIR = File.join(TREE, "cldr-dates-full", "main")

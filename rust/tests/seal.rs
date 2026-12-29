@@ -10,7 +10,7 @@ use rhoella_cldr::{
 #[test]
 fn seal_verification_passes() {
     let seal = manifest().expect("the manifest parses");
-    assert_eq!(seal.cldr_release, "49.0.0");
+    assert_eq!(seal.cldr_release, "49.1.0");
     assert_eq!(seal.locales.len(), 96);
     assert!(seal.locales.contains(&"en".to_string()));
     assert!(seal.locales.contains(&"zh-Hant".to_string()));

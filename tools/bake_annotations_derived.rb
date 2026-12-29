@@ -18,7 +18,7 @@ require "fileutils"
 require "json"
 require_relative "cache_dir"
 
-CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.0.0")
+CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.1.0")
 CLDR_CACHE_DIR = RhoellaCache.subdir("cldr", env_var: "CLDR_CACHE", legacy_dir: ".cldr-cache")
 DERIVED_DIR = File.join(CLDR_CACHE_DIR, "cldr-json-#{CLDR_RELEASE}",
                         "cldr-annotations-derived-full", "annotationsDerived")

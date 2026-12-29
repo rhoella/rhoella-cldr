@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/subdivision-names.schema.json",
+  "title": "subdivision-names.json — subdivision display names per locale",
+  "description": "Per-locale subdivision display names from CLDR cldr-subdivisions-full: the code → name map (English carries the full table; the other locales the localized entries they define).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/locale_record"
+      }
+    }
+  },
+  "$defs": {
+    "locale_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cldr_release",
+        "locale",
+        "inherited_from",
+        "names"
+      ],
+      "properties": {
+        "cldr_release": {
+          "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "inherited_from": {
+          "type": "string"
+        },
+        "names": {
+          "$ref": "cldr-common.schema.json#/$defs/string_map"
+        }
+      }
+    }
+  }
+}

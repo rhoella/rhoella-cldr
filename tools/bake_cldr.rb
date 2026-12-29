@@ -67,7 +67,7 @@ require "net/http"
 # Subtag locales without their own CLDR files serve their parent's
 # through the inheritance ladder (the artifact records inherited_from).
 # ---------------------------------------------------------------------------
-CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.0.0")
+CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.1.0")
 
 CORE_LOCALES = %w[en ja zh zh-Hant fr de es ru ar ko it pt].freeze
 

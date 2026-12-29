@@ -91,7 +91,7 @@ their parent's through the inheritance ladder; the artifact records
 ## The release pin
 
 The CLDR release is ONE constant: `CLDR_RELEASE` in
-`tools/bake_cldr.rb` (env `CLDR_RELEASE` overrides) — **49.0.0** as
+`tools/bake_cldr.rb` (env `CLDR_RELEASE` overrides) — **49.1.0** as
 shipped, recorded in `data/manifest.json`. Syncing is an explicit
 decision, never ambient: bump the constant, re-bake (same release +
 same tool = byte-identical output; the byte-diff against the previous

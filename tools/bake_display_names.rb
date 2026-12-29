@@ -16,7 +16,7 @@ require "fileutils"
 require "json"
 require_relative "cache_dir"
 
-CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.0.0")
+CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.1.0")
 CLDR_CACHE_DIR = RhoellaCache.subdir("cldr", env_var: "CLDR_CACHE", legacy_dir: ".cldr-cache")
 NAMES_DIR = File.join(CLDR_CACHE_DIR, "cldr-json-#{CLDR_RELEASE}", "cldr-localenames-full", "main")
 DATA = File.expand_path("data/display-names", Dir.pwd)
@@ -85,6 +85,13 @@ baked_locales.each do |locale|
   code_patterns = (ldn["codePatterns"] || {}).transform_keys do |k|
     k == "languageCode" ? "language" : k == "scriptCode" ? "script" : k == "territoryCode" ? "territory" : k
   end
+  # The locale display pattern (rhoella/rhoella#437): how a base name
+  # composes with a region/script ("English (United States)"), with a
+  # second qualifier ("English (United States, Latin)") and a key with
+  # its type ("calendar: Buddhist Calendar") — the {0}/{1} placeholders
+  # stay the host's to fill, like code_patterns.
+  ldp = ldn["localeDisplayPattern"] || {}
+  raise "missing localeDisplayPattern for #{locale}" unless ldp["localePattern"] && ldp["localeSeparator"] && ldp["localeKeyTypePattern"]
 
   payload = {
     "locale" => locale,
@@ -95,6 +102,11 @@ baked_locales.each do |locale|
     "keys" => keys,
     "types" => types,
     "code_patterns" => code_patterns,
+    "locale_display_pattern" => {
+      "locale_pattern" => ldp["localePattern"],
+      "locale_separator" => ldp["localeSeparator"],
+      "locale_key_type_pattern" => ldp["localeKeyTypePattern"],
+    },
   }
   manifest["artifacts"]["#{locale}.json"] = write_sealed("#{locale}.json", payload)
 end

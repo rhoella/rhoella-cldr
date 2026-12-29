@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/number-patterns.schema.json",
+  "title": "number-patterns.json — the remaining number config per locale",
+  "description": "Per-locale number config beside number-symbols.json: the scientific format pattern, the rational (fraction) patterns and the misc patterns (approximately / atLeast / atMost / range).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "locales": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/locale_record"
+      }
+    }
+  },
+  "$defs": {
+    "misc_patterns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approximately",
+        "atLeast",
+        "atMost",
+        "range"
+      ],
+      "properties": {
+        "approximately": {
+          "type": "string"
+        },
+        "atLeast": {
+          "type": "string"
+        },
+        "atMost": {
+          "type": "string"
+        },
+        "range": {
+          "type": "string"
+        }
+      }
+    },
+    "locale_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cldr_release",
+        "locale",
+        "scientific_pattern",
+        "rational_pattern",
+        "rational_integer_pattern",
+        "rational_integer_pattern_alt",
+        "rational_usage",
+        "misc_patterns"
+      ],
+      "properties": {
+        "cldr_release": {
+          "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "inherited_from": {
+          "type": "string"
+        },
+        "scientific_pattern": {
+          "type": "string"
+        },
+        "rational_pattern": {
+          "type": "string"
+        },
+        "rational_integer_pattern": {
+          "type": "string"
+        },
+        "rational_integer_pattern_alt": {
+          "type": "string"
+        },
+        "rational_usage": {
+          "type": "string"
+        },
+        "misc_patterns": {
+          "$ref": "#/$defs/misc_patterns"
+        }
+      }
+    }
+  }
+}

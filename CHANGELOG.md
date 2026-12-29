@@ -4,6 +4,18 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.47](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.47) — 2026-12-30
+
+**CLDR 49.1.0** (rhoella/rhoella-cldr#167): the upstream maintenance release on the 49 line (cldr-json 49.1.0, published 2026-12-24) — all 1,318 artifacts re-baked at `cldr_release: "49.1.0"`; `CLDR_RELEASE` defaults move to 49.1.0. The semantic data change is four `date-formats` skeleton weekday patterns fixed (`GyMMMMEd`/`GyMEd`: `Y` → `y` in de, de-AT, de-CH, pt); the rest of the delta carries the release string (and the family manifests whose hashes move with it).
+
+**Subdivision display names** (rhoella/rhoella#435): new `data/subdivision-names.json`, baked from `cldr-subdivisions-full` — 92 baked locales carry their table through the subtag ladder (`inherited_from`; `names` code → display name): `en` the full 5,425-name set (`ad02` → "Canillo", `gbeng` → "England"), the other locales the localized entries they define (3 in most). The package carries no names for bo, eo, nb, xh; English remains the full table.
+
+**Number config completion** (rhoella/rhoella#436): new `data/number-patterns.json`, baked from `numbers.json` (latn numbering system) — per locale the scientific pattern (`scientific_pattern`: `#E0` for most, `[#E0]`/`#` for the rest), the rational patterns (`rational_pattern` `{0}⁄{1}`, `rational_integer_pattern`, `rational_integer_pattern_alt`, `rational_usage`) and `misc_patterns` (`approximately`, `atLeast`, `atMost`, `range`) — 96 locales.
+
+**Locale display pattern** (rhoella/rhoella#437): every `display-names/<locale>.json` gains `locale_display_pattern` from `localeDisplayNames.localeDisplayPattern` — `locale_pattern` ("{0} ({1})"), `locale_separator` ("{0}, {1}"), `locale_key_type_pattern` ("{0}: {1}") — 96 locales.
+
+Delta vs v0.2.46: +2 added (`number-patterns.json`, `subdivision-names.json`), 0 removed, 679 changed (572 release-string only; 97 display-names — the new `locale_display_pattern`; 5 date-formats; 5 family manifests). 1,318 artifacts sealed, 53 family schemas.
+
 ## [v0.2.46](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.46) — 2026-12-28
 
 The baked UCA root (rhoella/rhoella#398): `collation/root.bin` — the UCA 16.0.0 root table (39,407 weight keys: 38,443 single code points and 964 contractions; 45,509 elements; 934 combining classes; assigned ranges) as sorted little-endian tables the Rust core reads by reference through an mmap — sealed beside its JSON source in the manifest's new `baked` map (`{sha256, bytes, source: "collation/root.json", format: "uca-root-v1"}`; 1,376,648 bytes against the 2,331,620-byte JSON). The JSON stays the source of truth and the fallback: a package without the baked form serves from JSON. `tools/uca_root_bin.rb` is the writer; `tools/bake_collation.rb` emits and seals the baked file; `manifest.schema.json` and `family-manifest.schema.json` gain the optional `baked` map (`cldr-common.schema.json` gains `$defs.baked_entry`); `tools/verify_cldr.rb` checks every baked seal, byte size, source membership and the format magic/version, and requires every `*.bin` on disk to be sealed. The gemspec packs `data/**/*.bin`; the npm and Python packages carry the data tree whole; the crate payload is re-baked. Data delta vs v0.2.45: no artifact content changed except `collation/manifest.json` (its `baked` entry).

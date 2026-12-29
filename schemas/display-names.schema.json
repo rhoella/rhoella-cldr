@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://rhoella.dev/schemas/display-names.schema.json",
   "title": "display-names/<locale>.json — display names",
-  "description": "Per-locale display names for languages, scripts, territories, keys and the typed keyword values, plus the code patterns.",
+  "description": "Per-locale display names for languages, scripts, territories, keys and the typed keyword values, plus the code patterns and the locale display pattern.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,7 +13,8 @@
     "territories",
     "keys",
     "types",
-    "code_patterns"
+    "code_patterns",
+    "locale_display_pattern"
   ],
   "properties": {
     "locale": {
@@ -56,6 +57,26 @@
           "type": "string"
         },
         "territory": {
+          "type": "string"
+        }
+      }
+    },
+    "locale_display_pattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "locale_pattern",
+        "locale_separator",
+        "locale_key_type_pattern"
+      ],
+      "properties": {
+        "locale_pattern": {
+          "type": "string"
+        },
+        "locale_separator": {
+          "type": "string"
+        },
+        "locale_key_type_pattern": {
           "type": "string"
         }
       }

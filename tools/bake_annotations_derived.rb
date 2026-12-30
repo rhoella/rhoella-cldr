@@ -17,6 +17,7 @@ require "digest"
 require "fileutils"
 require "json"
 require_relative "cache_dir"
+require_relative "annotation_map_bin"
 
 CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.1.0")
 CLDR_CACHE_DIR = RhoellaCache.subdir("cldr", env_var: "CLDR_CACHE", legacy_dir: ".cldr-cache")
@@ -41,10 +42,12 @@ baked_locales = pkg_manifest["locales"]
 raise "no baked locales in data/manifest.json" if baked_locales.empty?
 
 Dir.glob(File.join(DATA, "*.json")).each { |path| File.delete(path) }
+Dir.glob(File.join(DATA, "*.bin")).each { |path| File.delete(path) }
 
 manifest = {
   "cldr_release" => CLDR_RELEASE,
   "artifacts" => {},
+  "baked" => {},
 }
 
 entry_count = 0
@@ -80,6 +83,14 @@ baked_locales.each do |locale|
     "locale" => locale,
     "annotations" => annotations
   )
+  map_bin = AnnotationMapBin.build(release: CLDR_RELEASE, locale: locale, annotations: annotations)
+  File.binwrite(File.join(DATA, "#{locale}.bin"), map_bin)
+  manifest["baked"]["#{locale}.bin"] = {
+    "sha256" => Digest::SHA256.hexdigest(map_bin),
+    "bytes" => map_bin.bytesize,
+    "source" => "#{locale}.json",
+    "format" => AnnotationMapBin::FORMAT,
+  }
 end
 
 raise "no derived annotation locales baked" if manifest["artifacts"].empty?
@@ -92,6 +103,12 @@ pkg_manifest["artifacts"]["annotations-derived/manifest.json"] = {
   "sha256" => Digest::SHA256.file(File.join(DATA, "manifest.json")).hexdigest,
   "bytes" => File.size(File.join(DATA, "manifest.json")),
 }
+pkg_manifest["baked"] = (pkg_manifest["baked"] || {}).reject { |k, _| k.start_with?("annotations-derived/") }
+pkg_manifest["baked"].merge!(
+  manifest["baked"].to_h do |name, entry|
+    ["annotations-derived/#{name}", entry.merge("source" => "annotations-derived/#{entry['source']}")]
+  end,
+)
 File.write(pkg_manifest_path, JSON.pretty_generate(pkg_manifest) << "\n")
 
 puts "baked derived annotations: #{manifest['artifacts'].size} locales " \

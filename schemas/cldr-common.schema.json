@@ -68,7 +68,8 @@
         "format": {
           "type": "string",
           "enum": [
-            "uca-root-v1"
+            "uca-root-v1",
+            "annotation-map-v1"
           ]
         }
       }

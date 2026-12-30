@@ -61,6 +61,7 @@ end
 #     sha256, byte size, the source artifact listed, and the format
 #     magic/version at the head of the file.
 require_relative "uca_root_bin"
+require_relative "annotation_map_bin"
 baked = MANIFEST["baked"] || {}
 baked.each do |path, entry|
   full = File.join(DATA_DIR, path)
@@ -80,12 +81,18 @@ baked.each do |path, entry|
     failures << "baked #{path.inspect} names source #{entry['source'].inspect}, " \
                 "which is not a sealed artifact"
   end
-  head = File.binread(full, 5).to_s
-  unless head.bytesize >= 5 && head[0, 4] == UcaRootBin::MAGIC && head.getbyte(4) == UcaRootBin::VERSION
-    failures << "baked #{path.inspect} does not start with #{UcaRootBin::MAGIC.inspect}/v#{UcaRootBin::VERSION}"
-  end
-  if entry["format"] != UcaRootBin::FORMAT
-    failures << "baked #{path.inspect} format #{entry['format'].inspect} != #{UcaRootBin::FORMAT}"
+  formats = {
+    UcaRootBin::FORMAT => [UcaRootBin::MAGIC, UcaRootBin::VERSION],
+    AnnotationMapBin::FORMAT => [AnnotationMapBin::MAGIC, AnnotationMapBin::VERSION],
+  }
+  magic, version = formats[entry["format"]]
+  if magic.nil?
+    failures << "baked #{path.inspect} has unknown format #{entry['format'].inspect}"
+  else
+    head = File.binread(full, 5).to_s
+    unless head.bytesize >= 5 && head[0, 4] == magic && head.getbyte(4) == version
+      failures << "baked #{path.inspect} does not start with #{magic.inspect}/v#{version}"
+    end
   end
 end
 on_disk_bin = Dir.glob("**/*.bin", base: DATA_DIR).sort

@@ -4,6 +4,10 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.48](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.48) — 2026-12-30
+
+**Baked annotation maps** (rhoella/rhoella#440): the binary form of `annotations/<locale>.json` and `annotations-derived/<locale>.json` — `tools/annotation_map_bin.rb` (format `annotation-map-v1`, magic `RHAN`, little-endian) writes `annotations/<locale>.bin` / `annotations-derived/<locale>.bin` beside each JSON source: a sorted emoji-key table and a per-key record (default / tts string arrays) read by reference through an mmap in the Rust core. 155 binaries (78 annotations + 77 derived, 306,110 entries) sealed in each family manifest's and the package manifest's `baked` map; the JSON artifacts stay the source and the fallback (wasm leg, in-memory packages, big-endian hosts). `verify_cldr.rb` dispatches the baked magic/version by the manifest `format` id; the schema's `baked_entry.format` enum gains `annotation-map-v1`. The JSON artifacts are byte-identical to v0.2.47; the crate payload (`rust/payload.tar.zst`) packs the JSON artifacts only — the annotation binaries are excluded to stay under crates.io's 10 MiB cap.
+
 ## [v0.2.47](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.47) — 2026-12-30
 
 **CLDR 49.1.0** (rhoella/rhoella-cldr#167): the upstream maintenance release on the 49 line (cldr-json 49.1.0, published 2026-12-24) — all 1,318 artifacts re-baked at `cldr_release: "49.1.0"`; `CLDR_RELEASE` defaults move to 49.1.0. The semantic data change is four `date-formats` skeleton weekday patterns fixed (`GyMMMMEd`/`GyMEd`: `Y` → `y` in de, de-AT, de-CH, pt); the rest of the delta carries the release string (and the family manifests whose hashes move with it).

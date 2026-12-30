@@ -69,7 +69,8 @@
           "type": "string",
           "enum": [
             "uca-root-v1",
-            "annotation-map-v1"
+            "annotation-map-v1",
+            "json-tree-v1"
           ]
         }
       }

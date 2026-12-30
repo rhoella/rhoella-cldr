@@ -62,6 +62,7 @@ end
 #     magic/version at the head of the file.
 require_relative "uca_root_bin"
 require_relative "annotation_map_bin"
+require_relative "json_tree_bin"
 baked = MANIFEST["baked"] || {}
 baked.each do |path, entry|
   full = File.join(DATA_DIR, path)
@@ -84,6 +85,7 @@ baked.each do |path, entry|
   formats = {
     UcaRootBin::FORMAT => [UcaRootBin::MAGIC, UcaRootBin::VERSION],
     AnnotationMapBin::FORMAT => [AnnotationMapBin::MAGIC, AnnotationMapBin::VERSION],
+    JsonTreeBin::FORMAT => [JsonTreeBin::MAGIC, JsonTreeBin::VERSION],
   }
   magic, version = formats[entry["format"]]
   if magic.nil?

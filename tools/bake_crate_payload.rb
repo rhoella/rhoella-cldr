@@ -23,10 +23,11 @@ MTIME = Time.at(1_153_699_200).utc # 2006-07-24, the release-archive mtime
 names = []
 Dir.glob(File.join(DATA, "**", "*")).each do |path|
   next unless File.file?(path)
-  # Baked annotation binaries (rhoella/rhoella#440) are mmap forms for
-  # directory packages: the crate embeds the JSON artifacts only, and
-  # the 155 binaries would push the payload past the 10 MiB upload cap.
-  next if path.end_with?(".bin") && (path.include?("/annotations/") || path.include?("/annotations-derived/"))
+  # Baked binaries (rhoella/rhoella#440: the annotation maps, the JSON
+  # trees, the UCA root) are mmap forms for directory packages: the
+  # crate embeds the JSON artifacts only, and the binaries would push
+  # the payload past the 10 MiB upload cap.
+  next if path.end_with?(".bin")
 
   names << path
 end

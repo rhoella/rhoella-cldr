@@ -28,12 +28,17 @@ DATA = File.expand_path("data/time-zones", Dir.pwd)
 
 raise "missing #{DATES_DIR} — extract the cldr-json zip into the cache" unless File.directory?(DATES_DIR)
 
-# The format templates kept: the plain keys only (the -alt-utc variants
-# stay out — the same variant discipline as the calendar eras).
+# The format templates kept: the plain keys, plus the CLDR 49 alt-utc
+# forms of gmtFormat/gmtUnknownFormat (rhoella/rhoella-cldr#176: the
+# localized "UTC" equivalents — UTC{0}, UTC+? — new in CLDR 49; the
+# other -alt- variants stay out, the same variant discipline as the
+# calendar eras).
 FORMAT_KEYS = {
   "hourFormat" => "hour_format",
   "gmtFormat" => "gmt_format",
+  "gmtFormat-alt-utc" => "gmt_format_alt_utc",
   "gmtUnknownFormat" => "gmt_unknown_format",
+  "gmtUnknownFormat-alt-utc" => "gmt_unknown_format_alt_utc",
   "dualOffsetFormat" => "dual_offset_format",
   "regionFormat" => "region_format",
   "regionFormat-type-daylight" => "region_format_daylight",

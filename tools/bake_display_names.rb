@@ -19,9 +19,11 @@ require_relative "cache_dir"
 CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.1.0")
 CLDR_CACHE_DIR = RhoellaCache.subdir("cldr", env_var: "CLDR_CACHE", legacy_dir: ".cldr-cache")
 NAMES_DIR = File.join(CLDR_CACHE_DIR, "cldr-json-#{CLDR_RELEASE}", "cldr-localenames-full", "main")
+MISC_DIR = File.join(CLDR_CACHE_DIR, "cldr-json-#{CLDR_RELEASE}", "cldr-misc-full", "main")
 DATA = File.expand_path("data/display-names", Dir.pwd)
 
 raise "missing #{NAMES_DIR} — extract the cldr-json zip into the cache" unless File.directory?(NAMES_DIR)
+raise "missing #{MISC_DIR} — extract the cldr-json zip into the cache" unless File.directory?(MISC_DIR)
 
 def write_sealed(name, payload)
   FileUtils.mkdir_p(DATA)
@@ -49,6 +51,33 @@ def display_names(kind, from_dir)
 
   locale_key = File.basename(from_dir)
   JSON.parse(File.read(file)).dig("main", locale_key, "localeDisplayNames", kind) || {}
+end
+
+# The CLDR nested-bracket replacement (rhoella/rhoella-cldr#176):
+# characters.json's nestedBracketReplacement map — when a display name
+# is composed with a part that itself carries parentheses, the inner
+# pair switches to the replacement ("(" → "[", full-width "（" → "［",
+# and back) so "birmanês (Mianmar [Birmânia])" composes unambiguously.
+# Read from the locale's cldr-misc directory through the subtag ladder.
+def nested_bracket_replacement(locale)
+  parts = locale.split("-")
+  dir = nil
+  until parts.empty?
+    candidate = File.join(MISC_DIR, parts.join("-"))
+    if File.directory?(candidate)
+      dir = candidate
+      break
+    end
+    parts.pop
+  end
+  return {} unless dir
+
+  file = File.join(dir, "characters.json")
+  return {} unless File.file?(file)
+
+  chars = JSON.parse(File.read(file)).dig("main", File.basename(dir), "characters") || {}
+  replacement = chars["nestedBracketReplacement"]
+  replacement.is_a?(Hash) ? replacement : {}
 end
 
 pkg_manifest_path = File.expand_path("data/manifest.json", Dir.pwd)
@@ -107,6 +136,7 @@ baked_locales.each do |locale|
       "locale_separator" => ldp["localeSeparator"],
       "locale_key_type_pattern" => ldp["localeKeyTypePattern"],
     },
+    "nested_bracket_replacement" => nested_bracket_replacement(locale),
   }
   manifest["artifacts"]["#{locale}.json"] = write_sealed("#{locale}.json", payload)
 end

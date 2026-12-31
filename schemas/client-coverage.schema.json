@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/client-coverage.schema.json",
+  "title": "client-coverage.json — CLDR 49 client path coverage",
+  "description": "The CLDR 49 client coverage data (cldr-core/pathCoverage/*.txt, Tech Preview): per-locale rules giving the coverage level (core/basic/moderate/modern/comprehensive) of each LDML path, with imports, %variables and ordered level tests.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "tech_preview",
+    "levels",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "tech_preview": {
+      "const": true
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "enum": [
+          "core",
+          "basic",
+          "moderate",
+          "modern",
+          "comprehensive"
+        ]
+      }
+    },
+    "locales": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/locale_entry"
+      }
+    }
+  },
+  "$defs": {
+    "level": {
+      "type": "string",
+      "enum": [
+        "core",
+        "basic",
+        "moderate",
+        "modern",
+        "comprehensive"
+      ]
+    },
+    "locale_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "import",
+        "variables",
+        "rules"
+      ],
+      "properties": {
+        "import": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "variables": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^%[^,=\\s]+$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          }
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "tests",
+        "else"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^//ldml/"
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/level_test"
+          }
+        },
+        "else": {
+          "$ref": "#/$defs/level"
+        }
+      }
+    },
+    "level_test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "when",
+        "level"
+      ],
+      "properties": {
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/matcher"
+          }
+        },
+        "level": {
+          "$ref": "#/$defs/level"
+        }
+      }
+    },
+    "matcher": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attr",
+        "not",
+        "values"
+      ],
+      "properties": {
+        "attr": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not": {
+          "type": "boolean"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

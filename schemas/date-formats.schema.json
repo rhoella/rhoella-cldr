@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://rhoella.dev/schemas/date-formats.schema.json",
   "title": "date-formats/<locale>.json — date/time patterns and skeletons",
-  "description": "Per-locale date, time and datetime format patterns (full/long/medium/short) plus the available-formats skeleton map.",
+  "description": "Per-locale date, time and datetime format patterns (full/long/medium/short), the available-formats skeleton map and the CLDR 49 date/time additions (ordinal days day_of_months, append_items, numeric_separators, placeholder_boundary_spacing).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -40,6 +40,69 @@
     },
     "skeletons": {
       "$ref": "cldr-common.schema.json#/$defs/string_map"
+    },
+    "day_of_months": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format"
+      ],
+      "description": "CLDR 49 ordinal-day patterns (dayOfMonths; CLDR Technical Preview): the format / stand-alone containers, each mapping width (abbreviated/wide/narrow) to plural category to pattern ({0} = the day number, e.g. {0}th).",
+      "properties": {
+        "format": {
+          "$ref": "#/$defs/day_of_month_container"
+        },
+        "stand_alone": {
+          "$ref": "#/$defs/day_of_month_container"
+        }
+      },
+      "minProperties": 1
+    },
+    "append_items": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map",
+      "description": "CLDR 49 appendItems glue patterns (Date-Timezone, Time-Day-Of-Week, …): how a formatted item composes with the main pattern; {0}/{1}/{2} are the host's to fill."
+    },
+    "numeric_separators": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numeric_date_separator",
+        "numeric_time_separator"
+      ],
+      "description": "CLDR 49 numeric datetime separators (CLDR Technical Preview): the date and time separators of numeric patterns (e.g. 3-10-2031 → 3/10/2031).",
+      "properties": {
+        "numeric_date_separator": {
+          "type": "string"
+        },
+        "numeric_time_separator": {
+          "type": "string"
+        }
+      }
+    },
+    "placeholder_boundary_spacing": {
+      "type": "array",
+      "minItems": 1,
+      "description": "CLDR 49 placeholderBoundarySpacing records (from cldr-misc characters.json): the character inserted between adjacent placeholders of the given scopes and types (e.g. digit-digit in datetime patterns).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scopes",
+          "type",
+          "spacing"
+        ],
+        "properties": {
+          "scopes": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "spacing": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -64,6 +127,22 @@
         },
         "short": {
           "type": "string"
+        }
+      }
+    },
+    "day_of_month_container": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "abbreviated": {
+          "$ref": "cldr-common.schema.json#/$defs/string_map"
+        },
+        "wide": {
+          "$ref": "cldr-common.schema.json#/$defs/string_map"
+        },
+        "narrow": {
+          "$ref": "cldr-common.schema.json#/$defs/string_map"
         }
       }
     }

@@ -14,7 +14,8 @@
     "keys",
     "types",
     "code_patterns",
-    "locale_display_pattern"
+    "locale_display_pattern",
+    "nested_bracket_replacement"
   ],
   "properties": {
     "locale": {
@@ -80,6 +81,10 @@
           "type": "string"
         }
       }
+    },
+    "nested_bracket_replacement": {
+      "$ref": "cldr-common.schema.json#/$defs/string_map",
+      "description": "CLDR nested-bracket replacement (from cldr-misc characters.json): the bracket characters a nested part switches to when a display name is composed with a part that itself carries parentheses (( → [, （ → ［, ) → ], ） → ］)."
     }
   }
 }

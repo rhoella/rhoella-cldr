@@ -278,7 +278,12 @@ check("segmentation-rules carries the four ordered root chains") do
   assert_equal "4", rulesets["line"]["rules"].first["id"]
   assert_equal "$BK ÷", rulesets["line"]["rules"].first["rule"]
   assert rulesets["grapheme"]["variables"].any? { |v| v["id"] == "$CR" && v["definition"] == "\\p{Grapheme_Cluster_Break=CR}" }
-  assert rulesets["grapheme"]["rules"].any? { |r| r["id"] == "9.3" && r["rule"].include?("$LinkingConsonant $ConjunctExtender* $ConjunctLinker") }
+  # GB9c carries the Unicode 18 final text (rhoella/rhoella-cldr#177); the
+  # CLDR 49.1 pre-revision form is recorded in the overrides block (pinned below).
+  assert rulesets["grapheme"]["rules"].any? do |r|
+    r["id"] == "9.3" &&
+      r["rule"] == '\p{Indic_Conjunct_Break=Linker} \p{Indic_Conjunct_Break=Extend}* × \p{Indic_Conjunct_Break=Consonant}'
+  end
   assert_equal %w[el en-US-POSIX ja zh zh-Hant], SEG_RULES["locales"].keys
   assert_equal %w[13.3 13.4], SEG_RULES["locales"]["ja"]["word"]["rules"].map { |r| r["id"] }
   assert_equal "$Hiragana × $Hiragana", SEG_RULES["locales"]["ja"]["word"]["rules"].first["rule"]
@@ -455,6 +460,50 @@ check("unit-conversion reproduces known conversions") do
   kelvin_d = 0.0 * c["factor"].to_f + c["offset"].to_f
   f_d = (kelvin_d - f["offset"].to_f) / f["factor"].to_f
   assert_in_delta 32.0, f_d, 1e-12
+end
+
+# --- Unicode 18 rule revisions (rhoella/rhoella-cldr#177) ---------------------------
+
+check("segmentation-rules carries the Unicode 18 GB9c rule and its override record") do
+  grapheme = SEG_RULES["rulesets"]["grapheme"]
+  rule = grapheme["rules"].find { |r| r["id"] == "9.3" }
+  assert rule, "grapheme rule 9.3 missing"
+  unicode_18_gb9c = '\p{Indic_Conjunct_Break=Linker} \p{Indic_Conjunct_Break=Extend}* × \p{Indic_Conjunct_Break=Consonant}'
+  assert_equal unicode_18_gb9c, rule["rule"], "GB9c carries the Unicode 18 final text"
+
+  ov = (SEG_RULES["overrides"] || []).find { |o| o["ruleset"] == "grapheme" && o["rule_id"] == "9.3" }
+  assert ov, "no override record for grapheme 9.3"
+  assert_equal unicode_18_gb9c, ov["unicode_rule"], "override unicode_rule matches the baked rule"
+  cldr_rule = "$LinkingConsonant $ConjunctExtender* $ConjunctLinker $ConjunctExtender* × $LinkingConsonant"
+  assert_equal cldr_rule, ov["cldr_rule"], "override records the CLDR 49.1 pre-revision text"
+  assert ov["source"].include?("UAX #29") && ov["source"].include?("187-C47"),
+         "override source names the Unicode change: #{ov['source'].inspect}"
+
+  # the CLDR-side variables stay verbatim; the override uses property escapes directly
+  vars = grapheme["variables"].to_h { |v| [v["id"], v["definition"]] }
+  assert_equal '\p{Indic_Conjunct_Break=Linker}', vars["$ConjunctLinker"]
+  assert_equal '\p{Indic_Conjunct_Break=Consonant}', vars["$LinkingConsonant"]
+end
+
+check("line rules and Line_Break properties carry the Unicode 18 revisions [187-C45] / [187-C46]") do
+  line = SEG_RULES["rulesets"]["line"]
+  lb12a = line["rules"].find { |r| r["id"] == "12.1" }
+  assert lb12a, "line rule 12.1 missing"
+  assert_equal "[^ $SP $BA $HY $HH] × $GL", lb12a["rule"], "LB12a carries the Unicode 18 final text (no break between BA and GL)"
+  assert_equal "BA", value_of("Line_Break", 0x2012), "U+2012 FIGURE DASH is BA"
+  assert_equal "BA", value_of("Line_Break", 0x2013), "U+2013 EN DASH is BA"
+  assert_equal "HH", value_of("Line_Break", 0x00AD), "U+00AD SOFT HYPHEN is HH"
+  assert_equal "IS", value_of("Line_Break", 0x00B7), "U+00B7 MIDDLE DOT is IS"
+  assert_equal "IS", value_of("Line_Break", 0x0387), "U+0387 GREEK ANO TELEIA is IS"
+  # no line override: CLDR 49.1's rule 12.1 and the UCD 18.0.0 Line_Break values already are the final ones
+  assert((SEG_RULES["overrides"] || []).none? { |o| o["ruleset"] == "line" }, "no line overrides expected")
+end
+
+check("Indic_Conjunct_Break carries the UCD 18.0.0 derived values") do
+  assert_equal "Consonant", value_of("Indic_Conjunct_Break", 0x0915), "U+0915 DEVANAGARI KA is Consonant"
+  assert_equal "Linker", value_of("Indic_Conjunct_Break", 0x094D), "U+094D DEVANAGARI VIRAMA is Linker"
+  assert_equal "Extend", value_of("Indic_Conjunct_Break", 0x093C), "U+093C DEVANAGARI NUKTA is Extend"
+  assert_equal "None", value_of("Indic_Conjunct_Break", 0x0041), "U+0041 A is None"
 end
 
 finish!

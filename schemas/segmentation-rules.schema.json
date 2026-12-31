@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://rhoella.dev/schemas/segmentation-rules.schema.json",
   "title": "segmentation-rules.json — CLDR segmentation rule chains",
-  "description": "The CLDR 49 segmentation rules (common/segments/*.xml): the root rule chain and variable definitions for the four UAX #29/#14 break types in CLDR source order (priority order — the first matching rule wins) plus the per-locale override sections (variables and/or rules a locale adds to the root chain: ja and zh/zh-Hant line-break variables, ja word-break Hiragana/Ideographic rules, el sentence-break $STerm variable, en-US-POSIX word-break variables). Rule text is verbatim from the CLDR XML, trimmed of the XML indentation only; the CLDR rule syntax uses variables ($X), the × (no break) and ÷ (break) operators, regular-expression character classes with $-variables and Unicode property escapes (\\p{...} / \\P{...} / [:...:]), alternation |, grouping ( ), quantifiers * ? and the start/end anchors ^ $. The Unicode property tables the property escapes resolve against are the sibling artifact data/unicode-properties.json (properties_artifact); the per-locale sentence-break suppressions (abbreviations) stay in data/segmentations.json (suppressions_artifact).",
+  "description": "The CLDR 49 segmentation rules (common/segments/*.xml): the root rule chain and variable definitions for the four UAX #29/#14 break types in CLDR source order (priority order — the first matching rule wins) plus the per-locale override sections (variables and/or rules a locale adds to the root chain: ja and zh/zh-Hant line-break variables, ja word-break Hiragana/Ideographic rules, el sentence-break $STerm variable, en-US-POSIX word-break variables). Rule text is verbatim from the CLDR XML, trimmed of the XML indentation only, except where a rule is replaced by a later Unicode revision: those replacements are listed in the optional `overrides` array (ruleset, rule id, Unicode source, the Unicode rule text the chain carries and the original CLDR rule text). The CLDR rule syntax uses variables ($X), the × (no break) and ÷ (break) operators, regular-expression character classes with $-variables and Unicode property escapes (\\p{...} / \\P{...} / [:...:]), alternation |, grouping ( ), quantifiers * ? and the start/end anchors ^ $. The Unicode property tables the property escapes resolve against are the sibling artifact data/unicode-properties.json (properties_artifact); the per-locale sentence-break suppressions (abbreviations) stay in data/segmentations.json (suppressions_artifact).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -63,9 +63,54 @@
       "additionalProperties": {
         "$ref": "#/$defs/locale_overrides"
       }
+    },
+    "overrides": {
+      "type": "array",
+      "description": "Unicode rule revisions the CLDR 49.1 chains predate: each entry names the ruleset and rule id whose baked rule text is the Unicode rule (not the CLDR one) and records both texts and the Unicode source.",
+      "items": {
+        "$ref": "#/$defs/rule_override"
+      }
     }
   },
   "$defs": {
+    "rule_override": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruleset",
+        "rule_id",
+        "source",
+        "unicode_rule",
+        "cldr_rule"
+      ],
+      "properties": {
+        "ruleset": {
+          "type": "string",
+          "enum": [
+            "grapheme",
+            "word",
+            "sentence",
+            "line"
+          ]
+        },
+        "rule_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unicode_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cldr_rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "break_type": {
       "type": "string",
       "enum": [

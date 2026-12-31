@@ -369,6 +369,32 @@ module VerifyCldr
           failures << "#{path}: locale #{locale} #{kind} override carries neither variables nor rules"
         end
       end
+      # The Unicode rule overrides (rhoella/rhoella-cldr#177): each names
+      # an existing rule whose baked text is the recorded Unicode rule and
+      # a different recorded CLDR source text.
+      overrides = data["overrides"]
+      if overrides && !overrides.is_a?(Array)
+        failures << "#{path}: overrides is not an array"
+      end
+      (overrides.is_a?(Array) ? overrides : []).each do |ov|
+        kind = ov["ruleset"]
+        rule = kind.is_a?(String) && rulesets[kind] && rulesets[kind]["rules"].is_a?(Array) &&
+               rulesets[kind]["rules"].find { |r| r["id"] == ov["rule_id"] }
+        unless rule
+          failures << "#{path}: override names an absent rule #{ov['rule_id'].inspect} in #{kind.inspect}"
+          next
+        end
+        if rule["rule"] != ov["unicode_rule"]
+          failures << "#{path}: #{kind} rule #{ov['rule_id']} text differs from its override's unicode_rule"
+        end
+        if ov["source"].to_s.strip.empty? || ov["cldr_rule"].to_s.strip.empty? ||
+           ov["unicode_rule"].to_s.strip.empty?
+          failures << "#{path}: #{kind} rule #{ov['rule_id']} override has an empty field"
+        end
+        if ov["cldr_rule"] == ov["unicode_rule"]
+          failures << "#{path}: #{kind} rule #{ov['rule_id']} override does not change the CLDR rule"
+        end
+      end
     rescue JSON::ParserError => e
       failures << "#{path} is malformed JSON: #{e.message}"
     end

@@ -4,6 +4,14 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.54](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.54) — 2026-12-31
+
+**The Unicode 18.0.0 segmentation rule revisions in the sealed artifacts** (rhoella/rhoella-cldr#177): CLDR 49.1's `common/segments/root.xml` predates the Unicode 18 UAX #29/#14 rule revisions, so `data/segmentation-rules.json` now carries the Unicode 18 final GB9c text and records every replacement in a new top-level `overrides` array.
+
+- **GB9c** (UAX #29 revision 48, Unicode 18.0.0, [187-C47]): grapheme rule `9.3` is `\p{Indic_Conjunct_Break=Linker} \p{Indic_Conjunct_Break=Extend}* × \p{Indic_Conjunct_Break=Consonant}` (the pre-revision CLDR form required a leading `InCB=Consonant`); `tools/bake_segmentation_rules.rb` applies the override after the CLDR parse, records `{ruleset, rule_id, source, unicode_rule, cldr_rule}` in `overrides`, drops an override once a future CLDR release adopts the Unicode text, and raises on unexpected rule text. The CLDR variable definitions stay verbatim.
+- **LB12a** (UAX #14 revision 57 [187-C46]) and the **Line_Break reassignments** [187-C45] (`U+2012`/`U+2013` HH→BA, `U+00AD` BA→HH) are already final in CLDR 49.1's line rule `12.1` (`[^ $SP $BA $HY $HH] × $GL`) and the UCD 18.0.0 `DerivedLineBreak.txt` values the property bake reads — no override needed; with the GB9c override the UCD 18.0.0 break-test gate passes grapheme 853/853 (the 10 revision rulings are gone) and leaves only the documented LB12a test-data note on line breaks.
+- **Schema, verify, tests, docs**: `schemas/segmentation-rules.schema.json` gains the optional `overrides` array (`$defs.rule_override`); `tools/verify_cldr.rb` validates that each override names an existing rule whose baked text is the recorded Unicode rule; `test/test_unicode_data.rb` pins the GB9c text, the override record, the LB12a rule text, the Line_Break values and the Indic_Conjunct_Break values; `docs/unicode18-rules.md` records the sources and the effect. Delta vs v0.2.53: `segmentation-rules.json` changed (new `overrides` block, rule 9.3 text); no other artifact changed.
+
 ## [v0.2.53](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.53) — 2026-12-31
 
 **The CLDR 49 new data features and the CLDR 49.1 audit** (rhoella/rhoella-cldr#176, #180): the date/time additions, the nested-bracket replacement, the alt-utc GMT forms and the client coverage data are now baked, and the CLDR 49.1 additions are audited and pinned by tests.

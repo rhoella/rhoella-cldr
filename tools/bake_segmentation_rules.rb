@@ -18,6 +18,28 @@
 # the CLDR source order — rule priority matters, and the cldr-json
 # projection sorts rule ids alphabetically, which loses it.
 #
+# Unicode rule-text overrides (rhoella/rhoella-cldr#177): CLDR 49.1's
+# common/segments/root.xml predates the Unicode 18.0.0 UAX #29 rule
+# revision, so where the final UAX text differs the baked chain carries
+# the Unicode rule verbatim and the change is recorded in the artifact's
+# `overrides` block (the ruleset, the rule id, the Unicode source, the
+# Unicode rule and the original CLDR rule text). The CLDR source is
+# re-read on every bake: an override whose target rule already carries
+# the Unicode text (a future CLDR release adopting the revision) is
+# dropped, and a rule whose text is neither the recorded CLDR form nor
+# the Unicode form raises — the bake never silently rewrites an unknown
+# rule.
+#
+#   grapheme 9.3 — UAX #29 revision 48, Unicode 18.0.0, [187-C47]:
+#     \p{InCB=Linker} \p{InCB=Extend}* × \p{InCB=Consonant}
+#   CLDR 49.1 carries the pre-revision form
+#     $LinkingConsonant $ConjunctExtender* $ConjunctLinker $ConjunctExtender* × $LinkingConsonant.
+#   No line override is needed: UAX #14 revision 57's LB12a change
+#   [187-C46] (`[^SP BA HY HH] × GL`, disallowing a break between BA
+#   and GL) and the Line_Break reassignments [187-C45] (U+2012/U+2013
+#   HH→BA, U+00AD BA→HH) are already carried by CLDR 49.1's rule 12.1
+#   and the UCD 18.0.0 DerivedLineBreak.txt the property bake reads.
+#
 # Sources: common/segments/root.xml + the locale override files
 # (common/segments/*.xml) from the CLDR 49.1 common archive in the
 # offline cache (see tools/cldr_common_source.rb). OFFLINE tooling like
@@ -37,6 +59,19 @@ require_relative "cldr_common_source"
 
 CLDR_RELEASE = ENV.fetch("CLDR_RELEASE", "49.1.0")
 UNICODE_VERSION = ENV.fetch("UCD_VERSION", "18.0.0")
+
+# The Unicode 18.0.0 rule revisions the CLDR 49.1 chains predate
+# (rhoella/rhoella-cldr#177). Applied after the CLDR parse and recorded
+# in the artifact's `overrides` block; see the header for the rules.
+UNICODE_RULE_OVERRIDES = [
+  {
+    "ruleset" => "grapheme",
+    "rule_id" => "9.3",
+    "source" => "UAX #29 revision 48 (Unicode 18.0.0) GB9c [187-C47]",
+    "unicode_rule" => '\p{Indic_Conjunct_Break=Linker} \p{Indic_Conjunct_Break=Extend}* × \p{Indic_Conjunct_Break=Consonant}',
+    "cldr_rule" => "$LinkingConsonant $ConjunctExtender* $ConjunctLinker $ConjunctExtender* × $LinkingConsonant",
+  },
+].freeze
 
 # CLDR break type => the artifact's ruleset key.
 BREAK_TYPES = {
@@ -107,6 +142,29 @@ CldrCommonSource.glob("common/segments/*.xml").sort.each do |path|
 end
 locales = locales.sort.to_h
 
+overrides = []
+UNICODE_RULE_OVERRIDES.each do |ov|
+  section = root[ov["ruleset"]]
+  rule = section && section["rules"].find { |r| r["id"] == ov["rule_id"] }
+  raise "#{ov['ruleset']} ruleset has no rule #{ov['rule_id']} to override" unless rule
+  # A future CLDR release adopts the revision: nothing left to override.
+  next if rule["rule"] == ov["unicode_rule"]
+
+  unless rule["rule"] == ov["cldr_rule"]
+    raise "#{ov['ruleset']} rule #{ov['rule_id']} has unexpected text #{rule['rule'].inspect} — " \
+          "neither the recorded CLDR form nor the Unicode override"
+  end
+
+  rule["rule"] = ov["unicode_rule"]
+  overrides << {
+    "ruleset" => ov["ruleset"],
+    "rule_id" => ov["rule_id"],
+    "source" => ov["source"],
+    "unicode_rule" => ov["unicode_rule"],
+    "cldr_rule" => ov["cldr_rule"],
+  }
+end
+
 payload = {
   "cldr_release" => CLDR_RELEASE,
   "unicode_version" => UNICODE_VERSION,
@@ -114,6 +172,7 @@ payload = {
   "suppressions_artifact" => "segmentations.json",
   "rulesets" => BREAK_TYPES.values.to_h { |kind| [kind, root[kind]] },
   "locales" => locales,
+  "overrides" => overrides,
 }
 
 path = File.expand_path("data/segmentation-rules.json", Dir.pwd)
@@ -131,4 +190,6 @@ counts = BREAK_TYPES.values.map do |kind|
   "#{kind} #{root[kind]['variables']&.size || 0}v/#{root[kind]['rules'].size}r"
 end.join(", ")
 puts "baked segmentation rules: #{counts}; #{locales.size} locale overrides " \
-     "(#{locales.keys.join(', ')}; CLDR #{CLDR_RELEASE}, UCD #{UNICODE_VERSION}; #{File.size(path)} bytes)"
+     "(#{locales.keys.join(', ')}); #{overrides.size} Unicode overrides " \
+     "(#{overrides.map { |o| "#{o['ruleset']} #{o['rule_id']}" }.join(', ')}); " \
+     "CLDR #{CLDR_RELEASE}, UCD #{UNICODE_VERSION}; #{File.size(path)} bytes"

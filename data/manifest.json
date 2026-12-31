@@ -3356,8 +3356,8 @@
       "bytes": 165
     },
     "delta.json": {
-      "sha256": "be4abdb9ecc67bb6d6b7c40d1885b0d55148b756842bdd99b71e3c62337e2f02",
-      "bytes": 9168
+      "sha256": "b8bdbc37bb9471890de00185669e08b0e26faea84ea99e432f248db7b20e7996",
+      "bytes": 225
     },
     "display-names/af.json": {
       "sha256": "4a388f7cff72c2cedc4030b8fffdbd6d667235f18b8462273cd92c3d68a640de",
@@ -4556,8 +4556,8 @@
       "bytes": 1566
     },
     "segmentation-rules.json": {
-      "sha256": "e5b95ba19b20c8d3770bff1448f8edb6690134e73675d7b7674f740b087b4da8",
-      "bytes": 14892
+      "sha256": "956e1eb89508c91cd9fd71849f793d66aa12c2046db0c2a196839e17efdfdb62",
+      "bytes": 15251
     },
     "segmentations.json": {
       "sha256": "9f2e5d75110d9584a99294313e663e8aa4e17b82ccb45dc3365760e9c4e6920a",

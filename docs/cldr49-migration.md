@@ -8,6 +8,10 @@ Technical Preview, and the items that are explicitly not carried.
 
 Sources: [Unicode CLDR 49 Released](https://blog.unicode.org/2026/10/unicode-cldr-49-released.html)
 (2026-10-22) and the [CLDR 49 release note](https://cldr.unicode.org/downloads/cldr-49)
+
+The next release's readiness checklist — the weekly upstream watch and
+the dry-run bake tool — is [`docs/cldr50-checklist.md`](cldr50-checklist.md)
+(rhoella/rhoella-cldr#178).
 (the Technical Preview marks below are the release note's `<em>Technical Preview</em>` labels).
 
 ## Feature checklist

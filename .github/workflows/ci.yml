@@ -44,6 +44,8 @@ jobs:
         run: ruby test/test_unicode_data.rb
       - name: The CLDR 49 data bakes — date/time additions, nested brackets, alt-utc formats, client coverage, 49.1 audit (rhoella-cldr#176, #180)
         run: ruby test/test_cldr49.rb
+      - name: The CLDR upstream watch and dry-run tools — offline unit and plan checks (rhoella-cldr#178)
+        run: ruby test/test_cldr_watch.rb
 
   # Packaged-gem gate: build the gemspec, install the tarball in a scratch
   # dir, and require the data file — PATH must resolve to the packaged

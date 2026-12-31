@@ -4,6 +4,17 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-cldr).
 
+## [v0.2.52](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.52) — 2026-12-31
+
+**`unicode-properties.json`: the UCD `@missing` defaults honored** (rhoella/rhoella#442): `tools/bake_unicode_properties.rb` ignored the `@missing` default declarations in the UCD property source files and filled every gap with the global default. The bake now parses each source file's `@missing` lines (resolving the value names through `PropertyValueAliases.txt`) and applies them: explicit rows win, then the specific-range defaults (a later `@missing` line overrides an earlier one for the same code point), then the global default — which is also validated against the file's own global declaration.
+
+- **`Line_Break`** (`DerivedLineBreak.txt`): 46,189 unassigned code points move from `XX` to their declared defaults — `PR` for U+20C5..U+20CF (the currency-symbol block default, 11 code points) and `ID` for 46,178 code points in 37 ranges: U+FA6E..U+FA6F, U+FADA..U+FAFF, the unassigned gaps in U+1F000..U+1F7FF and U+1F900..U+1FAFF, U+1FC00..U+1FFFD, U+2A6E0..U+2A6FF, U+2B81F, U+2CEAE..U+2CEAF, U+2EBE1..U+2EBEF, U+2EE5E..U+2F7FF, U+2FA1E..U+2FFFD, U+3134B..U+3134F, U+3347A..U+3CFFF and U+3FC40..U+3FFFD.
+- **`East_Asian_Width`** (`DerivedEastAsianWidth.txt`): 44,837 unassigned code points move from `N` to `W` — U+FA6E..U+FA6F, U+FADA..U+FAFF, U+2A6E0..U+2A6FF, U+2B81F, U+2CEAE..U+2CEAF, U+2EBE1..U+2EBEF, U+2EE5E..U+2F7FF, U+2FA1E..U+2FFFD, U+3134B..U+3134F, U+3347A..U+3CFFF, U+3FC40..U+3FFFD.
+- No other property changes: the global `@missing` defaults (Other, Unknown, No_Block, Not_Reordered → 0, None, Neutral, False) were already the bake's defaults and are now checked against the declarations. The artifact shape is unchanged; 26,312 → 26,237 ranges (adjacent filled defaults merge with the surrounding ranges).
+- Clears the reference line-break gate's `line-break-property-default` ruling: over the UCD 18.0.0 `LineBreakTest.txt` the line rules now pass 19,337 / 19,346 with 9 ruled (`line-break-lb12a-ba-gl`) and 0 undocumented (was 19,262 pass / 75 ruled); the full gate is 22,655 cases, 0 undocumented.
+- `test/test_unicode_data.rb` gains the `@missing` assertions (U+1FFFD `ID`, the CJK and emoji-block unassigned ranges, U+20C5 `PR`, U+FA6E `W`, explicit rows winning, the global defaults).
+- Version 0.2.52. Delta vs v0.2.51: 1 changed (`unicode-properties.json`), 0 added, 0 removed; 1,322 artifacts sealed, 57 family schemas; `rust/payload.tar.zst` re-baked.
+
 ## [v0.2.51](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.51) — 2026-12-31
 
 **Unicode segmentation data and CLDR transforms + unit conversion** (rhoella/rhoella#442, #445): the data layer for the two CLDR capabilities the package did not carry — four new sealed artifacts, their schemas and verify invariants, and the offline bakers.

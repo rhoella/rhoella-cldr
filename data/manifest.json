@@ -3352,8 +3352,8 @@
       "bytes": 165
     },
     "delta.json": {
-      "sha256": "14d830fa0b7c04911e65de7b4d711b4f55cfad7e40a56ad19a8756ace0a8ab44",
-      "bytes": 313
+      "sha256": "77609887c7332aec6f278e9c915175d8f6f1b1f32bcae82e08c78b77094654e2",
+      "bytes": 225
     },
     "display-names/af.json": {
       "sha256": "efcfedf2e3d141639adbae084ee52d62ad09240f7496e75521a077f14bed2960",
@@ -4980,8 +4980,8 @@
       "bytes": 247014
     },
     "unicode-properties.json": {
-      "sha256": "3f976159a5b9a9b87386184d7677bf01cd3faea71d5566b100552f445fc6cfad",
-      "bytes": 406773
+      "sha256": "e0505e2cc751172096d39419824fefd438519e1d66f0f5f06e269c50f73f2ed7",
+      "bytes": 405587
     },
     "unit-conversion.json": {
       "sha256": "919730a912f5a1239cf8233d58c0ede09b56f42494a4eb6b5d7f5443e43e2e55",

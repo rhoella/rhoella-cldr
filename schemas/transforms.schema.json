@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/transforms.schema.json",
+  "title": "transforms.json — CLDR transform (transliteration) rules",
+  "description": "Every CLDR 49 transform (common/transforms/*.xml, all 380: external and internal visibility, draft transforms included and flagged): the transform metadata (id, alias tokens, backward aliases, source/target, direction, variant, visibility, draft) and the tRule text VERBATIM — the CLDR transform rule syntax is not parsed by the bake; every leg's engine interprets the same rule text with the sibling data/unicode-properties.json (properties_artifact): rule variables ($x = ...), the context prefix/suffix ($before / $after), cursor/anchors, the :: transform directives (:: NFD (NFC) ; :: [filter] ; :: (Lower) ; :: [[:Latin:]] ; :[:...:], :: Lower (), :: title (), :: Null ; ...), rule direction → / ← / ↔, chained transforms by id (:: Hiragana-Katakana ;), and UnicodeSet expressions referencing data/unicode-properties.json through \\p{...} / [:...:]. The aliases index maps every forward alias token (the CLDR ids like Cyrillic-Latin and the BCP 47-style und-Latn-t-und-cyrl) and every backward alias token to {transform, direction}: forward runs the rule text as written; backward runs its inverse (UTS #35); a both-direction transform without a declared backwardAlias carries the derived <target>-<source>[/<variant>] backward token. Scope: all 380 transforms ship; none deferred.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "unicode_version",
+    "properties_artifact",
+    "transforms",
+    "aliases"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "unicode_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "properties_artifact": {
+      "type": "string",
+      "const": "unicode-properties.json"
+    },
+    "transforms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/transform"
+      }
+    },
+    "aliases": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Alias token → the transform it names and the direction it runs. Forward alias tokens map to direction \"forward\"; backward alias tokens map to direction \"backward\".",
+      "additionalProperties": {
+        "$ref": "#/$defs/alias_entry"
+      }
+    }
+  },
+  "$defs": {
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "aliases",
+        "backward_aliases",
+        "source",
+        "target",
+        "direction",
+        "visibility",
+        "rule"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The CLDR transform id: the transform's first alias token (variant transforms carry \"/<variant>\", e.g. Amharic-Latin/BGN; internal transforms without an alias attribute use the file name, e.g. Bengali-InterIndic)."
+        },
+        "aliases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The forward alias tokens (CLDR id and the BCP 47-style und-Latn-t-und-cyrl forms). The first token is the transform id."
+        },
+        "backward_aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The backward alias tokens (the XML backwardAlias attribute; for a both-direction transform without one, the derived <target>-<source>[/<variant>])."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The source script or language subtag (e.g. Cyrl, Latn, Hani, und, en, ru_Latn)."
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The target script or language subtag."
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "forward",
+            "backward",
+            "both"
+          ]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": [
+            "external",
+            "internal"
+          ]
+        },
+        "variant": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The CLDR variant attribute when the transform carries one (BGN, UNGEGN, Names, ...)."
+        },
+        "draft": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "contributed",
+            "provisional",
+            "unconfirmed",
+            "true",
+            "false"
+          ],
+          "description": "The CLDR draft status when the transform carries one (contributed/provisional transforms ship flagged)."
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The tRule text verbatim from the CLDR XML (the CLDR transform rule syntax)."
+        }
+      }
+    },
+    "alias_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transform",
+        "direction"
+      ],
+      "properties": {
+        "transform": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "forward",
+            "backward"
+          ]
+        }
+      }
+    }
+  }
+}

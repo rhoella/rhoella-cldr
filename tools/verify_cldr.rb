@@ -61,6 +61,10 @@ module VerifyCldr
       check_baked(data_dir, manifest, failures)
       check_coherence(manifest, failures, subset: subset)
       check_number_symbols(data_dir, manifest, failures, subset: subset)
+      check_unicode_properties(data_dir, manifest, failures)
+      check_segmentation_rules(data_dir, manifest, failures)
+      check_transforms(data_dir, manifest, failures)
+      check_unit_conversion(data_dir, manifest, failures)
       failures.concat(SchemaCheck.run(data_dir, SchemaCheck::SCHEMA_DIR, strict_families: !subset))
       failures
     end
@@ -212,6 +216,263 @@ module VerifyCldr
       failures << "number-symbols.json carries #{baked.inspect}, manifest locales are #{locales.sort}"
     rescue JSON::ParserError => e
       failures << "number-symbols.json is malformed JSON: #{e.message}"
+    end
+
+    # 5. The Unicode property tables (rhoella/rhoella#442, #445): every
+    #    range list is sorted, disjoint and in bounds; the enumerated
+    #    properties cover U+0000..U+10FFFF exactly once (the
+    #    General_Category group values C/L/LC/M/N/P/S/Z are unions that
+    #    overlap their members by design and are excluded from the
+    #    coverage count); every property/value alias names a real entry;
+    #    the cldr_release matches the manifest's.
+    GC_GROUPS = %w[C L LC M N P S Z].freeze
+    MAX_CP = 0x10FFFF
+
+    def decimal_ok?(value)
+      value.is_a?(String) && /\A-?[0-9]+(?:\.[0-9]+)?\z/.match?(value)
+    end
+
+    def check_range_list(prop, value, ranges, path, failures)
+      unless ranges.is_a?(Array) && !ranges.empty?
+        failures << "#{path}: #{prop}.#{value} carries no ranges"
+        return false
+      end
+
+      ok = true
+      prev = -1
+      ranges.each_with_index do |range, index|
+        valid = range.is_a?(Array) && range.size == 2 && range.all? { |cp| cp.is_a?(Integer) } &&
+                range[0] >= 0 && range[0] <= range[1] && range[1] <= MAX_CP
+        unless valid
+          failures << "#{path}: #{prop}.#{value}[#{index}] is not an in-bounds [first, last] code point range"
+          ok = false
+          next
+        end
+        if range[0] <= prev
+          failures << "#{path}: #{prop}.#{value}[#{index}] is unsorted or overlaps its predecessor"
+          ok = false
+        end
+        prev = range[1]
+      end
+      ok
+    end
+
+    def check_unicode_properties(data_dir, manifest, failures)
+      path = "unicode-properties.json"
+      return unless manifest.fetch("artifacts").key?(path)
+
+      data = JSON.parse(File.read(File.join(data_dir, path)))
+      if data["cldr_release"] != manifest["cldr_release"]
+        failures << "#{path}: cldr_release #{data['cldr_release'].inspect} differs from the " \
+                    "manifest's #{manifest['cldr_release'].inspect}"
+      end
+      properties = data["properties"]
+      unless properties.is_a?(Hash) && !properties.empty?
+        failures << "#{path}: carries no properties table"
+        return
+      end
+
+      properties.each do |name, table|
+        unless table.is_a?(Hash) && !table.empty?
+          failures << "#{path}: property #{name.inspect} carries no value table"
+          next
+        end
+        covered = []
+        all_valid = true
+        table.each do |value, ranges|
+          unless check_range_list(name, value, ranges, path, failures)
+            all_valid = false
+            next
+          end
+          covered.concat(ranges) unless name == "General_Category" && GC_GROUPS.include?(value)
+        end
+        next unless all_valid
+
+        cur = 0
+        gap = nil
+        covered.sort_by(&:first).each do |lo, hi|
+          if lo != cur
+            gap = [cur, lo]
+            break
+          end
+          cur = hi + 1
+        end
+        if gap
+          failures << "#{path}: #{name} does not cover U+#{gap[0].to_s(16).upcase} " \
+                      "(the next range starts at U+#{gap[1].to_s(16).upcase})"
+        elsif cur != MAX_CP + 1
+          failures << "#{path}: #{name} coverage ends at U+#{(cur - 1).to_s(16).upcase}, not U+10FFFF"
+        end
+      end
+
+      (data["property_aliases"] || {}).each do |token, prop|
+        next if properties.key?(prop)
+
+        failures << "#{path}: property alias #{token.inspect} names missing property #{prop.inspect}"
+      end
+      (data["value_aliases"] || {}).each do |prop, map|
+        table = properties[prop]
+        next unless table.is_a?(Hash) && map.is_a?(Hash)
+
+        map.each do |token, value|
+          next if table.key?(value)
+
+          failures << "#{path}: value alias #{prop}.#{token.inspect} names missing value #{value.inspect}"
+        end
+      end
+    rescue JSON::ParserError => e
+      failures << "#{path} is malformed JSON: #{e.message}"
+    end
+
+    # 6. The segmentation rule chains (rhoella/rhoella#442): the four
+    #    root rulesets each carry variables and rules, rule ids are unique
+    #    within a ruleset, no rule or variable definition is empty.
+    def check_segmentation_rules(data_dir, manifest, failures)
+      path = "segmentation-rules.json"
+      return unless manifest.fetch("artifacts").key?(path)
+
+      data = JSON.parse(File.read(File.join(data_dir, path)))
+      if data["cldr_release"] != manifest["cldr_release"]
+        failures << "#{path}: cldr_release #{data['cldr_release'].inspect} differs from the " \
+                    "manifest's #{manifest['cldr_release'].inspect}"
+      end
+      rulesets = data["rulesets"] || {}
+      %w[grapheme word sentence line].each do |kind|
+        section = rulesets[kind]
+        unless section.is_a?(Hash) && section["variables"].is_a?(Array) && !section["variables"].empty? &&
+               section["rules"].is_a?(Array) && !section["rules"].empty?
+          failures << "#{path}: the root #{kind} ruleset carries no variables/rules"
+          next
+        end
+        section["rules"].each do |rule|
+          failures << "#{path}: #{kind} rule #{rule['id'].inspect} has an empty body" if rule["rule"].to_s.strip.empty?
+        end
+        section["rules"].map { |rule| rule["id"] }.tally.each do |id, count|
+          failures << "#{path}: #{kind} rule id #{id.inspect} is declared #{count} times" if count > 1
+        end
+        section["variables"].each do |var|
+          if var["definition"].to_s.strip.empty?
+            failures << "#{path}: #{kind} variable #{var['id'].inspect} has an empty definition"
+          end
+        end
+      end
+      (data["locales"] || {}).each do |locale, kinds|
+        unless kinds.is_a?(Hash) && !kinds.empty?
+          failures << "#{path}: locale #{locale.inspect} carries no override section"
+          next
+        end
+        kinds.each do |kind, section|
+          next if section.is_a?(Hash) && (section["variables"].is_a?(Array) && !section["variables"].empty? ||
+                                          section["rules"].is_a?(Array) && !section["rules"].empty?)
+
+          failures << "#{path}: locale #{locale} #{kind} override carries neither variables nor rules"
+        end
+      end
+    rescue JSON::ParserError => e
+      failures << "#{path} is malformed JSON: #{e.message}"
+    end
+
+    # 7. The transforms (rhoella/rhoella#445): transform ids are unique,
+    #    every forward/backward alias token resolves to its transform and
+    #    direction in the alias index (and the index carries nothing
+    #    else), no rule text is empty.
+    def check_transforms(data_dir, manifest, failures)
+      path = "transforms.json"
+      return unless manifest.fetch("artifacts").key?(path)
+
+      data = JSON.parse(File.read(File.join(data_dir, path)))
+      transforms = data["transforms"]
+      unless transforms.is_a?(Array) && !transforms.empty?
+        failures << "#{path}: carries no transforms"
+        return
+      end
+      transforms.map { |t| t["id"] }.tally.each do |id, count|
+        failures << "#{path}: transform id #{id.inspect} is defined #{count} times" if count > 1
+      end
+      index = data["aliases"] || {}
+      expected = 0
+      transforms.each do |t|
+        failures << "#{path}: transform #{t['id'].inspect} has an empty rule" if t["rule"].to_s.strip.empty?
+        t["aliases"].to_a.each do |token|
+          expected += 1
+          next if index[token] == { "transform" => t["id"], "direction" => "forward" }
+
+          failures << "#{path}: alias #{token.inspect} does not resolve to #{t['id']} forward"
+        end
+        t["backward_aliases"].to_a.each do |token|
+          expected += 1
+          next if index[token] == { "transform" => t["id"], "direction" => "backward" }
+
+          failures << "#{path}: backward alias #{token.inspect} does not resolve to #{t['id']} backward"
+        end
+      end
+      unless index.size == expected
+        failures << "#{path}: the alias index carries #{index.size} tokens, the transforms declare #{expected}"
+      end
+    rescue JSON::ParserError => e
+      failures << "#{path} is malformed JSON: #{e.message}"
+    end
+
+    # 8. The unit conversion tables (rhoella/rhoella#445): the
+    #    quantities/base_units inverse pair, every unit's base unit names
+    #    a quantity, regular units carry a decimal factor (and optional
+    #    decimal offset), special units carry no factor/offset, prefixes
+    #    carry exactly one power, constants carry decimal values.
+    def check_unit_conversion(data_dir, manifest, failures)
+      path = "unit-conversion.json"
+      return unless manifest.fetch("artifacts").key?(path)
+
+      data = JSON.parse(File.read(File.join(data_dir, path)))
+      quantities = data["quantities"] || {}
+      base_units = data["base_units"] || {}
+      units = data["units"] || {}
+      quantities.each do |quantity, entry|
+        base = entry["base_unit"]
+        unless base_units[base] == quantity
+          failures << "#{path}: quantity #{quantity} base unit #{base.inspect} is not in base_units"
+        end
+        next unless units.key?(base)
+        next if units[base]["base_unit"] == base
+
+        failures << "#{path}: quantity #{quantity} base unit #{base} does not convert to itself"
+      end
+      base_units.each do |base, quantity|
+        next if quantities.key?(quantity) && quantities[quantity]["base_unit"] == base
+
+        failures << "#{path}: base_units #{base.inspect} names unknown quantity #{quantity.inspect}"
+      end
+      units.each do |name, entry|
+        unless base_units.key?(entry["base_unit"])
+          failures << "#{path}: unit #{name} converts to base unit #{entry['base_unit'].inspect}, " \
+                      "which names no quantity"
+        end
+        if entry["special"]
+          if entry["factor"] || entry["offset"]
+            failures << "#{path}: unit #{name} carries both special and factor/offset"
+          end
+        else
+          failures << "#{path}: unit #{name} carries neither factor nor special" unless entry["factor"]
+          if entry["factor"] && !decimal_ok?(entry["factor"])
+            failures << "#{path}: unit #{name} factor #{entry['factor'].inspect} is not a decimal string"
+          end
+          if entry["offset"] && !decimal_ok?(entry["offset"])
+            failures << "#{path}: unit #{name} offset #{entry['offset'].inspect} is not a decimal string"
+          end
+        end
+      end
+      (data["prefixes"] || {}).each do |type, entry|
+        powers = [entry["power10"], entry["power2"]].compact
+        unless powers.size == 1
+          failures << "#{path}: prefix #{type} carries #{powers.size} power fields, expected 1"
+        end
+      end
+      (data["constants"] || {}).each do |name, entry|
+        unless decimal_ok?(entry["value"])
+          failures << "#{path}: constant #{name} value #{entry['value'].inspect} is not a decimal string"
+        end
+      end
+    rescue JSON::ParserError => e
+      failures << "#{path} is malformed JSON: #{e.message}"
     end
   end
 end

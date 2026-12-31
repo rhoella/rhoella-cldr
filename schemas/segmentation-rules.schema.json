@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/segmentation-rules.schema.json",
+  "title": "segmentation-rules.json — CLDR segmentation rule chains",
+  "description": "The CLDR 49 segmentation rules (common/segments/*.xml): the root rule chain and variable definitions for the four UAX #29/#14 break types in CLDR source order (priority order — the first matching rule wins) plus the per-locale override sections (variables and/or rules a locale adds to the root chain: ja and zh/zh-Hant line-break variables, ja word-break Hiragana/Ideographic rules, el sentence-break $STerm variable, en-US-POSIX word-break variables). Rule text is verbatim from the CLDR XML, trimmed of the XML indentation only; the CLDR rule syntax uses variables ($X), the × (no break) and ÷ (break) operators, regular-expression character classes with $-variables and Unicode property escapes (\\p{...} / \\P{...} / [:...:]), alternation |, grouping ( ), quantifiers * ? and the start/end anchors ^ $. The Unicode property tables the property escapes resolve against are the sibling artifact data/unicode-properties.json (properties_artifact); the per-locale sentence-break suppressions (abbreviations) stay in data/segmentations.json (suppressions_artifact).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "unicode_version",
+    "properties_artifact",
+    "suppressions_artifact",
+    "rulesets",
+    "locales"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "unicode_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "properties_artifact": {
+      "type": "string",
+      "const": "unicode-properties.json"
+    },
+    "suppressions_artifact": {
+      "type": "string",
+      "const": "segmentations.json"
+    },
+    "rulesets": {
+      "type": "object",
+      "description": "The root (locale-independent) rule chains, one per break kind. Each is a complete ruleset: ordered variable definitions (a later definition of the same $id redefines it) and the ordered segment rules.",
+      "additionalProperties": false,
+      "required": [
+        "grapheme",
+        "word",
+        "sentence",
+        "line"
+      ],
+      "properties": {
+        "grapheme": {
+          "$ref": "#/$defs/ruleset"
+        },
+        "word": {
+          "$ref": "#/$defs/ruleset"
+        },
+        "sentence": {
+          "$ref": "#/$defs/ruleset"
+        },
+        "line": {
+          "$ref": "#/$defs/ruleset"
+        }
+      }
+    },
+    "locales": {
+      "type": "object",
+      "description": "Per-locale override sections keyed by BCP 47-style locale (CLDR file names with _ → -: zh-Hant, en-US-POSIX). A section overrides or extends the root ruleset of its kind — the locale's variable definitions apply to the root variables in order and its rules are added to the chain (CLDR inheritance; a locale with no entry uses the root chain unchanged).",
+      "propertyNames": {
+        "$ref": "cldr-common.schema.json#/$defs/locale"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/locale_overrides"
+      }
+    }
+  },
+  "$defs": {
+    "break_type": {
+      "type": "string",
+      "enum": [
+        "GraphemeClusterBreak",
+        "WordBreak",
+        "SentenceBreak",
+        "LineBreak"
+      ]
+    },
+    "variable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "definition"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^\\$[A-Za-z0-9_]+$"
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "rule"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ruleset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "variables",
+        "rules"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/break_type"
+        },
+        "variables": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/variable"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/rule"
+          }
+        }
+      }
+    },
+    "partial_ruleset": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "variables": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/variable"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/rule"
+          }
+        }
+      }
+    },
+    "locale_overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "grapheme": {
+          "$ref": "#/$defs/partial_ruleset"
+        },
+        "word": {
+          "$ref": "#/$defs/partial_ruleset"
+        },
+        "sentence": {
+          "$ref": "#/$defs/partial_ruleset"
+        },
+        "line": {
+          "$ref": "#/$defs/partial_ruleset"
+        }
+      }
+    }
+  }
+}

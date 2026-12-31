@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/unit-conversion.schema.json",
+  "title": "unit-conversion.json — CLDR unit conversion data",
+  "description": "The CLDR 49 unit conversion tables from common/supplemental/units.xml (a supplemental not projected into cldr-json): the SI/IEC unit prefixes, the unitConstants table with its evaluated values, the unit quantities (quantity → base unit), the convertUnit table (source unit → base unit: factor and offset EVALUATED to decimal strings beside the raw CLDR expression, systems, and the single special conversion beaufort), the unitIdComponents token lists for decomposing compound unit ids, and the deprecated unit/usage alias replacements. Conversion to the base unit is `value × factor + offset`, back `(base − offset) / factor`; a missing factor is 1 and a missing offset is 0. The CLDR expression grammar evaluates `*` more tightly than `/` (1/360*60*60 = 1/(360*60*60)): the baker evaluates each expression exactly as a rational — `factor`/`offset`/`value` are exact terminating decimal strings when the rational terminates, otherwise rounded half-even to 30 significant digits, and the raw expression is kept beside the value. `special: \"beaufort\"` is a nonlinear conversion (Beaufort wind scale, base meter-per-second: v = 0.836 × B^(3/2)). Compound units (square-kilometer, mile-per-gallon, pound-force-per-square-inch, liter-per-100-kilometer) are converted by decomposing the id with the prefixes, id_components tokens and simple convertUnit rows. Unit preferences (category → usage → ranked units with geq thresholds, resolved per locale region) are the sibling artifact data/unit-preferences.json (unit_preferences_artifact).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "unit_preferences_artifact",
+    "prefixes",
+    "constants",
+    "quantities",
+    "base_units",
+    "units",
+    "id_components",
+    "unit_aliases",
+    "usage_aliases"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "unit_preferences_artifact": {
+      "type": "string",
+      "const": "unit-preferences.json"
+    },
+    "prefixes": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Unit prefix type (kilo, milli, micro, kibi, ...) → {symbol, power10} for the decimal SI prefixes or {symbol, power2} for the IEC binary prefixes.",
+      "additionalProperties": {
+        "$ref": "#/$defs/prefix"
+      }
+    },
+    "constants": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "unitConstant name (lb_to_kg, ft_to_m, PI, gravity, ...) → {expression: the CLDR value expression, value: the evaluated decimal string}.",
+      "additionalProperties": {
+        "$ref": "#/$defs/constant"
+      }
+    },
+    "quantities": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Quantity name (length, mass, temperature, speed, ...) → {base_unit, simple?} (unitQuantity; simple when CLDR marks the quantity status=\"simple\").",
+      "additionalProperties": {
+        "$ref": "#/$defs/quantity"
+      }
+    },
+    "base_units": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Base unit → quantity name (the reverse of quantities).",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "units": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "convertUnit source id → the conversion of that simple unit to its base unit: {base_unit, factor, factor_expression?, offset?, offset_expression?, systems?, special?}. A factor/offset decimal string is present for every regular conversion (factor \"1\" when the XML omits it); a special conversion (beaufort) carries special instead.",
+      "additionalProperties": {
+        "$ref": "#/$defs/unit"
+      }
+    },
+    "id_components": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "unitIdComponents: the token lists that are unit-id components rather than unit names, by kind (prefix, suffix, power, and, per).",
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/string_array"
+      }
+    },
+    "unit_aliases": {
+      "type": "object",
+      "description": "Deprecated unit ids → {replacement, reason} (unitAlias).",
+      "additionalProperties": {
+        "$ref": "#/$defs/alias"
+      }
+    },
+    "usage_aliases": {
+      "type": "object",
+      "description": "Deprecated unit preference usages → {replacement, reason} (usageAlias).",
+      "additionalProperties": {
+        "$ref": "#/$defs/alias"
+      }
+    }
+  },
+  "$defs": {
+    "prefix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symbol"
+      ],
+      "properties": {
+        "symbol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "power10": {
+          "type": "integer"
+        },
+        "power2": {
+          "type": "integer"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "power10"
+          ]
+        },
+        {
+          "required": [
+            "power2"
+          ]
+        }
+      ]
+    },
+    "constant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expression",
+        "value"
+      ],
+      "properties": {
+        "expression": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+        }
+      }
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_unit"
+      ],
+      "properties": {
+        "base_unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "simple": {
+          "type": "boolean"
+        }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_unit"
+      ],
+      "properties": {
+        "base_unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "factor": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+        },
+        "factor_expression": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offset": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$"
+        },
+        "offset_expression": {
+          "type": "string",
+          "minLength": 1
+        },
+        "special": {
+          "type": "string",
+          "enum": [
+            "beaufort"
+          ]
+        },
+        "systems": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "si",
+              "si_acceptable",
+              "metric",
+              "metric_adjacent",
+              "ussystem",
+              "uksystem",
+              "jpsystem",
+              "astronomical",
+              "person_age",
+              "currency",
+              "prefixable",
+              "other"
+            ]
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "factor"
+          ],
+          "not": {
+            "required": [
+              "special"
+            ]
+          }
+        },
+        {
+          "required": [
+            "special"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "factor"
+                ]
+              },
+              {
+                "required": [
+                  "offset"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "alias": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "replacement",
+        "reason"
+      ],
+      "properties": {
+        "replacement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

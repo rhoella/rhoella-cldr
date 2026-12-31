@@ -1,13 +1,18 @@
 {
   "schema": 1,
-  "from": "v0.2.49",
-  "to": "0.2.50",
+  "from": "v0.2.50",
+  "to": "0.2.51",
   "locales": {
     "added": [],
     "removed": []
   },
   "artifacts": {
-    "added": [],
+    "added": [
+      "segmentation-rules.json",
+      "transforms.json",
+      "unicode-properties.json",
+      "unit-conversion.json"
+    ],
     "removed": [],
     "changed": []
   }

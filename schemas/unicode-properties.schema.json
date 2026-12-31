@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/unicode-properties.schema.json",
+  "title": "unicode-properties.json — Unicode property tables (UCD 18.0.0)",
+  "description": "The Unicode Character Database 18.0.0 property tables the CLDR 49 segmentation rules (segmentation-rules.json) and transform rules (transforms.json) match on: break classes, general category, script, block, canonical combining class, East Asian width and the binary properties those rules reference. Every table is COMPLETE over U+0000..U+10FFFF: each value's list is sorted inclusive [first, last] code point ranges, disjoint within the value, and the union of a property's value lists covers the whole code space exactly once (General_Category additionally carries the group values C, L, LC, M, N, P, S, Z as unions of their member categories, which overlap their members by design). Lookup: for \\p{Prop=Value} / [:Prop=Value:] resolve Prop through property_aliases then Value through value_aliases[property] (a canonical value resolves to itself); for a bare \\p{X} / [:X:] resolve X as (1) a property_aliases entry that names a binary property (value \"True\"), else (2) a value_aliases.General_Category value, else (3) a value_aliases.Script value. Binary properties carry the value keys \"True\" and \"False\".",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "unicode_version",
+    "properties",
+    "property_aliases",
+    "value_aliases"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "unicode_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "The Unicode Character Database release the tables come from (18.0.0 for CLDR 49)."
+    },
+    "properties": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Canonical property name → value name → inclusive [first, last] code point ranges. Enumerated properties use the UCD canonical value keys: General_Category the short codes (Lu, Ll, Nd, Mn, ..., plus the group values C, L, LC, M, N, P, S, Z); Script the long script names (Latin, Greek, Han, Old_South_Arabian, Unknown); Block the Blocks.txt names (Basic Latin, Arabic, No_Block); Canonical_Combining_Class the decimal class strings (\"0\", \"230\", ...); East_Asian_Width the short codes (A, F, H, N, Na, W); Grapheme_Cluster_Break / Word_Break / Sentence_Break the long value names (Other, CR, LF, Extend, ZWJ, ALetter, MidNumLet, ATerm, ...); Line_Break the UCD short codes (AL, ID, BK, QU, XX, ...); Indic_Conjunct_Break Linker/Consonant/Extend/None. Binary properties carry exactly the keys False and True.",
+      "additionalProperties": {
+        "$ref": "#/$defs/value_table"
+      }
+    },
+    "property_aliases": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Property name/abbreviation (from UCD PropertyAliases.txt: gc, General_Category, sc, Script, blk, Block, ccc, Canonical_Combining_Class, ea, East_Asian_Width, GCB, WB, SB, lb, InCB, ExtPict, Ideo, Cased, CI, Lower, Upper, SD, LOE, ...) → the canonical key in properties.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "value_aliases": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Canonical property name → value name/abbreviation (from UCD PropertyValueAliases.txt: short and long forms, e.g. Line_Break \"Ambiguous\" → \"AI\", General_Category \"Nonspacing_Mark\" → \"Mn\", Canonical_Combining_Class \"Above\" → \"230\", Script \"Latn\" → \"Latin\") → the canonical value key in properties[property].",
+      "additionalProperties": {
+        "$ref": "cldr-common.schema.json#/$defs/string_map"
+      }
+    }
+  },
+  "$defs": {
+    "range": {
+      "type": "array",
+      "description": "Inclusive code point range [first, last].",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1114111
+      }
+    },
+    "range_list": {
+      "type": "array",
+      "description": "Sorted, disjoint inclusive code point ranges.",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/range"
+      }
+    },
+    "value_table": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/range_list"
+      }
+    }
+  }
+}

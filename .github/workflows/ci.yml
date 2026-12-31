@@ -42,6 +42,8 @@ jobs:
           ruby -Ilib test/test_loader.rb
       - name: The Unicode data bakes — property tables, segmentation rules, transforms, unit conversion (rhoella#442, #445)
         run: ruby test/test_unicode_data.rb
+      - name: The CLDR 49 data bakes — date/time additions, nested brackets, alt-utc formats, client coverage, 49.1 audit (rhoella-cldr#176, #180)
+        run: ruby test/test_cldr49.rb
 
   # Packaged-gem gate: build the gemspec, install the tarball in a scratch
   # dir, and require the data file — PATH must resolve to the packaged

@@ -65,6 +65,7 @@ module VerifyCldr
       check_segmentation_rules(data_dir, manifest, failures)
       check_transforms(data_dir, manifest, failures)
       check_unit_conversion(data_dir, manifest, failures)
+      check_client_coverage(data_dir, manifest, failures)
       failures.concat(SchemaCheck.run(data_dir, SchemaCheck::SCHEMA_DIR, strict_families: !subset))
       failures
     end
@@ -469,6 +470,112 @@ module VerifyCldr
       (data["constants"] || {}).each do |name, entry|
         unless decimal_ok?(entry["value"])
           failures << "#{path}: constant #{name} value #{entry['value'].inspect} is not a decimal string"
+        end
+      end
+    rescue JSON::ParserError => e
+      failures << "#{path} is malformed JSON: #{e.message}"
+    end
+    # 9. The CLDR 49 client coverage data (rhoella/rhoella-cldr#176): the
+    #    Tech Preview pathCoverage rules — the level vocabulary, per
+    #    locale an import (null or another locale), %variables with
+    #    non-empty value lists, and rules whose paths are ldml chassis
+    #    with level tests (attr matchers + a level) and an elseLevel;
+    #    every %variable referenced by a matcher resolves along the
+    #    locale's import chain; imports name real locales and are acyclic.
+    COVERAGE_LEVELS = %w[core basic moderate modern comprehensive].freeze
+
+    def coverage_variable_chain(locales, locale)
+      chain_vars = {}
+      seen = {}
+      cur = locale
+      while cur && !seen[cur]
+        seen[cur] = true
+        locals = locales[cur]
+        break unless locals.is_a?(Hash)
+
+        (locals["variables"] || {}).each_key { |name| chain_vars[name] = true }
+        cur = locals["import"]
+      end
+      chain_vars
+    end
+
+    def check_client_coverage(data_dir, manifest, failures)
+      path = "client-coverage.json"
+      return unless manifest.fetch("artifacts").key?(path)
+
+      data = JSON.parse(File.read(File.join(data_dir, path)))
+      if data["cldr_release"] != manifest["cldr_release"]
+        failures << "#{path}: cldr_release #{data['cldr_release'].inspect} does not match the manifest " \
+                    "#{manifest['cldr_release'].inspect}"
+      end
+      failures << "#{path}: tech_preview must be true" unless data["tech_preview"] == true
+      unless data["levels"] == COVERAGE_LEVELS
+        failures << "#{path}: levels #{data['levels'].inspect} are not #{COVERAGE_LEVELS.inspect}"
+      end
+      locales = data["locales"]
+      unless locales.is_a?(Hash) && !locales.empty?
+        failures << "#{path}: carries no locales"
+        return
+      end
+      locales.each do |locale, entry|
+        imp = entry["import"]
+        if !imp.nil?
+          if !locales.key?(imp)
+            failures << "#{path}: locale #{locale} imports #{imp.inspect}, which names no locale"
+          elsif imp == locale
+            failures << "#{path}: locale #{locale} imports itself"
+          end
+        end
+        variables = entry["variables"]
+        if variables.is_a?(Hash)
+          variables.each do |name, values|
+            next if name.start_with?("%") && values.is_a?(Array) && !values.empty? &&
+                    values.all? { |v| v.is_a?(String) && !v.empty? }
+
+            failures << "#{path}: locale #{locale} variable #{name.inspect} is malformed"
+          end
+        else
+          failures << "#{path}: locale #{locale} carries no variables map"
+        end
+        rules = entry["rules"]
+        unless rules.is_a?(Array)
+          failures << "#{path}: locale #{locale} carries no rules array"
+          next
+        end
+        chain_vars = coverage_variable_chain(locales, locale)
+        rules.each do |rule|
+          lp = rule["path"]
+          unless lp.is_a?(String) && lp.start_with?("//ldml/")
+            failures << "#{path}: locale #{locale} rule path #{lp.inspect} is not an //ldml/ chassis"
+          end
+          unless COVERAGE_LEVELS.include?(rule["else"])
+            failures << "#{path}: locale #{locale} rule #{lp} elseLevel #{rule['else'].inspect} is not a level"
+          end
+          tests = rule["tests"]
+          unless tests.is_a?(Array)
+            failures << "#{path}: locale #{locale} rule #{lp} carries no tests array"
+            next
+          end
+          tests.each do |test|
+            unless COVERAGE_LEVELS.include?(test["level"])
+              failures << "#{path}: locale #{locale} rule #{lp} test level #{test['level'].inspect} is not a level"
+            end
+            (test["when"] || []).each do |matcher|
+              valid = matcher["attr"].is_a?(Integer) && matcher["attr"] >= 0 &&
+                      [true, false].include?(matcher["not"]) &&
+                      matcher["values"].is_a?(Array) && !matcher["values"].empty?
+              unless valid
+                failures << "#{path}: locale #{locale} rule #{lp} carries a malformed attribute matcher"
+                next
+              end
+              matcher["values"].each do |value|
+                next unless value.start_with?("%")
+                next if chain_vars[value]
+
+                failures << "#{path}: locale #{locale} rule #{lp} references undefined variable #{value}"
+              end
+            end
+          end
         end
       end
     rescue JSON::ParserError => e

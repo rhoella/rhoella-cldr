@@ -59,6 +59,14 @@
         },
         "fallback_format": {
           "type": "string"
+        },
+        "gmt_format_alt_utc": {
+          "type": "string",
+          "description": "CLDR 49 alt-utc form of gmtFormat (the localized \"UTC\" equivalent, e.g. UTC{0})."
+        },
+        "gmt_unknown_format_alt_utc": {
+          "type": "string",
+          "description": "CLDR 49 alt-utc form of gmtUnknownFormat (e.g. UTC+?)."
         }
       }
     },

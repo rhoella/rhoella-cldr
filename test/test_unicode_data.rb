@@ -494,14 +494,24 @@ check("line rules and Line_Break properties carry the Unicode 18 revisions [187-
   line = SEG_RULES["rulesets"]["line"]
   lb12a = line["rules"].find { |r| r["id"] == "12.1" }
   assert lb12a, "line rule 12.1 missing"
-  assert_equal "[^ $SP $BA $HY $HH] × $GL", lb12a["rule"], "LB12a carries the Unicode 18 final text (no break between BA and GL)"
+  # UAX #14 rev 57 LB12a [187-C46]: [^SP HY HH] × GL — BA is no longer
+  # excluded, so BA followed by GL does not break. CLDR 49.1's rule 12.1
+  # carries the pre-revision form ([^ $SP $BA $HY $HH] × $GL); the
+  # override replaces it (rhoella/rhoella-cldr#179).
+  assert_equal "[^ $SP $HY $HH] × $GL", lb12a["rule"], "LB12a carries the Unicode 18 final text (no break between BA and GL)"
+
+  ov = (SEG_RULES["overrides"] || []).find { |o| o["ruleset"] == "line" && o["rule_id"] == "12.1" }
+  assert ov, "no override record for line 12.1"
+  assert_equal "[^ $SP $HY $HH] × $GL", ov["unicode_rule"], "LB12a override unicode_rule matches the baked rule"
+  assert_equal "[^ $SP $BA $HY $HH] × $GL", ov["cldr_rule"], "LB12a override records the CLDR 49.1 pre-revision text"
+  assert ov["source"].include?("UAX #14") && ov["source"].include?("187-C46"),
+         "LB12a override source names the Unicode change: #{ov['source'].inspect}"
+
   assert_equal "BA", value_of("Line_Break", 0x2012), "U+2012 FIGURE DASH is BA"
   assert_equal "BA", value_of("Line_Break", 0x2013), "U+2013 EN DASH is BA"
   assert_equal "HH", value_of("Line_Break", 0x00AD), "U+00AD SOFT HYPHEN is HH"
   assert_equal "IS", value_of("Line_Break", 0x00B7), "U+00B7 MIDDLE DOT is IS"
   assert_equal "IS", value_of("Line_Break", 0x0387), "U+0387 GREEK ANO TELEIA is IS"
-  # no line override: CLDR 49.1's rule 12.1 and the UCD 18.0.0 Line_Break values already are the final ones
-  assert((SEG_RULES["overrides"] || []).none? { |o| o["ruleset"] == "line" }, "no line overrides expected")
 end
 
 check("Indic_Conjunct_Break carries the UCD 18.0.0 derived values") do

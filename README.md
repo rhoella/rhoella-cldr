@@ -1,5 +1,7 @@
 # rhoella-cldr
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/rhoella/rhoella-cldr/badge)](https://securityscorecards.dev/viewer/?uri=github.com/rhoella/rhoella-cldr)
+
 The sealed CLDR locale data package for the
 [rhoella](https://github.com/rhoella/rhoella) fleet.
 
@@ -245,11 +247,27 @@ plural SELECT arm) read it.
 ```
 ruby tools/verify_cldr.rb        # the CI gate: seal + inventory + schema (a DIR argument verifies a subset package)
 ruby tools/verify_cldr.rb DIR    # the same gate on a sealed package directory (e.g. a subset)
-ruby tools/schema_check.rb       # the schema gate alone (all 1,316 artifacts)
+ruby tools/schema_check.rb       # the schema gate alone (all 1,324 artifacts)
 ruby tools/bake_cldr.rb          # re-bake at the pinned release (deliberate, offline)
 ruby test/test_subset_package.rb # the subset builder tests
 ruby -Ilib test/test_loader.rb   # the Ruby verified HTTP loader tests
 ```
+
+## Trust signals
+
+- **Build provenance**: the npm tarball, the PyPI wheel and the crates.io
+  `.crate` are attested with SLSA build provenance through
+  `actions/attest-build-provenance` in the release workflows — verify a
+  downloaded file with
+  `gh attestation verify <file> --repo rhoella/rhoella-cldr`.
+- **Trusted publishing**: npm, PyPI and crates.io uploads use OIDC
+  trusted publishing with no long-lived tokens; the gem publishes
+  through the metanorma/ci reusable workflow.
+- **Sealed data**: every artifact is SHA-256 sealed in `manifest.json`
+  and verified by `tools/verify_cldr.rb` (seal, inventory, schemas) —
+  see `SECURITY.md` for the scope of the seal guarantee.
+- **Scorecard**: the repository is scored by the OpenSSF Scorecard
+  (badge above, `.github/workflows/scorecard.yml`).
 
 ## License
 

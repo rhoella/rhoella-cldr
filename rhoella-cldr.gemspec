@@ -13,7 +13,8 @@ Gem::Specification.new do |spec|
     "calendar symbol tables for the gregorian and sixteen non-gregorian CLDR calendars, " \
     "list patterns, per-locale number symbols) baked from " \
     "unicode-org/cldr-json at the release pinned in data/manifest.json. Pure data — no code " \
-    "beyond the package PATH constant, no dependencies. Install it alongside rhoella when " \
+    "beyond the package PATH constant and the verified on-demand HTTP loader " \
+    "(Rhoella::Cldr::Remote), no dependencies. Install it alongside rhoella when " \
     "the locale functions (SPELLOUT, ORDINAL, LIST, plural categories, calendar symbols, " \
     "number symbols) are needed; without it, rhoella's core Fluent resolution works and the " \
     "locale functions raise the named install-hint error."
@@ -32,6 +33,6 @@ Gem::Specification.new do |spec|
   }
 
   spec.required_ruby_version = ">= 3.0"
-  spec.files = Dir["lib/**/*.rb", "data/**/*.json", "data/**/*.bin", "schemas/**/*.json", "README.md"]
+  spec.files = Dir["lib/**/*.rb", "data/**/*.json", "data/**/*.bin", "schemas/**/*.json", "docs/**/*.md", "README.md"]
   spec.require_paths = ["lib"]
 end

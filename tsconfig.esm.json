@@ -6,5 +6,5 @@
     "rootDir": "ts/src",
     "outDir": "dist"
   },
-  "include": ["ts/src/core.ts", "ts/src/index.ts"]
+  "include": ["ts/src/core.ts", "ts/src/index.ts", "ts/src/fetch.ts", "ts/src/errors.ts"]
 }

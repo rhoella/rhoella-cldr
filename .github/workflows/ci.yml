@@ -36,6 +36,10 @@ jobs:
         run: |
           ruby tools/bake_crate_payload.rb
           ruby tools/payload_check.rb
+      - name: The subset builder and the Ruby verified HTTP loader (rhoella-cldr#169)
+        run: |
+          ruby test/test_subset_package.rb
+          ruby -Ilib test/test_loader.rb
 
   # Packaged-gem gate: build the gemspec, install the tarball in a scratch
   # dir, and require the data file — PATH must resolve to the packaged

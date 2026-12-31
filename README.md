@@ -21,8 +21,11 @@ path explicitly).
 
 ## What ships
 
-Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant, no
-dependencies. 1,316 artifacts, 85,331,445 bytes, checksum-sealed, baked from
+Pure data — no code beyond the `Rhoella::Cldr::Data::PATH` constant and
+the verified loaders (the gem's `Rhoella::Cldr::Remote` HTTP loader;
+the npm/PyPI wrappers' offline and on-demand loaders), no dependencies.
+1,318 artifacts, 86,765,463 bytes of JSON (plus 727 baked binaries),
+checksum-sealed, baked from
 [unicode-org/cldr-json](https://github.com/unicode-org/cldr-json) at one
 pinned release:
 
@@ -119,6 +122,49 @@ schema (every artifact validates against its family JSON Schema in
 `schemas/`). The committed artifacts are never regenerated in place; a
 data upgrade is a deliberate re-bake at a bumped release.
 
+## Data distribution
+
+The full package is 1,318 JSON artifacts (86.8 MB) plus 727 baked
+binaries (83.8 MB) — most hosts need a handful of locales. The decision
+tree — **full package** (unchanged) vs **subset package** vs **verified
+on-demand HTTP fetch** — is in
+[`docs/data-distribution.md`](docs/data-distribution.md). Shipped in
+0.2.50:
+
+- **Subset builder** — `tools/subset_package.rb` writes a
+  locale/family subset of the sealed package (seals copied verbatim,
+  manifest rebuilt, deterministic, verified by `tools/verify_cldr.rb`):
+
+  ```
+  ruby tools/subset_package.rb --src data --out DIR --locales en,ja[,zh-Hant] [--families a,b]
+  ruby tools/subset_package.rb --list-families
+  ```
+
+  The output is a complete sealed package the offline loaders read
+  unchanged (`RHOELLA_CLDR_DATA=DIR`, or the explicit dir argument).
+- **Verified on-demand HTTP loaders** — fetch `manifest.json` once,
+  then only the artifacts a call needs; each artifact's sha256 and byte
+  size is verified against the manifest **before** it is parsed or
+  served, a mismatch raises the wrapper's data error naming the
+  artifact, and verified artifacts are cached per loader:
+  - TypeScript/JavaScript: `rhoella-cldr/fetch` (`remote(baseUrl)`;
+    browser-clean — global `fetch` + WebCrypto SHA-256) — also
+    re-exported from the main entry;
+  - Python: `rhoella_cldr.remote(base_url)` / `RemotePackage`;
+  - Ruby: `Rhoella::Cldr::Remote.new(base_url)` (`require "rhoella/cldr/loader"`);
+  - Rust: the crate embeds its data and carries no network stack —
+    `parse_manifest` + `verify_artifact` are the in-memory seam for a
+    host's own HTTP client.
+
+  ```
+  ruby -Ilib -e 'require "rhoella/cldr/loader"; r = Rhoella::Cldr::Remote.new("https://cdn.example/rhoella-cldr/0.2.50"); p r.calendar("en")["locale"]'
+  ```
+
+**Deferred to the owner decision:** per-locale/per-region *registry*
+package splits (npm scoped packages, PyPI extras, gem variants, crate
+features) are not published — the subset builder and the on-demand
+loaders cover the need without multiplying registry entries.
+
 ## JSON Schemas
 
 `schemas/` holds one [JSON Schema](https://json-schema.org/) (draft
@@ -180,9 +226,12 @@ plural SELECT arm) read it.
 ## Development
 
 ```
-ruby tools/verify_cldr.rb        # the CI gate: seal + inventory + schema
+ruby tools/verify_cldr.rb        # the CI gate: seal + inventory + schema (a DIR argument verifies a subset package)
+ruby tools/verify_cldr.rb DIR    # the same gate on a sealed package directory (e.g. a subset)
 ruby tools/schema_check.rb       # the schema gate alone (all 1,316 artifacts)
 ruby tools/bake_cldr.rb          # re-bake at the pinned release (deliberate, offline)
+ruby test/test_subset_package.rb # the subset builder tests
+ruby -Ilib test/test_loader.rb   # the Ruby verified HTTP loader tests
 ```
 
 ## License

@@ -266,7 +266,10 @@ module SchemaCheck
 
   # Validate every sealed artifact (plus manifest.json and delta.json)
   # against its family schema. Returns failure strings; empty on success.
-  def self.run(data_dir, schema_dir = SCHEMA_DIR)
+  # strict_families: the full-package gate (every family schema in
+  # schemas/ must be referenced by a sealed artifact); a subset package
+  # carries only some families, so its verification passes false.
+  def self.run(data_dir, schema_dir = SCHEMA_DIR, strict_families: true)
     failures = []
     validator = Validator.new(schema_dir)
     manifest = JSON.parse(File.read(File.join(data_dir, "manifest.json")))
@@ -294,8 +297,10 @@ module SchemaCheck
       validate_one(validator, instance, path, schema_file, failures)
     end
 
-    (Dir.glob("*.schema.json", base: schema_dir) - used.uniq - [COMMON]).each do |unused|
-      failures << "schemas/#{unused} is not referenced by any artifact family"
+    if strict_families
+      (Dir.glob("*.schema.json", base: schema_dir) - used.uniq - [COMMON]).each do |unused|
+        failures << "schemas/#{unused} is not referenced by any artifact family"
+      end
     end
 
     failures

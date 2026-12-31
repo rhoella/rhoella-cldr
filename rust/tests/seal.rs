@@ -4,7 +4,8 @@
 
 use rhoella_cldr::{
     artifact_bytes, artifact_names, calendar, list_patterns, load, locales, manifest,
-    number_symbols, plural_rules, rbnf, verify, verify_bytes, CldrDataError,
+    number_symbols, parse_manifest, plural_rules, rbnf, verify, verify_artifact, verify_bytes,
+    CldrDataError, MANIFEST_BYTES,
 };
 
 #[test]
@@ -130,4 +131,63 @@ fn truncated_bytes_raise_the_named_size_error() {
         }
         other => panic!("expected SizeMismatch, got {:?}", other.map(|_| ())),
     }
+}
+
+#[test]
+fn fetched_manifest_and_artifacts_verify_in_memory() {
+    // The on-demand HTTP seam (rhoella/rhoella-cldr#169): a host fetches
+    // manifest.json + only the artifacts a locale needs, then verifies
+    // each one against the manifest seal before parsing it.
+    let fetched = parse_manifest(MANIFEST_BYTES).expect("the embedded manifest parses");
+    let entry = fetched.artifacts.get("calendars/en.json").expect("sealed").clone();
+    let bytes = artifact_bytes("calendars/en.json").expect("embedded");
+
+    let parsed = verify_artifact(&fetched, "calendars/en.json", bytes).expect("verified");
+    assert_eq!(parsed["locale"], "en");
+    assert_eq!(parsed["gregorian"]["months"]["format"]["wide"]["1"], "January");
+
+    // Tampered bytes refuse loudly (the checksum names the artifact).
+    let mut tampered = bytes.to_vec();
+    tampered[20] ^= 0x01;
+    match verify_artifact(&fetched, "calendars/en.json", &tampered) {
+        Err(CldrDataError::SealMismatch { artifact, expected, actual }) => {
+            assert_eq!(artifact, "calendars/en.json");
+            assert_eq!(expected, entry.sha256);
+            assert_ne!(actual, entry.sha256);
+        }
+        other => panic!("expected SealMismatch, got {:?}", other.map(|_| ())),
+    }
+
+    // Truncated bytes fail the byte-size seal.
+    match verify_artifact(&fetched, "calendars/en.json", &bytes[..10]) {
+        Err(CldrDataError::SizeMismatch { artifact, expected, actual }) => {
+            assert_eq!(artifact, "calendars/en.json");
+            assert_eq!(expected, entry.bytes);
+            assert_eq!(actual, 10);
+        }
+        other => panic!("expected SizeMismatch, got {:?}", other.map(|_| ())),
+    }
+
+    // A key outside the manifest is refused before parsing.
+    let err = verify_artifact(&fetched, "calendars/xx.json", b"{}").expect_err("unknown artifact");
+    assert!(matches!(err, CldrDataError::UnknownArtifact(ref name) if name == "calendars/xx.json"));
+
+    // A subset package manifest — the same four keys tools/subset_package.rb
+    // writes (cldr_release, locales, artifacts, baked) — parses and seals.
+    let subset = format!(
+        r#"{{"cldr_release":"{}","locales":["en"],"artifacts":{{"calendars/en.json":{{"sha256":"{}","bytes":{}}}}},"baked":{{}}}}"#,
+        fetched.cldr_release, entry.sha256, entry.bytes
+    );
+    let subset_manifest = parse_manifest(subset.as_bytes()).expect("a subset manifest parses");
+    assert_eq!(subset_manifest.locales, vec!["en".to_string()]);
+    assert_eq!(subset_manifest.artifacts.len(), 1);
+    let parsed = verify_artifact(&subset_manifest, "calendars/en.json", bytes).expect("verified");
+    assert_eq!(parsed["locale"], "en");
+    // The subset manifest does not seal a locale it excludes.
+    let err = verify_artifact(&subset_manifest, "calendars/ja.json", bytes).expect_err("not sealed");
+    assert!(matches!(err, CldrDataError::UnknownArtifact(ref name) if name == "calendars/ja.json"));
+
+    // A manifest that is not JSON is a Json error, not a panic.
+    let err = parse_manifest(b"{not json").expect_err("malformed manifest");
+    assert!(matches!(err, CldrDataError::Json(_)));
 }

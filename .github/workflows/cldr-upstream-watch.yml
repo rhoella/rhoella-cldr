@@ -1,0 +1,41 @@
+name: CLDR upstream watch
+
+# CLDR next-release drift report — report-only, never gates
+# (rhoella/rhoella-cldr#178). Checks the CLDR release note page, the
+# unicode-org/cldr release-<N> branch/tag, the cldr-json releases, the
+# npm cldr-core dist-tags and the unicode.org/Public/cldr/ index against
+# our pinned CLDR_RELEASE (tools/bake_cldr.rb) and writes a readiness
+# report to the job summary (+ the JSON report as an artifact). When a
+# snapshot is detected the report points at docs/cldr50-checklist.md and
+# `CLDR_RELEASE=<REL> ruby tools/cldr_dry_run.rb`.
+
+on:
+  schedule:
+    - cron: "37 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+      - name: The CLDR upstream readiness report
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ruby tools/cldr_upstream_watch.rb --json cldr-upstream-watch.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload the JSON report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cldr-upstream-watch
+          path: cldr-upstream-watch.json

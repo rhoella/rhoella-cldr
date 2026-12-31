@@ -114,6 +114,17 @@ reproducibility rehearsal; `.github/workflows/bake-repro.yml` runs it
 weekly and on dispatch. The CLDR 50 migration checklist lives in the
 rhoella gem's `docs/locale-data-package.md` (§ The bake pipeline).
 
+CLDR 50 readiness (rhoella/rhoella-cldr#178):
+[`docs/cldr50-checklist.md`](docs/cldr50-checklist.md) is the
+release-day checklist. `ruby tools/cldr_upstream_watch.rb` is the
+report-only upstream watch (the release note page, the `release-<N>`
+branch/tag, the cldr-json releases, the npm `cldr-core` dist-tags and
+the `unicode.org/Public/cldr/` index against the pin) run weekly by
+`.github/workflows/cldr-upstream-watch.yml`; `ruby tools/cldr_dry_run.rb
+--release REL` bakes a candidate release in a scratch git worktree and
+reports the delta without touching the checkout (`--plan` prints the
+steps and the fetch URLs). No bake changes until CLDR 50 ships.
+
 ## The seal discipline
 
 `data/manifest.json` carries a sha256 and the byte size for every

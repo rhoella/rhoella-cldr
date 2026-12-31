@@ -1,15 +1,17 @@
 # frozen_string_literal: true
 
-# The Unicode data bake tests (rhoella/rhoella#442, #445): the four
-# artifacts the segmentation and transform/unit-conversion engines read —
-# unicode-properties.json (UCD 18.0.0 property tables), segmentation-rules.json
-# (CLDR segmentation rule chains), transforms.json (the CLDR transform
-# rules + alias index) and unit-conversion.json (the CLDR conversion
-# tables) — are sealed, complete, and consistent with each other: every
-# Unicode property reference in every baked CLDR rule resolves against
-# the property artifact under the documented lookup rules, the
-# segmentation and transform shapes hold, and the unit-conversion tables
-# reproduce known conversions (exact rational arithmetic).
+# The Unicode data bake tests (rhoella/rhoella#442, #445, rhoella-cldr#179):
+# the artifacts the segmentation and transform/unit-conversion engines read
+# — unicode-properties.json (UCD 18.0.0 property tables),
+# segmentation-rules.json (CLDR segmentation rule chains), transforms.json
+# (the CLDR transform rules + alias index), unit-conversion.json (the CLDR
+# conversion tables) and break-dfa.json (the L2/26-135 PRI #555 Unicode
+# 18.0.0 break DFAs) — are sealed, complete, and consistent with each
+# other: every Unicode property reference in every baked CLDR rule and
+# DFA symbol resolves against the property artifact under the documented
+# lookup rules, the segmentation, transform and DFA shapes hold, and the
+# unit-conversion tables reproduce known conversions (exact rational
+# arithmetic).
 #
 #   ruby test/test_unicode_data.rb
 
@@ -28,6 +30,7 @@ PROPS = artifact("unicode-properties.json")
 SEG_RULES = artifact("segmentation-rules.json")
 TRANSFORMS = artifact("transforms.json")
 UNITS = artifact("unit-conversion.json")
+BREAK_DFA = artifact("break-dfa.json")
 
 # --- the documented property lookup -------------------------------------------------
 
@@ -79,7 +82,7 @@ end
 # --- tests ----------------------------------------------------------------------------
 
 check("the four artifacts are sealed in the manifest") do
-  %w[unicode-properties.json segmentation-rules.json transforms.json unit-conversion.json].each do |name|
+  %w[unicode-properties.json segmentation-rules.json transforms.json unit-conversion.json break-dfa.json].each do |name|
     assert MANIFEST["artifacts"].key?(name), "#{name} is not sealed"
     assert_equal MANIFEST["cldr_release"], artifact(name)["cldr_release"], "#{name} release"
   end
@@ -87,6 +90,8 @@ check("the four artifacts are sealed in the manifest") do
   assert_equal "18.0.0", PROPS["unicode_version"]
   assert_equal PROPS["unicode_version"], SEG_RULES["unicode_version"]
   assert_equal PROPS["unicode_version"], TRANSFORMS["unicode_version"]
+  assert_equal PROPS["unicode_version"], BREAK_DFA["unicode_version"]
+  assert_equal "unicode-properties.json", BREAK_DFA["properties_artifact"]
 end
 
 check("unicode-properties tables cover U+0000..U+10FFFF exactly once") do
@@ -504,6 +509,153 @@ check("Indic_Conjunct_Break carries the UCD 18.0.0 derived values") do
   assert_equal "Linker", value_of("Indic_Conjunct_Break", 0x094D), "U+094D DEVANAGARI VIRAMA is Linker"
   assert_equal "Extend", value_of("Indic_Conjunct_Break", 0x093C), "U+093C DEVANAGARI NUKTA is Extend"
   assert_equal "None", value_of("Indic_Conjunct_Break", 0x0041), "U+0041 A is None"
+end
+
+# --- the UAX #14/#29 break-DFA tables (L2/26-135, PRI #555, #179) ------------------
+
+# UAX #44 loose matching of a property name/value token (case, spaces,
+# underscores and hyphens ignored — the DFA symbol sets spell
+# `[:LineBreak = Complex_Context:]` beside `\p{Line_Break=Quotation}`).
+def loose_key(map, token)
+  return token if map.key?(token)
+
+  norm = ->(s) { s.downcase.gsub(/[\s_-]/, "") }
+  map.keys.find { |k| norm.call(k) == norm.call(token) }
+end
+
+# Resolve a \p{...} / [:...:] property reference (the DFA spelling) to
+# [canonical property, canonical value].
+def resolve_dfa_property(inner)
+  pa = PROPS["property_aliases"]
+  va = PROPS["value_aliases"]
+  if inner.include?("=")
+    p_tok, v_tok = inner.split("=", 2).map(&:strip)
+    pkey = loose_key(pa, p_tok)
+    raise "unknown DFA property #{p_tok.inspect}" unless pkey
+
+    prop = pa[pkey]
+    vkey = loose_key(va[prop] || {}, v_tok)
+    canon = vkey ? va[prop][vkey] : v_tok
+    raise "unknown DFA value #{prop}=#{v_tok.inspect}" unless PROPS["properties"][prop].key?(canon)
+
+    [prop, canon]
+  else
+    resolve_property_expression(inner)
+  end
+end
+
+# Every property reference of a UnicodeSet expression (the \p{...} and
+# [:...:] forms; \N{...} character names are not property references).
+def dfa_property_refs(expr)
+  refs = []
+  expr.scan(/\\[pP]\{([^{}]+)\}/) { |m| refs << m[0] }
+  expr.scan(/\[:([^:\]]+):\]/) { |m| refs << m[0] }
+  refs
+end
+
+check("break-dfa.json carries the four Unicode 18.0.0 break DFAs") do
+  kinds = BREAK_DFA["kinds"]
+  assert_equal %w[grapheme line sentence word], kinds.keys.sort
+  expected = {
+    "grapheme" => [20, 14, 99],
+    "word" => [24, 27, 223],
+    "sentence" => [14, 13, 103],
+    "line" => [72, 144, 7592],
+  }
+  expected.each do |kind, (nsym, nstate, ntrans)|
+    k = kinds[kind]
+    assert_equal nsym, k["symbols"].size, "#{kind} symbols"
+    assert_equal nstate, k["states"].size, "#{kind} states"
+    assert_equal ntrans, k["transitions"].size, "#{kind} transitions"
+    assert_equal "START", k["states"].first["name"], "#{kind} first state is START"
+  end
+  # the end-of-text symbol per kind (L2/26-135 §9.3.2: "the symbol containing the string eot")
+  assert_equal "eot", kinds["grapheme"]["eot_symbol"]
+  assert_equal "eot", kinds["word"]["eot_symbol"]
+  assert_equal "Sep|eot", kinds["sentence"]["eot_symbol"]
+  assert_equal "BK|NL|eot", kinds["line"]["eot_symbol"]
+  # the line DFA's lookahead ("ZW / CM", ZWJ no-break-before-CM)
+  line = kinds["line"]
+  la_states = line["states"].select { |s| s["lookahead"] }
+  assert_equal ["ZW / CM"], la_states.map { |s| s["lookahead"] }.uniq
+  acc = line["states"].select { |s| !%w[Yes No].include?(s["accepting"]) }
+  assert_equal ["ZW / CM"], acc.map { |s| s["accepting"] }.uniq
+  # the word break types and the dictionary-symbol fallbacks (complex-context scripts)
+  assert_equal ["Letter", "Number"], kinds["word"]["states"].map { |s| s["break_type"] }.compact.uniq.sort
+  assert_equal ["Nonterminated"], kinds["sentence"]["states"].map { |s| s["break_type"] }.compact.uniq
+  assert_equal ["Mandatory"], line["states"].map { |s| s["break_type"] }.compact.uniq
+  fb = kinds["line"]["symbols"].select { |s| s["fallback"] }.to_h { |s| [s["name"], s["fallback"]] }
+  assert_equal({ "SAmMnmMc" => "AImEastAsian|ALmEastAsianmDottedCircle|SG|XXmExtPictUnassigned",
+                 "SA_Mn|SA_Mc" => "CM" }, fb)
+  # the line shadow symbols (string-only definitions, never encountered untailored)
+  shadows = line["symbols"].select { |s| s["strings"].include?("EAST_ASIAN_LOOSE_IN") }
+  assert_equal 1, shadows.size
+  assert_equal "[[{EAST_ASIAN_LOOSE_IN}]]", shadows.first["set"]
+end
+
+check("break-dfa.json tailorings carry the CSS line-break and Greek sentence mappings") do
+  t = BREAK_DFA["tailorings"]
+  assert_equal({ "line" => %w[cj loose loose_cj normal normal_cj], "sentence" => ["el"] },
+               { "line" => t["line"].keys.sort, "sentence" => t["sentence"].keys.sort })
+  assert_equal [2, 4, 16, 1, 4], %w[cj loose loose_cj normal normal_cj].map { |k| t["line"][k].size }
+  assert_equal 1, t["sentence"]["el"].size
+  assert_equal({ "from" => "\\p{lb=CJ}", "to" => "[あ]" }, t["line"]["normal"].first)
+  # the shadow-symbol tailorings: line classes mapped onto the line DFA's shadow symbols
+  loose = t["line"]["loose"]
+  assert(loose.any? { |m| m["from"] == "[[:lb=IN:] - [\\p{ea=F}\\p{ea=W}\\p{ea=H}]]" && m["to"] == "[{NON_EAST_ASIAN_LOOSE_IN}]" },
+         "loose maps non-East-Asian IN onto the NON_EAST_ASIAN_LOOSE_IN shadow symbol")
+  loose_cj = t["line"]["loose_cj"]
+  assert loose_cj.any? { |m| m["from"] == "[:lb=HH:]" && m["to"] == "[{LOOSE_HYPHEN}]" },
+         "loose_cj maps HH onto the LOOSE_HYPHEN shadow symbol"
+  # the Greek sentence tailoring: \N{SEMICOLON} (U+003B) and \N{GREEK QUESTION MARK} (U+037E) → [?]
+  el = t["sentence"]["el"].first
+  assert_equal "[\\N{SEMICOLON} \\N{GREEK QUESTION MARK}]", el["from"]
+  assert_equal "[?]", el["to"]
+end
+
+check("every break-DFA property reference resolves against unicode-properties.json") do
+  kinds = BREAK_DFA["kinds"]
+  kinds.each do |kind, entry|
+    entry["symbols"].each do |sym|
+      refs = dfa_property_refs(sym["set"])
+      if refs.empty?
+        # only the string-only definitions carry no property reference: the end-of-text
+        # symbol ([[{eot}]]) and the line shadow symbols ([[{NAME}]])
+        assert sym["strings"].any?, "#{kind} symbol #{sym['name']} carries no property reference"
+        next
+      end
+
+      refs.each do |ref|
+        prop, val = resolve_dfa_property(ref)
+        assert PROPS["properties"][prop].key?(val), "#{kind} #{sym['name']}: #{prop}=#{val} missing"
+      end
+    end
+  end
+  BREAK_DFA["tailorings"].each do |kind, map|
+    map.each do |key, list|
+      list.each do |m|
+        [m["from"], m["to"]].each do |expr|
+          next if expr.gsub(/\\N\{[^}]+\}/, "").include?("\\N{") == false &&
+                  dfa_property_refs(expr.gsub(/\\N\{[^}]+\}/, "")).empty?
+
+          dfa_property_refs(expr.gsub(/\\N\{[^}]+\}/, "")).each do |ref|
+            prop, val = resolve_dfa_property(ref)
+            assert PROPS["properties"][prop].key?(val), "tailoring #{kind}/#{key}: #{prop}=#{val} missing"
+          end
+        end
+      end
+    end
+  end
+  # the concrete lookups the DFAs depend on
+  assert_equal ["Line_Break", "QU"], resolve_dfa_property("Line_Break=Quotation")
+  assert_equal ["Line_Break", "SA"], resolve_dfa_property("LineBreak = Complex_Context") # loose-matched name
+  assert_equal ["East_Asian_Width", "W"], resolve_dfa_property("ea=W")
+  assert_equal ["General_Category", "Cn"], resolve_dfa_property("gc=Cn")
+  assert_equal ["Extended_Pictographic", "True"], resolve_dfa_property("Extended_Pictographic=True")
+  assert_equal ["Word_Break", "ALetter"], resolve_dfa_property("Word_Break=ALetter")
+  assert_equal ["Grapheme_Cluster_Break", "Extend"], resolve_dfa_property("Grapheme_Cluster_Break=Extend")
+  assert_equal ["Indic_Conjunct_Break", "Linker"], resolve_dfa_property("Indic_Conjunct_Break=Linker")
+  assert_equal ["Script", "Hiragana"], resolve_dfa_property("Hiragana")
 end
 
 finish!

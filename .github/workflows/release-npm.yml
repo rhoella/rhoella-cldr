@@ -5,12 +5,21 @@ name: release-npm
 # Actions OIDC). The npm package registers this repo, workflow filename
 # and (blank) environment as its trusted publisher. Versions bump
 # together with the sealed data across all four legs.
+#
+# Trust signals (rhoella/rhoella#466): the packed tarball (npm pack runs
+# the prepack build) is attested with SLSA build provenance through
+# actions/attest-build-provenance (Sigstore OIDC; `attestations: write`
+# + `id-token: write`), and the attested tarball is what gets published.
+# Verify a downloaded tarball with
+# `gh attestation verify rhoella-cldr-<ver>.tgz --repo rhoella/rhoella-cldr`.
 
 on:
   workflow_dispatch:
 
 permissions:
+  contents: read
   id-token: write
+  attestations: write
 
 jobs:
   publish:
@@ -22,4 +31,11 @@ jobs:
           node-version: "24"
           registry-url: "https://registry.npmjs.org/"
       - run: npm install --no-audit --no-fund
-      - run: npm publish
+      - name: Pack the tarball (prepack builds dist/)
+        run: npm pack
+      - name: Attest the npm tarball (SLSA build provenance)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: "rhoella-cldr-*.tgz"
+      - name: Publish the attested tarball
+        run: npm publish ./rhoella-cldr-*.tgz

@@ -6,19 +6,24 @@ name: release-pypi
 # blank environment) converts on this first OIDC publish. The wheel
 # force-includes the repo-root data/ tree — the same sealed bytes, no
 # copy. Versions bump together with the sealed data across all legs.
+#
+# Trust signals (rhoella/rhoella#466): the built wheel is attested with
+# SLSA build provenance through actions/attest-build-provenance (Sigstore
+# OIDC; `attestations: write` + `id-token: write`) before it is uploaded.
+# Verify a downloaded wheel with
+# `gh attestation verify rhoella_cldr-<ver>-*.whl --repo rhoella/rhoella-cldr`.
 
 on:
   workflow_dispatch:
 
 permissions:
+  contents: read
   id-token: write
+  attestations: write
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: python
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -26,6 +31,11 @@ jobs:
           python-version: "3.11"
       - run: pip install build
       - run: python -m build --wheel
+        working-directory: python
+      - name: Attest the built wheel (SLSA build provenance)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: python/dist/*
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
           packages-dir: python/dist

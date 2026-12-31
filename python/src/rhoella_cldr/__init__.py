@@ -26,6 +26,7 @@ __version__ = "0.2.1"
 __all__ = [
     "PATH",
     "CldrDataError",
+    "RemotePackage",
     "artifact_bytes",
     "calendar",
     "list_patterns",
@@ -34,6 +35,7 @@ __all__ = [
     "manifest",
     "number_symbols",
     "plural_rules",
+    "remote",
     "rbnf",
     "verify",
 ]
@@ -175,3 +177,167 @@ def number_symbols(data_path: Optional[str] = None) -> Any:
     the locale's DEFAULT numbering-system id, minimumGroupingDigits and
     the standard decimal format pattern."""
     return load_artifact("number-symbols.json", data_path)
+
+
+# ---------------------------------------------------------------------------
+# The verified on-demand HTTP loader (rhoella/rhoella-cldr#169)
+# ---------------------------------------------------------------------------
+
+
+def _urllib_fetch(url: str) -> bytes:
+    """The default fetch: an HTTP GET (urllib.request), returns the body bytes."""
+    from urllib.request import Request, urlopen
+
+    request = Request(url, headers={"User-Agent": "rhoella-cldr"})
+    with urlopen(request, timeout=60) as response:
+        return response.read()
+
+
+class RemotePackage:
+    """The verified on-demand HTTP loader for a sealed package served over HTTP.
+
+    Fetches ``manifest.json`` (the seal) once, then only the artifacts a
+    call needs — every artifact is verified against the manifest's sha256
+    and byte size BEFORE it is parsed or served, and a mismatch raises
+    :class:`CldrDataError` naming the artifact. Verified artifacts are
+    cached per loader instance (the seal is immutable). Lazy per locale:
+    ``calendar("en")`` fetches only ``calendars/en.json``.
+
+    ``base_url`` is the directory serving ``manifest.json`` and the
+    artifacts (e.g. a subset package written by ``tools/subset_package.rb``
+    or the full package on a static host). ``fetch`` is an injectable
+    ``(url) -> bytes`` callable (default: :func:`_urllib_fetch`); the
+    manifest is the trust root — pin it with ``manifest_sha256`` when the
+    URL is not version-pinned.
+    """
+
+    def __init__(
+        self,
+        base_url: str,
+        *,
+        fetch: Optional[Any] = None,
+        manifest_sha256: Optional[str] = None,
+    ) -> None:
+        if not base_url:
+            raise CldrDataError("remote: base_url must not be empty")
+        self._base_url = base_url.rstrip("/")
+        self._fetch = fetch or _urllib_fetch
+        self._manifest_sha256 = manifest_sha256
+        self._manifest: Optional[dict[str, Any]] = None
+        self._bytes: dict[str, bytes] = {}
+        self._artifacts: dict[str, Any] = {}
+
+    def _get(self, name: str) -> bytes:
+        url = f"{self._base_url}/{name}"
+        try:
+            raw = self._fetch(url)
+        except CldrDataError:
+            raise
+        except Exception as exc:  # noqa: BLE001 — every transport failure is a CldrDataError
+            raise CldrDataError(f"failed to fetch {url}: {exc}") from exc
+        return bytes(raw)
+
+    def manifest(self) -> Any:
+        """The parsed manifest (the seal), fetched once."""
+        if self._manifest is None:
+            raw = self._get("manifest.json")
+            if self._manifest_sha256 is not None:
+                actual = hashlib.sha256(raw).hexdigest()
+                if actual != self._manifest_sha256:
+                    raise CldrDataError(
+                        f"manifest checksum mismatch: expected {self._manifest_sha256}, got {actual} — "
+                        "refusing to trust the fetched manifest"
+                    )
+            try:
+                parsed = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise CldrDataError(f"manifest.json is malformed JSON: {exc}") from exc
+            if (
+                not isinstance(parsed, dict)
+                or not isinstance(parsed.get("artifacts"), dict)
+                or not isinstance(parsed.get("locales"), list)
+            ):
+                raise CldrDataError(
+                    "manifest.json carries no artifacts map/locales — not a sealed package manifest"
+                )
+            self._manifest = parsed
+        return self._manifest
+
+    def locales(self) -> Any:
+        """The locale set the remote package carries."""
+        return self.manifest()["locales"]
+
+    def artifact_bytes(self, name: str) -> bytes:
+        """Raw artifact bytes, fetched on demand and seal-verified before being served."""
+        cached = self._bytes.get(name)
+        if cached is not None:
+            return cached
+        entry = self.manifest()["artifacts"].get(name)
+        if entry is None:
+            raise CldrDataError(f"artifact {name!r} is not in the package manifest")
+        raw = self._get(name)
+        actual = hashlib.sha256(raw).hexdigest()
+        if actual != entry["sha256"]:
+            raise CldrDataError(
+                f"checksum mismatch for {name!r}: expected {entry['sha256']}, got {actual} — "
+                "the fetched artifact does not match the manifest seal; refusing to serve it"
+            )
+        if len(raw) != entry["bytes"]:
+            raise CldrDataError(
+                f"byte size mismatch for {name!r}: manifest {entry['bytes']}, got {len(raw)}"
+            )
+        self._bytes[name] = raw
+        return raw
+
+    def load_artifact(self, name: str) -> Any:
+        """The parsed artifact for an exact manifest key, seal-verified before parsing."""
+        if name not in self._artifacts:
+            raw = self.artifact_bytes(name)
+            try:
+                self._artifacts[name] = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise CldrDataError(f"artifact {name!r} is malformed JSON: {exc}") from exc
+        return self._artifacts[name]
+
+    def verify(self) -> int:
+        """Fetch and verify every artifact in the seal; returns the artifact count."""
+        names = list(self.manifest()["artifacts"])
+        for name in names:
+            self.artifact_bytes(name)
+        return len(names)
+
+    def calendar(self, locale: str) -> Any:
+        """The calendar artifact for a locale (exact key), or None when absent (not fetched)."""
+        name = f"calendars/{locale}.json"
+        if name not in self.manifest()["artifacts"]:
+            return None
+        return self.load_artifact(name)
+
+    def rbnf(self, locale: str) -> Any:
+        """The RBNF artifact for a locale (exact key), or None when absent (not fetched)."""
+        name = f"rbnf/{locale}.json"
+        if name not in self.manifest()["artifacts"]:
+            return None
+        return self.load_artifact(name)
+
+    def plural_rules(self) -> Any:
+        """The whole plural-rules artifact."""
+        return self.load_artifact("plural-rules.json")
+
+    def list_patterns(self) -> Any:
+        """The whole list-patterns artifact."""
+        return self.load_artifact("list-patterns.json")
+
+    def number_symbols(self) -> Any:
+        """The whole number-symbols artifact."""
+        return self.load_artifact("number-symbols.json")
+
+
+def remote(
+    base_url: str,
+    *,
+    fetch: Optional[Any] = None,
+    manifest_sha256: Optional[str] = None,
+) -> RemotePackage:
+    """Create a verified on-demand HTTP loader for the sealed package served at ``base_url``."""
+    return RemotePackage(base_url, fetch=fetch, manifest_sha256=manifest_sha256)

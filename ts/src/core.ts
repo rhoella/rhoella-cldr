@@ -14,20 +14,9 @@
 import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { CldrDataError } from "./errors.js";
 
-/**
- * Raised for every way the sealed package can fail to serve: no data
- * source resolved, a missing manifest, an artifact outside the
- * manifest, a checksum or byte-size mismatch. The message names the
- * artifact and the remedy — wrong locale data must fail loudly, never
- * silently serve.
- */
-export class CldrDataError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "CldrDataError";
-  }
-}
+export { CldrDataError };
 
 /** One manifest entry: the artifact's sha256 and byte size. */
 export interface Seal {

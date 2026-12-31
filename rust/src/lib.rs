@@ -14,6 +14,12 @@
 //! No business logic: rule evaluation, list composition and locale
 //! fallback live in the engine (rhoella-rs). This crate serves
 //! verified bytes and parsed artifacts, by exact key.
+//!
+//! The embedded package is the offline path. For on-demand HTTP loading
+//! (rhoella/rhoella-cldr#169) the host fetches `manifest.json` once and
+//! only the artifacts a locale needs, then calls [`parse_manifest`] and
+//! [`verify_artifact`] on the fetched bytes — the crate itself carries
+//! no network stack.
 
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -140,6 +146,36 @@ pub fn load(name: &str) -> Result<serde_json::Value, CldrDataError> {
     };
     let bytes = artifact_bytes(name).ok_or_else(|| CldrDataError::UnknownArtifact(name.to_string()))?;
     verify_bytes(name, bytes, &seal)?;
+    Ok(serde_json::from_slice(bytes)?)
+}
+
+/// Parse an externally supplied `manifest.json` (e.g. one fetched over
+/// HTTP by an on-demand loader): the seal a remote reader checks the
+/// artifacts it fetches against. The crate itself embeds the manifest at
+/// compile time and carries no network stack — this and
+/// [`verify_artifact`] are the in-memory seam for host-driven fetching
+/// (a subset package's manifest, which carries the same keys plus
+/// `baked`, parses the same way).
+pub fn parse_manifest(bytes: &[u8]) -> Result<Manifest, CldrDataError> {
+    serde_json::from_slice(bytes).map_err(Into::into)
+}
+
+/// Verify externally fetched artifact bytes against a manifest's seal and
+/// parse them: the other half of the on-demand HTTP seam (fetch
+/// `manifest.json` once, fetch only the artifacts a locale needs, then
+/// call this before serving or parsing each one). A key outside the
+/// manifest, a checksum mismatch or a byte-size mismatch is a
+/// [`CldrDataError`] naming the artifact — wrong data never parses.
+pub fn verify_artifact(
+    manifest: &Manifest,
+    name: &str,
+    bytes: &[u8],
+) -> Result<serde_json::Value, CldrDataError> {
+    let seal = manifest
+        .artifacts
+        .get(name)
+        .ok_or_else(|| CldrDataError::UnknownArtifact(name.to_string()))?;
+    verify_bytes(name, bytes, seal)?;
     Ok(serde_json::from_slice(bytes)?)
 }
 

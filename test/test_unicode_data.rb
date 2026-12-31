@@ -155,6 +155,39 @@ check("unicode-properties lookups") do
   assert_equal "True", value_of("Logical_Order_Exception", 0x0E40)
 end
 
+check("unicode-properties honor the UCD @missing defaults") do
+  # DerivedLineBreak.txt @missing ranges: unassigned code points default to
+  # the declared value (the bake fills gaps with these, not with XX).
+  assert_equal "ID", value_of("Line_Break", 0x1FFFD)  # 1FC00..1FFFD Ideographic
+  assert_equal "ID", value_of("Line_Break", 0x1FC00)
+  assert_equal "ID", value_of("Line_Break", 0xFA6E)   # F900..FAFF Ideographic
+  assert_equal "ID", value_of("Line_Break", 0x1F02C)  # 1F000..1F7FF Ideographic
+  assert_equal "ID", value_of("Line_Break", 0x1FA58)  # 1F900..1FAFF Ideographic
+  assert_equal "ID", value_of("Line_Break", 0x2A6E0)  # 20000..2FFFD Ideographic
+  assert_equal "ID", value_of("Line_Break", 0x3134B)  # 30000..3FFFD Ideographic
+  assert_equal "ID", value_of("Line_Break", 0x3FFFD)
+  assert_equal "PR", value_of("Line_Break", 0x20C5)   # 20A0..20CF Prefix_Numeric
+  assert_equal "PR", value_of("Line_Break", 0x20CF)
+  # explicit rows win over the range defaults
+  assert_equal "EB", value_of("Line_Break", 0x1F64B)  # assigned inside 1F000..1F7FF
+  assert_equal "PR", value_of("Line_Break", 0x20A0)   # CURRENCY SIGN, explicit
+  assert_equal "XX", value_of("Line_Break", 0x0378)   # outside any range default
+  # DerivedEastAsianWidth.txt @missing: the CJK ranges default to Wide
+  assert_equal "W", value_of("East_Asian_Width", 0xFA6E)
+  assert_equal "W", value_of("East_Asian_Width", 0x2A6E0)
+  assert_equal "W", value_of("East_Asian_Width", 0x3FFFD)
+  assert_equal "N", value_of("East_Asian_Width", 0x1FFFD) # not a Wide range
+  # the global @missing defaults of the remaining value tables
+  assert_equal "Other", value_of("Grapheme_Cluster_Break", 0x0378)
+  assert_equal "Other", value_of("Word_Break", 0x0378)
+  assert_equal "Other", value_of("Sentence_Break", 0x0378)
+  assert_equal "Unknown", value_of("Script", 0x0378)
+  assert_equal "0", value_of("Canonical_Combining_Class", 0x0378)
+  assert_equal "Cn", value_of("General_Category", 0x0378)
+  assert_equal "No_Block", value_of("Block", 0x2FE0)
+  assert_equal "None", value_of("Indic_Conjunct_Break", 0x0378)
+end
+
 check("unicode-properties general-category groups and aliases") do
   groups = PROPS["properties"]["General_Category"]
   assert groups["L"].any? { |lo, hi| "a".ord.between?(lo, hi) }

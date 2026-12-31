@@ -10,9 +10,15 @@
 # Every table is COMPLETE over U+0000..U+10FFFF: the value lists are
 # sorted, disjoint, inclusive [first, last] code point ranges and their
 # union is the whole code space, so a lookup never needs Unicode
-# defaults. The alias tables carry every UCD property/value name and
-# abbreviation (PropertyAliases.txt, PropertyValueAliases.txt) mapped to
-# the canonical keys of this artifact.
+# defaults. The value tables honor each source file's UCD `@missing`
+# declarations: explicit rows win, then the specific-range @missing
+# defaults (DerivedLineBreak.txt's CJK / emoji-block unassigned ranges
+# default to Ideographic etc.; DerivedEastAsianWidth.txt's to Wide;
+# a later @missing line overrides an earlier one for the same code
+# point), then the global @missing default. The alias tables carry
+# every UCD property/value name and abbreviation
+# (PropertyAliases.txt, PropertyValueAliases.txt) mapped to the
+# canonical keys of this artifact.
 #
 # Sources: the pinned UCD 18.0.0 files below (each sha256-pinned).
 # OFFLINE tooling like bake_cldr.rb: CI never re-bakes; it verifies the
@@ -160,22 +166,78 @@ def complement(ranges)
   out
 end
 
-# rows: [[lo, hi, value], ...] for one or more values; default fills the gaps.
-# Returns { value => normalized ranges } covering U+0000..U+10FFFF exactly once.
-def total_table(rows, default:)
+# Intersection of two range lists (normalized first).
+def intersect_ranges(a, b)
+  a = normalize(a)
+  b = normalize(b)
+  out = []
+  i = 0
+  j = 0
+  while i < a.size && j < b.size
+    lo = [a[i][0], b[j][0]].max
+    hi = [a[i][1], b[j][1]].min
+    out << [lo, hi] if lo <= hi
+    if a[i][1] < b[j][1]
+      i += 1
+    else
+      j += 1
+    end
+  end
+  out
+end
+
+# a minus b (both normalized).
+def subtract_ranges(a, b)
+  remaining = normalize(a)
+  normalize(b).each do |blo, bhi|
+    nxt = []
+    remaining.each do |alo, ahi|
+      if ahi < blo || alo > bhi
+        nxt << [alo, ahi]
+        next
+      end
+      nxt << [alo, blo - 1] if alo < blo
+      nxt << [bhi + 1, ahi] if ahi > bhi
+    end
+    remaining = nxt
+  end
+  remaining
+end
+
+# rows: [[lo, hi, value], ...] for one or more values. The code points
+# the rows leave unassigned are filled from the UCD @missing defaults
+# (defaults: [{lo:, hi:, value:}, ...] in file order: a later line
+# overrides an earlier one; explicit rows always win), then `default`
+# when no global @missing applies. Returns { value => normalized ranges }
+# covering U+0000..U+10FFFF exactly once.
+def total_table(rows, default:, name: nil, defaults: [])
   table = Hash.new { |h, k| h[k] = [] }
   rows.each { |lo, hi, value| table[value] << [lo, hi] }
-  assigned = table.values.flatten(1)
-  table[default].concat(complement(assigned))
+  assigned = normalize(table.values.flatten(1))
+  remaining = complement(assigned)
+
+  global = defaults.find { |d| d[:lo].zero? && d[:hi] == MAX_CP }
+  if global && global[:value] != default
+    raise "#{name}: @missing global default #{global[:raw].inspect} resolves to #{global[:value].inspect}, " \
+          "but the bake default is #{default.inspect}"
+  end
+  defaults.reverse_each do |d|
+    piece = intersect_ranges(remaining, [[d[:lo], d[:hi]]])
+    next if piece.empty?
+
+    table[d[:value]].concat(piece)
+    remaining = subtract_ranges(remaining, [[d[:lo], d[:hi]]])
+  end
+  table[default].concat(remaining)
   table.default = nil
   table = table.transform_values { |ranges| normalize(ranges) }
   cur = 0
   table.values.flatten(1).sort_by(&:first).each do |lo, hi|
-    raise "property table gap/overlap at U+#{cur.to_s(16).upcase} (range #{lo.to_s(16)}..#{hi.to_s(16)})" unless lo == cur
+    raise "property table #{name} gap/overlap at U+#{cur.to_s(16).upcase} (range #{lo.to_s(16)}..#{hi.to_s(16)})" unless lo == cur
 
     cur = hi + 1
   end
-  raise "property table ends at U+#{cur.to_s(16).upcase}, not U+10FFFF" unless cur == MAX_CP + 1
+  raise "property table #{name} ends at U+#{cur.to_s(16).upcase}, not U+10FFFF" unless cur == MAX_CP + 1
 
   table.keys.sort.to_h { |key| [key, table[key].map { |lo, hi| [lo, hi] }] }
 end
@@ -224,6 +286,69 @@ def norm_block(name)
   name.downcase.gsub(/[\s_-]+/, " ").strip
 end
 
+PROPERTY_VALUE_ALIASES = parse_value_aliases
+
+# How a PropertyValueAliases.txt row maps to the canonical value key
+# used by the baked tables (the rows use UCD long names for WB/SB/GCB/
+# InCB/Script, short codes for Line_Break/East_Asian_Width/General_
+# Category, the decimal for Canonical_Combining_Class).
+VALUE_CANONICAL_FOR = {
+  "gc" => ->(fields) { fields[1] },
+  "sc" => ->(fields) { fields[2] || fields[1] },
+  "ccc" => ->(fields) { fields[1] },
+  "ea" => ->(fields) { fields[1] },
+  "lb" => ->(fields) { fields[1] },
+  "WB" => ->(fields) { fields[2] || fields[1] },
+  "SB" => ->(fields) { fields[2] || fields[1] },
+  "GCB" => ->(fields) { fields[2] || fields[1] },
+  "InCB" => ->(fields) { fields[2] || fields[1] },
+}.freeze
+
+# Resolve a UCD value name (long or short) of `abbrev` to the canonical
+# key of the baked table; an unknown name is returned unchanged.
+def value_canonical(abbrev, raw)
+  entries = abbrev && PROPERTY_VALUE_ALIASES[abbrev]
+  return raw unless entries
+
+  entries.each do |fields, _comment|
+    next unless fields[1..].include?(raw)
+
+    return VALUE_CANONICAL_FOR.fetch(abbrev).call(fields)
+  end
+  raw
+end
+
+# The UCD `@missing` default declarations of a property source file:
+# [{lo:, hi:, value:, raw:}, ...] in file order, the value resolved to
+# the canonical table key. `field:` selects a property-column line
+# ("# @missing: 0000..10FFFF; InCB; None"); without it the two-column
+# form ("# @missing: 1FC00..1FFFD; Ideographic") is parsed.
+def missing_defaults(name, abbrev, field: nil)
+  out = []
+  File.foreach(ucd_path(name)) do |line|
+    m = /\A\s*#\s*@missing:\s*([0-9A-Fa-f]+)(?:\.\.([0-9A-Fa-f]+))?\s*;\s*([^#]*)/
+        .match(line)
+    next unless m
+
+    lo = m[1].to_i(16)
+    hi = (m[2] || m[1]).to_i(16)
+    raise "@missing range out of bounds in #{name}: #{line.inspect}" if lo > hi || hi > MAX_CP
+
+    fields = m[3].split(";").map(&:strip)
+    if field
+      next unless fields[0] == field
+
+      raw = fields[1]
+    else
+      raw = fields[0]
+    end
+    raise "@missing for #{name} names no value: #{line.inspect}" if raw.to_s.empty?
+
+    out << { lo: lo, hi: hi, value: value_canonical(abbrev, raw), raw: raw }
+  end
+  out
+end
+
 # --- property tables -------------------------------------------------------
 
 def value_rows(name)
@@ -231,20 +356,50 @@ def value_rows(name)
 end
 
 properties = {}
-properties["General_Category"] = total_table(value_rows("DerivedGeneralCategory.txt"), default: "Cn")
-properties["Script"] = total_table(value_rows("Scripts.txt"), default: "Unknown")
-properties["Block"] = total_table(blocks_rows, default: "No_Block")
-properties["Canonical_Combining_Class"] = total_table(value_rows("DerivedCombiningClass.txt"), default: "0")
-properties["East_Asian_Width"] = total_table(value_rows("DerivedEastAsianWidth.txt"), default: "N")
-properties["Grapheme_Cluster_Break"] = total_table(value_rows("GraphemeBreakProperty.txt"), default: "Other")
-properties["Word_Break"] = total_table(value_rows("WordBreakProperty.txt"), default: "Other")
-properties["Sentence_Break"] = total_table(value_rows("SentenceBreakProperty.txt"), default: "Other")
-properties["Line_Break"] = total_table(value_rows("DerivedLineBreak.txt"), default: "XX")
+properties["General_Category"] = total_table(
+  value_rows("DerivedGeneralCategory.txt"), default: "Cn", name: "General_Category",
+  defaults: missing_defaults("DerivedGeneralCategory.txt", "gc")
+)
+properties["Script"] = total_table(
+  value_rows("Scripts.txt"), default: "Unknown", name: "Script",
+  defaults: missing_defaults("Scripts.txt", "sc")
+)
+properties["Block"] = total_table(
+  blocks_rows, default: "No_Block", name: "Block",
+  defaults: missing_defaults("Blocks.txt", nil)
+)
+properties["Canonical_Combining_Class"] = total_table(
+  value_rows("DerivedCombiningClass.txt"), default: "0", name: "Canonical_Combining_Class",
+  defaults: missing_defaults("DerivedCombiningClass.txt", "ccc")
+)
+properties["East_Asian_Width"] = total_table(
+  value_rows("DerivedEastAsianWidth.txt"), default: "N", name: "East_Asian_Width",
+  defaults: missing_defaults("DerivedEastAsianWidth.txt", "ea")
+)
+properties["Grapheme_Cluster_Break"] = total_table(
+  value_rows("GraphemeBreakProperty.txt"), default: "Other", name: "Grapheme_Cluster_Break",
+  defaults: missing_defaults("GraphemeBreakProperty.txt", "GCB")
+)
+properties["Word_Break"] = total_table(
+  value_rows("WordBreakProperty.txt"), default: "Other", name: "Word_Break",
+  defaults: missing_defaults("WordBreakProperty.txt", "WB")
+)
+properties["Sentence_Break"] = total_table(
+  value_rows("SentenceBreakProperty.txt"), default: "Other", name: "Sentence_Break",
+  defaults: missing_defaults("SentenceBreakProperty.txt", "SB")
+)
+properties["Line_Break"] = total_table(
+  value_rows("DerivedLineBreak.txt"), default: "XX", name: "Line_Break",
+  defaults: missing_defaults("DerivedLineBreak.txt", "lb")
+)
 
 incb_rows = ucd_rows("DerivedCoreProperties.txt")
             .select { |_lo, _hi, fields| fields.size >= 2 && fields[0] == "InCB" }
             .map { |lo, hi, fields| [lo, hi, fields[1]] }
-properties["Indic_Conjunct_Break"] = total_table(incb_rows, default: "None")
+properties["Indic_Conjunct_Break"] = total_table(
+  incb_rows, default: "None", name: "Indic_Conjunct_Break",
+  defaults: missing_defaults("DerivedCoreProperties.txt", "InCB", field: "InCB")
+)
 
 binary_rows = Hash.new { |h, k| h[k] = [] }
 BINARY_PROPERTIES.each do |canonical, file|
@@ -260,7 +415,6 @@ end
 
 # --- the value alias tables -------------------------------------------------
 
-PROPERTY_VALUE_ALIASES = parse_value_aliases
 BLOCK_BY_NORM = blocks_rows.to_h { |_lo, _hi, name| [norm_block(name), name] }
 
 # Canonical General_Category group values (L, LC, M, N, P, S, Z, C) are
@@ -286,17 +440,6 @@ properties["General_Category"] = properties["General_Category"].sort.to_h
 # design — a lookup resolves the group to its member union.)
 
 value_aliases = Hash.new { |h, k| h[k] = {} }
-canonical_for = {
-  "gc" => ->(fields) { fields[1] },
-  "sc" => ->(fields) { fields[2] || fields[1] },
-  "ccc" => ->(fields) { fields[1] },
-  "ea" => ->(fields) { fields[1] },
-  "lb" => ->(fields) { fields[1] },
-  "WB" => ->(fields) { fields[2] || fields[1] },
-  "SB" => ->(fields) { fields[2] || fields[1] },
-  "GCB" => ->(fields) { fields[2] || fields[1] },
-  "InCB" => ->(fields) { fields[2] || fields[1] },
-}.freeze
 
 PROPERTY_VALUE_ALIASES.each do |abbrev, entries|
   next unless VALUE_ALIAS_PROPS.key?(abbrev)
@@ -307,7 +450,7 @@ PROPERTY_VALUE_ALIASES.each do |abbrev, entries|
     canonical = if abbrev == "blk"
                   BLOCK_BY_NORM[norm_block(fields[2] || fields[1])] || BLOCK_BY_NORM[norm_block(fields[1])]
                 else
-                  canonical_for.fetch(abbrev).call(fields)
+                  VALUE_CANONICAL_FOR.fetch(abbrev).call(fields)
                 end
     next if canonical.nil? || !table.key?(canonical)
 

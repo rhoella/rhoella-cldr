@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/break-dfa.schema.json",
+  "title": "break-dfa.json — Unicode UAX #14/#29 break-DFA tables (L2/26-135, PRI #555, Unicode 18.0.0)",
+  "description": "The Unicode deterministic-finite-automaton tables for grapheme cluster, word, sentence and line breaking — L2/26-135 \"Finite automata for line breaking and segmentation\", the PRI #555 review data files for Unicode 18.0.0 — sealed with provenance. Each kind carries the symbol partition (name, verbatim UnicodeSet definition, optional non-dictionary fallback symbol for dictionary symbols, and the string elements [{...}] — the end-of-text marker \"eot\" and the line-break shadow symbols), the states (name, Accepting Yes/No or a lookahead name, optional lookahead name, optional break type), the transitions (from state, symbol, to state) and the eot symbol (the symbol containing the string \"eot\"). The tailorings are character-mapping lists (UnicodeSet source ; single-element UnicodeSet target) — the CSS line-break normal/loose tailorings (line-normal, line-loose, and their ja/zh `_cj` subsets) and the Greek sentence tailoring. The UnicodeSet expressions resolve against the sibling artifact data/unicode-properties.json (properties_artifact). Break determination is the L2/26-135 §9.3.2 pseudocode: a single pass over the text's symbols from START, with the state's Accepting value recording the last acceptance (Yes → the position, a lookahead name → the lookahead's recorded position) and the break type carried by the state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "unicode_version",
+    "properties_artifact",
+    "source",
+    "kinds",
+    "tailorings"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "unicode_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "The Unicode version the DFA tables implement (18.0.0)."
+    },
+    "properties_artifact": {
+      "type": "string",
+      "const": "unicode-properties.json",
+      "description": "The property tables the symbol UnicodeSet expressions resolve against."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document",
+        "document_url",
+        "pri",
+        "base_url",
+        "status",
+        "files"
+      ],
+      "properties": {
+        "document": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The publication state of the source files (PRI #555 closed 2026-10-05; publication pending)."
+        },
+        "files": {
+          "type": "object",
+          "minProperties": 1,
+          "description": "Every parsed source file → its sha256, byte size and the `# Date:` header date.",
+          "additionalProperties": {
+            "$ref": "#/$defs/source_file"
+          }
+        }
+      }
+    },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grapheme",
+        "word",
+        "sentence",
+        "line"
+      ],
+      "properties": {
+        "grapheme": {
+          "$ref": "#/$defs/kind"
+        },
+        "word": {
+          "$ref": "#/$defs/kind"
+        },
+        "sentence": {
+          "$ref": "#/$defs/kind"
+        },
+        "line": {
+          "$ref": "#/$defs/kind"
+        }
+      }
+    },
+    "tailorings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line",
+        "sentence"
+      ],
+      "properties": {
+        "line": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cj",
+            "loose",
+            "loose_cj",
+            "normal",
+            "normal_cj"
+          ],
+          "properties": {
+            "cj": {
+              "$ref": "#/$defs/mapping_list"
+            },
+            "loose": {
+              "$ref": "#/$defs/mapping_list"
+            },
+            "loose_cj": {
+              "$ref": "#/$defs/mapping_list"
+            },
+            "normal": {
+              "$ref": "#/$defs/mapping_list"
+            },
+            "normal_cj": {
+              "$ref": "#/$defs/mapping_list"
+            }
+          }
+        },
+        "sentence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "el"
+          ],
+          "properties": {
+            "el": {
+              "$ref": "#/$defs/mapping_list"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "source_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "bytes",
+        "date"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    },
+    "symbol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "set",
+        "fallback",
+        "strings"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The symbol name (opaque: mnemonic of its break classes, or a shadow-symbol name)."
+        },
+        "set": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The UnicodeSet expression verbatim from the Symbols file."
+        },
+        "fallback": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The non-dictionary equivalent symbol name for a dictionary symbol (complex-context scripts); null for a regular symbol."
+        },
+        "strings": {
+          "type": "array",
+          "description": "The [{...}] string elements of the definition: \"eot\" on the end-of-text symbol, the shadow-symbol marker strings on the line-break shadow symbols.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "accepting",
+        "lookahead",
+        "break_type"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accepting": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Yes, No, or the name of a lookahead."
+        },
+        "lookahead": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The lookahead the state records (a name of the form X Y / Z), or null."
+        },
+        "break_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Line: null or \"Mandatory\"; word: null, \"Letter\" or \"Number\"; sentence: null or \"Nonterminated\"; grapheme: null."
+        }
+      }
+    },
+    "transition": {
+      "type": "array",
+      "description": "[from state, symbol, to state]",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "kind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symbols",
+        "states",
+        "transitions",
+        "eot_symbol"
+      ],
+      "properties": {
+        "symbols": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/symbol"
+          }
+        },
+        "states": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/state"
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/transition"
+          }
+        },
+        "eot_symbol": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The symbol whose definition carries the end-of-text string \"eot\"."
+        }
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source UnicodeSet expression (characters remapped to the target symbol)."
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Target UnicodeSet expression (a single element: a code point or a shadow-symbol string)."
+        }
+      }
+    },
+    "mapping_list": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/mapping"
+      }
+    }
+  }
+}

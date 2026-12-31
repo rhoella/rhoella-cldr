@@ -45,6 +45,10 @@ module VerifyCldr
   # there; the symbol/calendar surface still serves).
   RBNF_ABSENT = %w[bo eu gl nb xh zu].freeze
 
+  # The four Unicode break kinds of the L2/26-135 break-DFA artifact
+  # (data/break-dfa.json, rhoella/rhoella-cldr#179), sorted.
+  BREAK_DFA_KINDS = %w[grapheme line sentence word].freeze
+
   BAKED_FORMATS = {
     UcaRootBin::FORMAT => [UcaRootBin::MAGIC, UcaRootBin::VERSION],
     AnnotationMapBin::FORMAT => [AnnotationMapBin::MAGIC, AnnotationMapBin::VERSION],
@@ -66,6 +70,7 @@ module VerifyCldr
       check_transforms(data_dir, manifest, failures)
       check_unit_conversion(data_dir, manifest, failures)
       check_client_coverage(data_dir, manifest, failures)
+      check_break_dfa(data_dir, manifest, failures)
       failures.concat(SchemaCheck.run(data_dir, SchemaCheck::SCHEMA_DIR, strict_families: !subset))
       failures
     end
@@ -602,6 +607,112 @@ module VerifyCldr
               end
             end
           end
+        end
+      end
+    rescue JSON::ParserError => e
+      failures << "#{path} is malformed JSON: #{e.message}"
+    end
+
+    # 12. The UAX #14/#29 break-DFA tables (rhoella/rhoella-cldr#179):
+    #     data/break-dfa.json carries the L2/26-135 PRI #555 Unicode
+    #     18.0.0 DFA data for the four break kinds — each kind's symbol
+    #     names unique, state names unique and consistent (every
+    #     Accepting value Yes/No or a declared lookahead name, every
+    #     transition's states and symbol known, no duplicate
+    #     (from, symbol) pair), fallback symbols and the eot symbol
+    #     resolving, and the source provenance (every file sha256
+    #     recorded) present; the tailorings carry well-formed
+    #     source/target mappings.
+    def check_break_dfa(data_dir, manifest, failures)
+      path = "break-dfa.json"
+      return unless manifest.fetch("artifacts").key?(path)
+
+      data = JSON.parse(File.read(File.join(data_dir, path)))
+      if data["cldr_release"] != manifest["cldr_release"]
+        failures << "#{path}: cldr_release #{data['cldr_release'].inspect} does not match the manifest " \
+                    "#{manifest['cldr_release'].inspect}"
+      end
+      unless data["properties_artifact"] == "unicode-properties.json"
+        failures << "#{path}: properties_artifact must be unicode-properties.json"
+      end
+      source = data["source"]
+      files = source.is_a?(Hash) ? source["files"] : nil
+      unless files.is_a?(Hash) && !files.empty?
+        failures << "#{path}: source.files carries no provenance records"
+      else
+        files.each do |name, meta|
+          unless meta.is_a?(Hash) && meta["sha256"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
+                 meta["bytes"].is_a?(Integer) && meta["bytes"].positive? &&
+                 meta["date"].to_s.match?(/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/)
+            failures << "#{path}: source file #{name.inspect} carries malformed provenance"
+          end
+        end
+      end
+      kinds = data["kinds"]
+      unless kinds.is_a?(Hash) && (kinds.keys.sort == BREAK_DFA_KINDS)
+        failures << "#{path}: kinds #{kinds.is_a?(Hash) ? kinds.keys.inspect : kinds.inspect} are not #{BREAK_DFA_KINDS.inspect}"
+        return
+      end
+      BREAK_DFA_KINDS.each do |kind|
+        entry = kinds[kind]
+        symbols = entry["symbols"].is_a?(Array) ? entry["symbols"] : []
+        states = entry["states"].is_a?(Array) ? entry["states"] : []
+        transitions = entry["transitions"].is_a?(Array) ? entry["transitions"] : []
+        sym_names = symbols.map { |s| s["name"] }
+        st_names = states.map { |s| s["name"] }
+        failures << "#{path}: #{kind} duplicate symbol names" unless sym_names.uniq.size == sym_names.size
+        failures << "#{path}: #{kind} duplicate state names" unless st_names.uniq.size == st_names.size
+
+        lookaheads = states.map { |s| s["lookahead"] }.compact.uniq
+        states.each do |state|
+          acc = state["accepting"]
+          next if %w[Yes No].include?(acc) || lookaheads.include?(acc)
+
+          failures << "#{path}: #{kind} state #{state['name'].inspect} accepts on unknown lookahead #{acc.inspect}"
+        end
+        symbols.each do |sym|
+          fb = sym["fallback"]
+          if !fb.nil? && !sym_names.include?(fb)
+            failures << "#{path}: #{kind} symbol #{sym['name'].inspect} names unknown fallback #{fb.inspect}"
+          end
+          unless sym["strings"].is_a?(Array)
+            failures << "#{path}: #{kind} symbol #{sym['name'].inspect} carries no strings array"
+          end
+        end
+
+        seen = {}
+        transitions.each do |t|
+          unless t.is_a?(Array) && t.size == 3
+            failures << "#{path}: #{kind} malformed transition #{t.inspect[0, 60]}"
+            next
+          end
+          from, symbol, to = t
+          failures << "#{path}: #{kind} transition from unknown state #{from.inspect}" unless st_names.include?(from)
+          failures << "#{path}: #{kind} transition on unknown symbol #{symbol.inspect}" unless sym_names.include?(symbol)
+          failures << "#{path}: #{kind} transition to unknown state #{to.inspect}" unless st_names.include?(to)
+          if seen[[from, symbol]]
+            failures << "#{path}: #{kind} duplicate transition #{[from, symbol].inspect}"
+          end
+          seen[[from, symbol]] = true
+        end
+
+        eot_symbol = entry["eot_symbol"]
+        eot = symbols.find { |s| s["name"] == eot_symbol }
+        if eot.nil? || !Array(eot["strings"]).include?("eot")
+          failures << "#{path}: #{kind} eot_symbol #{eot_symbol.inspect} is not a symbol carrying the string \"eot\""
+        end
+      end
+
+      tailorings = data["tailorings"]
+      unless tailorings.is_a?(Hash) && tailorings["line"].is_a?(Hash) && tailorings["sentence"].is_a?(Hash)
+        failures << "#{path}: tailorings must carry line and sentence maps"
+        return
+      end
+      (tailorings["line"] || {}).merge(tailorings["sentence"] || {}).each do |key, list|
+        unless list.is_a?(Array) && !list.empty? &&
+               list.all? { |m| m.is_a?(Hash) && m["from"].is_a?(String) && !m["from"].empty? &&
+                                 m["to"].is_a?(String) && !m["to"].empty? }
+          failures << "#{path}: tailoring #{key.inspect} carries a malformed mapping list"
         end
       end
     rescue JSON::ParserError => e

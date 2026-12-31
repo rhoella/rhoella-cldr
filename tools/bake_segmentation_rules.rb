@@ -18,27 +18,30 @@
 # the CLDR source order — rule priority matters, and the cldr-json
 # projection sorts rule ids alphabetically, which loses it.
 #
-# Unicode rule-text overrides (rhoella/rhoella-cldr#177): CLDR 49.1's
-# common/segments/root.xml predates the Unicode 18.0.0 UAX #29 rule
-# revision, so where the final UAX text differs the baked chain carries
-# the Unicode rule verbatim and the change is recorded in the artifact's
-# `overrides` block (the ruleset, the rule id, the Unicode source, the
-# Unicode rule and the original CLDR rule text). The CLDR source is
-# re-read on every bake: an override whose target rule already carries
-# the Unicode text (a future CLDR release adopting the revision) is
-# dropped, and a rule whose text is neither the recorded CLDR form nor
-# the Unicode form raises — the bake never silently rewrites an unknown
-# rule.
+# Unicode rule-text overrides (rhoella/rhoella-cldr#177, #179): CLDR
+# 49.1's common/segments/root.xml predates the Unicode 18.0.0 UAX #29 /
+# UAX #14 rule revisions, so where the final UAX text differs the baked
+# chain carries the Unicode rule verbatim and the change is recorded in
+# the artifact's `overrides` block (the ruleset, the rule id, the
+# Unicode source, the Unicode rule and the original CLDR rule text).
+# The CLDR source is re-read on every bake: an override whose target
+# rule already carries the Unicode text (a future CLDR release adopting
+# the revision) is dropped, and a rule whose text is neither the
+# recorded CLDR form nor the Unicode form raises — the bake never
+# silently rewrites an unknown rule.
 #
 #   grapheme 9.3 — UAX #29 revision 48, Unicode 18.0.0, [187-C47]:
 #     \p{InCB=Linker} \p{InCB=Extend}* × \p{InCB=Consonant}
 #   CLDR 49.1 carries the pre-revision form
 #     $LinkingConsonant $ConjunctExtender* $ConjunctLinker $ConjunctExtender* × $LinkingConsonant.
-#   No line override is needed: UAX #14 revision 57's LB12a change
-#   [187-C46] (`[^SP BA HY HH] × GL`, disallowing a break between BA
-#   and GL) and the Line_Break reassignments [187-C45] (U+2012/U+2013
-#   HH→BA, U+00AD BA→HH) are already carried by CLDR 49.1's rule 12.1
-#   and the UCD 18.0.0 DerivedLineBreak.txt the property bake reads.
+#   line 12.1 — UAX #14 revision 57, Unicode 18.0.0, LB12a
+#   [187-C46]: the final rule is `[^SP HY HH] × GL` (no break between
+#   BA and GL); CLDR 49.1 carries the pre-revision form
+#   `[^ $SP $BA $HY $HH] × $GL` (with BA excluded). Written in the
+#   artifact's CLDR variable notation the rule is `[^ $SP $HY $HH] × $GL`.
+#   The Line_Break reassignments [187-C45] (U+2012/U+2013 HH→BA, U+00AD
+#   BA→HH) are already carried by the UCD 18.0.0 DerivedLineBreak.txt
+#   the property bake reads.
 #
 # Sources: common/segments/root.xml + the locale override files
 # (common/segments/*.xml) from the CLDR 49.1 common archive in the
@@ -70,6 +73,13 @@ UNICODE_RULE_OVERRIDES = [
     "source" => "UAX #29 revision 48 (Unicode 18.0.0) GB9c [187-C47]",
     "unicode_rule" => '\p{Indic_Conjunct_Break=Linker} \p{Indic_Conjunct_Break=Extend}* × \p{Indic_Conjunct_Break=Consonant}',
     "cldr_rule" => "$LinkingConsonant $ConjunctExtender* $ConjunctLinker $ConjunctExtender* × $LinkingConsonant",
+  },
+  {
+    "ruleset" => "line",
+    "rule_id" => "12.1",
+    "source" => "UAX #14 revision 57 (Unicode 18.0.0) LB12a [187-C46] (UAX text [^SP HY HH] × GL)",
+    "unicode_rule" => "[^ $SP $HY $HH] × $GL",
+    "cldr_rule" => "[^ $SP $BA $HY $HH] × $GL",
   },
 ].freeze
 

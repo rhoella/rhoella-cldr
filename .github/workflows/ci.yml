@@ -40,6 +40,8 @@ jobs:
         run: |
           ruby test/test_subset_package.rb
           ruby -Ilib test/test_loader.rb
+      - name: The Unicode data bakes — property tables, segmentation rules, transforms, unit conversion (rhoella#442, #445)
+        run: ruby test/test_unicode_data.rb
 
   # Packaged-gem gate: build the gemspec, install the tarball in a scratch
   # dir, and require the data file — PATH must resolve to the packaged

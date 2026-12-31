@@ -24,20 +24,40 @@ jobs:
           ruby-version: "4.0"
       - name: Install the LDML collation compiler's gems (moxml + its nokogiri adapter)
         run: gem install moxml -v 0.6.64 --no-document && gem install nokogiri -v 1.19.7 --no-document
-      - name: Fetch the pinned CLDR 49 sources into the bake cache
+      - name: Fetch the pinned CLDR 49.1 and UCD 18.0.0 sources into the bake cache
         run: |
           set -e
-          mkdir -p "$CLDR_CACHE" "$COLLATION_CACHE"
-          curl -sL -o "$CLDR_CACHE/cldr-49.0.0-json-full.zip" \
-            "https://github.com/unicode-org/cldr-json/releases/download/49.0.0/cldr-49.0.0-json-full.zip"
-          unzip -q "$CLDR_CACHE/cldr-49.0.0-json-full.zip" -d "$CLDR_CACHE/cldr-49.0.0"
-          curl -sL -o "$CLDR_CACHE/rgScope-49.0.0.xml" \
+          mkdir -p "$CLDR_CACHE" "$COLLATION_CACHE" "$CLDR_CACHE/ucd-18.0.0"
+          curl -sL -o "$CLDR_CACHE/cldr-49.1.0-json-full.zip" \
+            "https://github.com/unicode-org/cldr-json/releases/download/49.1.0/cldr-49.1.0-json-full.zip"
+          unzip -q "$CLDR_CACHE/cldr-49.1.0-json-full.zip" -d "$CLDR_CACHE/cldr-49.1.0"
+          curl -sL -o "$CLDR_CACHE/rgScope-49.1.0.xml" \
             "https://raw.githubusercontent.com/unicode-org/cldr/release-49/common/supplemental/rgScope.xml"
-          curl -sL -o /tmp/cldr-common.zip "https://unicode.org/Public/cldr/49/cldr-common-49.zip"
-          unzip -q /tmp/cldr-common.zip -d "$COLLATION_CACHE"
+          # the CLDR 49.1 common archive: the XML-only sources (segments,
+          # transforms, supplemental/units.xml) are read from the zip, and
+          # the collation bake reads its extracted common/ tree
+          curl -sL -o "$CLDR_CACHE/cldr-common-49.1.zip" \
+            "https://unicode.org/Public/cldr/49.1/cldr-common-49.1.zip"
+          unzip -q "$CLDR_CACHE/cldr-common-49.1.zip" -d "$COLLATION_CACHE"
           curl -sL -o "$COLLATION_CACHE/allkeys.txt" \
             "https://www.unicode.org/Public/UCA/16.0.0/allkeys.txt"
           curl -sL -o "$COLLATION_CACHE/UnicodeData.txt" \
             "https://www.unicode.org/Public/16.0.0/ucd/UnicodeData.txt"
+          # the UCD 18.0.0 property tables (unicode-properties.json; sha256-pinned in the baker)
+          UCD="https://www.unicode.org/Public/18.0.0/ucd"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/GraphemeBreakProperty.txt" "$UCD/auxiliary/GraphemeBreakProperty.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/WordBreakProperty.txt" "$UCD/auxiliary/WordBreakProperty.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/SentenceBreakProperty.txt" "$UCD/auxiliary/SentenceBreakProperty.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/DerivedLineBreak.txt" "$UCD/extracted/DerivedLineBreak.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/DerivedGeneralCategory.txt" "$UCD/extracted/DerivedGeneralCategory.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/DerivedEastAsianWidth.txt" "$UCD/extracted/DerivedEastAsianWidth.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/DerivedCombiningClass.txt" "$UCD/extracted/DerivedCombiningClass.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/DerivedCoreProperties.txt" "$UCD/DerivedCoreProperties.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/PropList.txt" "$UCD/PropList.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/Scripts.txt" "$UCD/Scripts.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/Blocks.txt" "$UCD/Blocks.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/emoji-data.txt" "$UCD/emoji/emoji-data.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/PropertyAliases.txt" "$UCD/PropertyAliases.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/PropertyValueAliases.txt" "$UCD/PropertyValueAliases.txt"
       - name: Re-bake everything and require a byte-identical tree
         run: ruby tools/bake_all.rb

@@ -59,6 +59,9 @@ jobs:
           curl -sL -o "$CLDR_CACHE/ucd-18.0.0/emoji-data.txt" "$UCD/emoji/emoji-data.txt"
           curl -sL -o "$CLDR_CACHE/ucd-18.0.0/PropertyAliases.txt" "$UCD/PropertyAliases.txt"
           curl -sL -o "$CLDR_CACHE/ucd-18.0.0/PropertyValueAliases.txt" "$UCD/PropertyValueAliases.txt"
+          # the UCD 18.0.0 normalization compatibility data (normalization.json; sha256-pinned in the baker)
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/UnicodeData.txt" "$UCD/UnicodeData.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/DerivedNormalizationProps.txt" "$UCD/DerivedNormalizationProps.txt"
           # the UAX #14/#29 break-DFA tables (break-dfa.json; L2/26-135, PRI #555 18.0.0 — sha256-pinned in the baker)
           DFA="https://unicode.org/review/pri555/18.0.0"
           mkdir -p "$CLDR_CACHE/break-dfa-18.0.0"

@@ -6,7 +6,7 @@ Release objects are the canonical record — this file mirrors them
 
 ## [v0.2.57](https://github.com/rhoella/rhoella-cldr/releases/tag/v0.2.57) — 2027-01-01
 
-**The Unicode 18.0.0 normalization compatibility data** (rhoella/rhoella#470, rhoella/rhoella-cldr#189): `data/normalization.json` seals the two tables the Ruby reference's worker-Ractor NFKC/NFKD path (and spec-correct NFC composition) need — the canonical decomposition table itself stays in the reference (`Rhoella::Collation::NFD_DECOMPOSITIONS` + `CANONICAL_COMBINING_CLASSES`).
+**The Unicode 18.0.0 normalization compatibility data** (rhoella/rhoella#470): `data/normalization.json` seals the two tables the Ruby reference's worker-Ractor NFKC/NFKD path (and spec-correct NFC composition) need — the canonical decomposition table itself stays in the reference (`Rhoella::Collation::NFD_DECOMPOSITIONS` + `CANONICAL_COMBINING_CLASSES`).
 
 - **`compatibility_decompositions`** — the **3,901** `UnicodeData.txt` field-5 tagged decompositions (`<font>`, `<compat>`, `<super>`, `<sub>`, `<circle>`, `<wide>`, `<narrow>`, `<small>`, `<vertical>`, `<square>`, `<fraction>`, `<noBreak>`, `<initial>`, `<medial>`, `<final>`, `<isolated>`) — every code point whose full NFKD differs from its full NFD — as raw one-step `U+XXXX` → `U+XXXX` lists (a target may itself be a compatibility entry [69] or a canonical decomposition entry [28]; the consumer expands recursively with the canonical NFD table, Hangul algorithmically, then canonical ordering).
 - **`composition_exclusions`** — the **1,120** `Full_Composition_Exclusion` code points of `DerivedNormalizationProps.txt` (the UAX #15 script-specific, singleton and non-starter composition exclusions), sorted.

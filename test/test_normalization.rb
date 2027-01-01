@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# The Unicode normalization compatibility bake tests (rhoella/rhoella#470,
-# rhoella-cldr#189): data/normalization.json — the UCD 18.0.0 compatibility
+# The Unicode normalization compatibility bake tests (rhoella/rhoella#470):
+# data/normalization.json — the UCD 18.0.0 compatibility
 # decompositions (UnicodeData.txt field 5 tagged mappings, raw one-step: every
 # code point whose full NFKD differs from its full NFD) and the
 # Full_Composition_Exclusion list (DerivedNormalizationProps.txt) the Ruby

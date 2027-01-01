@@ -48,6 +48,10 @@ jobs:
         run: ruby test/test_cldr_watch.rb
       - name: The Unicode normalization compatibility bake — NFKC/NFKD decompositions, composition exclusions (rhoella#470)
         run: ruby test/test_normalization.rb
+      - name: The Unicode casing bake — SpecialCasing, CaseFolding, simple mappings (rhoella#495, rhoella-cldr#190)
+        run: ruby test/test_casing.rb
+      - name: The CLDR supplementary register bakes — script metadata, territory info, primary zones, calendar data, code mappings, language groups (rhoella#495, rhoella-cldr#191)
+        run: ruby test/test_supplementary_register.rb
 
   # Packaged-gem gate: build the gemspec, install the tarball in a scratch
   # dir, and require the data file — PATH must resolve to the packaged

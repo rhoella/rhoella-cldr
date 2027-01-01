@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/script-metadata.schema.json",
+  "title": "script-metadata.json — CLDR script metadata",
+  "description": "CLDR 49.1 script metadata: script code -> {rank, age, sample_char, id_usage, rtl, lb_letters, has_case, shaping_req, ime, density, origin_country, likely_language}. age is CLDR's packed m_version decoded to the major.minor string; the YES/NO/UNKNOWN tokens are the CLDR verbs verbatim.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "scripts"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "scripts": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Za-z]{4}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/script"
+      }
+    }
+  },
+  "$defs": {
+    "script": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rank",
+        "age",
+        "sample_char",
+        "id_usage",
+        "rtl",
+        "lb_letters",
+        "has_case",
+        "shaping_req",
+        "ime",
+        "density",
+        "origin_country",
+        "likely_language"
+      ],
+      "properties": {
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "age": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "sample_char": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id_usage": {
+          "type": "string",
+          "enum": [
+            "RECOMMENDED",
+            "LIMITED_USE",
+            "EXCLUSION",
+            "UNKNOWN"
+          ]
+        },
+        "rtl": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNKNOWN"
+          ]
+        },
+        "lb_letters": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNKNOWN"
+          ]
+        },
+        "has_case": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNKNOWN"
+          ]
+        },
+        "shaping_req": {
+          "type": "string",
+          "enum": [
+            "NO",
+            "MIN",
+            "YES",
+            "UNKNOWN"
+          ]
+        },
+        "ime": {
+          "type": "string",
+          "enum": [
+            "YES",
+            "NO",
+            "UNKNOWN"
+          ]
+        },
+        "density": {
+          "type": "integer"
+        },
+        "origin_country": {
+          "type": "string",
+          "minLength": 1
+        },
+        "likely_language": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

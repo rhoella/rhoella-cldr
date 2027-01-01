@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/territory-info.schema.json",
+  "title": "territory-info.json — CLDR territory information",
+  "description": "CLDR 49.1 territoryInfo: territory code -> {population, gdp, literacy_percent, languages: {language -> {population_percent, official_status?, writing_percent?, literacy_percent?}}}. The unknown-region record ZZ carries no languages.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "territories"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "territories": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Z0-9]{2,3}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/territory"
+      }
+    }
+  },
+  "$defs": {
+    "territory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "population",
+        "gdp",
+        "literacy_percent",
+        "languages"
+      ],
+      "properties": {
+        "population": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gdp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "literacy_percent": {
+          "type": "number",
+          "minimum": 0
+        },
+        "languages": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/language"
+          }
+        }
+      }
+    },
+    "language": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "population_percent"
+      ],
+      "properties": {
+        "population_percent": {
+          "type": "number",
+          "minimum": 0
+        },
+        "official_status": {
+          "type": "string",
+          "enum": [
+            "official",
+            "official_regional",
+            "de_facto_official"
+          ]
+        },
+        "writing_percent": {
+          "type": "number",
+          "minimum": 0
+        },
+        "literacy_percent": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

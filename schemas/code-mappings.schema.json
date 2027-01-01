@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/code-mappings.schema.json",
+  "title": "code-mappings.json \u2014 CLDR territory code mappings",
+  "description": "CLDR 49.1 codeMappings: code -> {alpha3?, fips10?, numeric?} (the strings verbatim). The 2-letter keys are territories (309: alpha3 307, numeric 303, fips10 149); the 3-letter keys are currency codes (183, numeric only). The numeric strings are not zero-padded in CLDR (AD 020 but ALL 8); two codes (EA, IC) carry an empty record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "mappings"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "mappings": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Z0-9]{2,3}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/mapping"
+      }
+    }
+  },
+  "$defs": {
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "alpha3": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "fips10": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{2}$"
+        },
+        "numeric": {
+          "type": "string",
+          "pattern": "^[0-9]{1,3}$"
+        }
+      }
+    }
+  }
+}

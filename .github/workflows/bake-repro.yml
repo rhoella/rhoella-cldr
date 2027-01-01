@@ -62,6 +62,9 @@ jobs:
           # the UCD 18.0.0 normalization compatibility data (normalization.json; sha256-pinned in the baker)
           curl -sL -o "$CLDR_CACHE/ucd-18.0.0/UnicodeData.txt" "$UCD/UnicodeData.txt"
           curl -sL -o "$CLDR_CACHE/ucd-18.0.0/DerivedNormalizationProps.txt" "$UCD/DerivedNormalizationProps.txt"
+          # the UCD 18.0.0 casing data (casing.json; sha256-pinned in the baker)
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/SpecialCasing.txt" "$UCD/SpecialCasing.txt"
+          curl -sL -o "$CLDR_CACHE/ucd-18.0.0/CaseFolding.txt" "$UCD/CaseFolding.txt"
           # the UAX #14/#29 break-DFA tables (break-dfa.json; L2/26-135, PRI #555 18.0.0 — sha256-pinned in the baker)
           DFA="https://unicode.org/review/pri555/18.0.0"
           mkdir -p "$CLDR_CACHE/break-dfa-18.0.0"

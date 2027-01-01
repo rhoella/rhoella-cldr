@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/casing.schema.json",
+  "title": "casing.json — Unicode 18.0.0 case mapping data (SpecialCasing, CaseFolding, simple mappings)",
+  "description": "The Unicode Character Database 18.0.0 case-mapping data the reference's case_map and its ports consume. simple carries the UnicodeData.txt fields 12/13/14 one-to-one maps (upper, lower, title; the 50 title entries that map to themselves are carried verbatim). special is the SpecialCasing.txt entry list: code, optional language (lt/tr/az) and condition (Final_Sigma, After_Soft_Dotted, More_Above, Before_Dot, After_I, Not_Before_Dot), and lower/title/upper U+XXXX lists (an empty list is a deletion). folding.default is the full case folding (CaseFolding.txt statuses C and F); folding.turkic is the status T entries applied over default for tr/az. Sources are the pinned UCD 18.0.0 files, provenance in source (URL, sha256, byte size, optional header date).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "unicode_version",
+    "source",
+    "simple",
+    "special",
+    "folding"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "unicode_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "The UCD version the tables are parsed from (18.0.0)."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_url",
+        "files"
+      ],
+      "properties": {
+        "base_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "files": {
+          "type": "object",
+          "minProperties": 3,
+          "required": [
+            "UnicodeData.txt",
+            "SpecialCasing.txt",
+            "CaseFolding.txt"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/source_file"
+          },
+          "description": "Every parsed UCD source file -> its URL, sha256 and byte size (and the header date when the file carries one)."
+        }
+      }
+    },
+    "simple": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upper",
+        "lower",
+        "title"
+      ],
+      "properties": {
+        "upper": {
+          "$ref": "#/$defs/simple_map"
+        },
+        "lower": {
+          "$ref": "#/$defs/simple_map"
+        },
+        "title": {
+          "$ref": "#/$defs/simple_map"
+        }
+      }
+    },
+    "special": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/special_entry"
+      },
+      "description": "Every SpecialCasing.txt entry (unconditional and conditional/language), sorted by code point, language and condition."
+    },
+    "folding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default",
+        "turkic"
+      ],
+      "properties": {
+        "default": {
+          "$ref": "#/$defs/fold_map"
+        },
+        "turkic": {
+          "$ref": "#/$defs/fold_map"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "source_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    },
+    "code_point": {
+      "type": "string",
+      "pattern": "^U\\+[0-9A-F]{4,6}$"
+    },
+    "code_point_array": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/code_point"
+      }
+    },
+    "simple_map": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^U\\+[0-9A-F]{4,6}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/code_point"
+      }
+    },
+    "fold_map": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^U\\+[0-9A-F]{4,6}$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "#/$defs/code_point"
+        }
+      }
+    },
+    "special_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "lower",
+        "title",
+        "upper"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/code_point"
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "lt",
+            "tr",
+            "az"
+          ]
+        },
+        "condition": {
+          "type": "string",
+          "enum": [
+            "Final_Sigma",
+            "After_Soft_Dotted",
+            "More_Above",
+            "Before_Dot",
+            "After_I",
+            "Not_Before_Dot"
+          ]
+        },
+        "lower": {
+          "$ref": "#/$defs/code_point_array"
+        },
+        "title": {
+          "$ref": "#/$defs/code_point_array"
+        },
+        "upper": {
+          "$ref": "#/$defs/code_point_array"
+        }
+      }
+    }
+  }
+}

@@ -72,6 +72,8 @@ module VerifyCldr
       check_client_coverage(data_dir, manifest, failures)
       check_break_dfa(data_dir, manifest, failures)
       check_normalization(data_dir, manifest, failures)
+      check_casing(data_dir, manifest, failures)
+      check_supplementary_register(data_dir, manifest, failures)
       failures.concat(SchemaCheck.run(data_dir, SchemaCheck::SCHEMA_DIR, strict_families: !subset))
       failures
     end
@@ -829,6 +831,130 @@ module VerifyCldr
       end
     rescue JSON::ParserError => e
       failures << "#{path} is malformed JSON: #{e.message}"
+    end
+
+    # 4c. The Unicode casing data (data/casing.json, rhoella/rhoella-cldr#190):
+    #     the simple mappings (UnicodeData.txt fields 12-14), the
+    #     SpecialCasing.txt entries (unconditional + conditional/language)
+    #     and the CaseFolding.txt full/Turkic folding maps. Structural
+    #     invariants: provenance (three pinned UCD 18.0.0 sources), U+XXXX
+    #     shape (valid scalars), sorted simple keys, sorted special entries,
+    #     and the pinned counts.
+    def check_casing(data_dir, manifest, failures)
+      path = "casing.json"
+      return unless manifest.fetch("artifacts").key?(path)
+
+      data = JSON.parse(File.read(File.join(data_dir, path)))
+      if data["cldr_release"] != manifest["cldr_release"]
+        failures << "#{path}: cldr_release #{data['cldr_release'].inspect} does not match the manifest"
+      end
+      unless data["unicode_version"].to_s.match?(/\A[0-9]+\.[0-9]+\.[0-9]+\z/)
+        failures << "#{path}: unicode_version #{data['unicode_version'].inspect} is malformed"
+      end
+      files = data.dig("source", "files")
+      expected_sources = %w[CaseFolding.txt SpecialCasing.txt UnicodeData.txt]
+      unless files.is_a?(Hash) && files.keys.sort == expected_sources
+        failures << "#{path}: source.files must carry #{expected_sources.join(', ')}, " \
+                    "got #{files.is_a?(Hash) ? files.keys.inspect : files.inspect}"
+      else
+        files.each do |name, meta|
+          unless meta.is_a?(Hash) && meta["url"].to_s.start_with?("https://www.unicode.org/Public/") &&
+                 meta["sha256"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
+                 meta["bytes"].is_a?(Integer) && meta["bytes"].positive?
+            failures << "#{path}: source file #{name.inspect} carries malformed provenance"
+          end
+        end
+      end
+
+      cp_re = /\AU\+([0-9A-F]{4,6})\z/
+      valid_cp = lambda do |token|
+        m = cp_re.match(token.to_s)
+        next false unless m
+
+        cp = m[1].to_i(16)
+        cp <= 0x10FFFF && !cp.between?(0xD800, 0xDFFF)
+      end
+
+      simple = data["simple"]
+      if !simple.is_a?(Hash) || simple.keys.sort != %w[lower title upper]
+        failures << "#{path}: simple must carry the upper, lower and title maps"
+      else
+        %w[upper lower title].each do |kind|
+          map = simple[kind]
+          unless map.is_a?(Hash) && !map.empty? && map.all? { |k, v| valid_cp.call(k) && valid_cp.call(v) }
+            failures << "#{path}: simple.#{kind} must be a non-empty U+XXXX map"
+          end
+        end
+      end
+
+      special = data["special"]
+      if !special.is_a?(Array) || special.empty?
+        failures << "#{path}: special must be a non-empty array"
+      else
+        special.each_with_index do |entry, idx|
+          ok = entry.is_a?(Hash) &&
+               %w[code lower title upper].all? { |k| entry.key?(k) } &&
+               valid_cp.call(entry["code"]) &&
+               %w[lower title upper].all? { |k| entry[k].is_a?(Array) && entry[k].all? { |t| valid_cp.call(t) } } &&
+               (entry["language"].nil? || %w[az lt tr].include?(entry["language"])) &&
+               (entry["condition"].nil? || %w[After_I After_Soft_Dotted Before_Dot Final_Sigma More_Above
+                                               Not_Before_Dot].include?(entry["condition"]))
+          failures << "#{path}: special[#{idx}] is malformed" unless ok
+        end
+      end
+
+      folding = data["folding"]
+      if !folding.is_a?(Hash) || folding.keys.sort != %w[default turkic]
+        failures << "#{path}: folding must carry the default and turkic maps"
+      else
+        %w[default turkic].each do |kind|
+          map = folding[kind]
+          ok = map.is_a?(Hash) && !map.empty? &&
+               map.all? { |k, v| valid_cp.call(k) && v.is_a?(Array) && !v.empty? && v.all? { |t| valid_cp.call(t) } }
+          failures << "#{path}: folding.#{kind} must be a non-empty U+XXXX map" unless ok
+        end
+      end
+    rescue JSON::ParserError => e
+      failures << "#{path} is malformed JSON: #{e.message}"
+    end
+
+    # 4d. The CLDR supplementary register (data/script-metadata.json,
+    #     territory-info.json, primary-zones.json, calendar-data.json,
+    #     code-mappings.json, language-groups.json; rhoella/rhoella-cldr#191):
+    #     the top-level shape of each register artifact (cldr_release + the
+    #     payload object) and the pinned record counts.
+    REGISTER_COUNTS = {
+      "script-metadata.json" => ["scripts", 184],
+      "territory-info.json" => ["territories", 258],
+      "primary-zones.json" => ["zones", 11],
+      "calendar-data.json" => ["calendars", 18],
+      "code-mappings.json" => ["mappings", 492],
+      "language-groups.json" => ["groups", 116],
+    }.freeze
+
+    def check_supplementary_register(data_dir, manifest, failures)
+      REGISTER_COUNTS.each do |path, (key, count)|
+        next unless manifest.fetch("artifacts").key?(path)
+
+        data = JSON.parse(File.read(File.join(data_dir, path)))
+        if data["cldr_release"] != manifest["cldr_release"]
+          failures << "#{path}: cldr_release #{data['cldr_release'].inspect} does not match the manifest"
+        end
+        payload = data[key]
+        if !payload.is_a?(Hash) || payload.size != count
+          failures << "#{path}: #{key} must be an object of #{count} records, " \
+                      "got #{payload.is_a?(Hash) ? payload.size : payload.class}"
+        end
+      end
+      if manifest.fetch("artifacts").key?("language-groups.json")
+        data = JSON.parse(File.read(File.join(data_dir, "language-groups.json")))
+        members = data["by_language"]
+        if !members.is_a?(Hash) || members.size != 6278
+          failures << "language-groups.json: by_language must carry 6278 member codes"
+        end
+      end
+    rescue JSON::ParserError => e
+      failures << "supplementary register is malformed JSON: #{e.message}"
     end
   end
 end

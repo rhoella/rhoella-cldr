@@ -46,6 +46,8 @@ jobs:
         run: ruby test/test_cldr49.rb
       - name: The CLDR upstream watch and dry-run tools — offline unit and plan checks (rhoella-cldr#178)
         run: ruby test/test_cldr_watch.rb
+      - name: The Unicode normalization compatibility bake — NFKC/NFKD decompositions, composition exclusions (rhoella#470)
+        run: ruby test/test_normalization.rb
 
   # Packaged-gem gate: build the gemspec, install the tarball in a scratch
   # dir, and require the data file — PATH must resolve to the packaged

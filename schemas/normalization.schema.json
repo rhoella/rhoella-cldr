@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rhoella.dev/schemas/normalization.schema.json",
+  "title": "normalization.json — Unicode 18.0.0 normalization compatibility data (NFKC/NFKD, composition exclusions)",
+  "description": "The Unicode Character Database 18.0.0 data the Ruby reference's worker-Ractor NFKC/NFKD (and spec-correct NFC composition) consume. compatibility_decompositions maps every code point whose UnicodeData.txt field 5 decomposition carries a tag (<font>, <compat>, <super>, <sub>, <circle>, <wide>, <narrow>, <small>, <vertical>, <square>, <fraction>, <noBreak>, <initial>, <medial>, <final>, <isolated>) — exactly the code points whose full NFKD differs from their full NFD — to its RAW one-step decomposition code points (the code points after the tag; the consumer expands recursively: a target may itself be a compatibility entry or a canonical decomposition entry — fold through this table and the reference's baked canonical NFD table, Hangul syllables decompose algorithmically, then apply canonical ordering from the combining-class table). composition_exclusions is the Full_Composition_Exclusion code point list from DerivedNormalizationProps.txt — the code points a canonical composition pass (NFC/NFKC) must never compose back to. Sources are the pinned UCD 18.0.0 files, provenance in source (URL, sha256, byte size, optional header date).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cldr_release",
+    "unicode_version",
+    "source",
+    "compatibility_decompositions",
+    "composition_exclusions"
+  ],
+  "properties": {
+    "cldr_release": {
+      "$ref": "cldr-common.schema.json#/$defs/cldr_release"
+    },
+    "unicode_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "The UCD version the tables are parsed from (18.0.0)."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base_url",
+        "files"
+      ],
+      "properties": {
+        "base_url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The UCD base URL the pinned source files were fetched from."
+        },
+        "files": {
+          "type": "object",
+          "minProperties": 2,
+          "required": [
+            "UnicodeData.txt",
+            "DerivedNormalizationProps.txt"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/source_file"
+          },
+          "description": "Every parsed UCD source file → its URL, sha256 and byte size (and the header date when the file carries one)."
+        }
+      }
+    },
+    "compatibility_decompositions": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^U\\+[0-9A-F]{4,6}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/code_point_array"
+      },
+      "description": "Code point (U+XXXX) → its raw one-step compatibility decomposition code points (U+XXXX list, non-empty)."
+    },
+    "composition_exclusions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^U\\+[0-9A-F]{4,6}$"
+      },
+      "description": "The Full_Composition_Exclusion code points (U+XXXX), sorted ascending."
+    }
+  },
+  "$defs": {
+    "source_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    },
+    "code_point_array": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^U\\+[0-9A-F]{4,6}$"
+      }
+    }
+  }
+}

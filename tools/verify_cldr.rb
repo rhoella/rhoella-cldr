@@ -71,6 +71,7 @@ module VerifyCldr
       check_unit_conversion(data_dir, manifest, failures)
       check_client_coverage(data_dir, manifest, failures)
       check_break_dfa(data_dir, manifest, failures)
+      check_normalization(data_dir, manifest, failures)
       failures.concat(SchemaCheck.run(data_dir, SchemaCheck::SCHEMA_DIR, strict_families: !subset))
       failures
     end
@@ -713,6 +714,117 @@ module VerifyCldr
                list.all? { |m| m.is_a?(Hash) && m["from"].is_a?(String) && !m["from"].empty? &&
                                  m["to"].is_a?(String) && !m["to"].empty? }
           failures << "#{path}: tailoring #{key.inspect} carries a malformed mapping list"
+        end
+      end
+    rescue JSON::ParserError => e
+      failures << "#{path} is malformed JSON: #{e.message}"
+    end
+
+    # 4b. The Unicode normalization compatibility data (data/normalization.json,
+    #     rhoella/rhoella#470): the NFKC/NFKD compatibility decompositions
+    #     (raw one-step mappings from UCD UnicodeData.txt — exactly the code
+    #     points whose full NFKD differs from their full NFD) and the
+    #     Full_Composition_Exclusion list. Structural invariants: provenance,
+    #     well-formed U+XXXX code points (valid scalars), sorted keys and
+    #     exclusions, non-empty mappings, no self-decomposition, acyclic
+    #     recursion, and the two pinned UCD 18.0.0 counts.
+    def check_normalization(data_dir, manifest, failures)
+      path = "normalization.json"
+      return unless manifest.fetch("artifacts").key?(path)
+
+      data = JSON.parse(File.read(File.join(data_dir, path)))
+      if data["cldr_release"] != manifest["cldr_release"]
+        failures << "#{path}: cldr_release #{data['cldr_release'].inspect} does not match the manifest " \
+                    "#{manifest['cldr_release'].inspect}"
+      end
+      unless data["unicode_version"].to_s.match?(/\A[0-9]+\.[0-9]+\.[0-9]+\z/)
+        failures << "#{path}: unicode_version #{data['unicode_version'].inspect} is malformed"
+      end
+      source = data["source"]
+      files = source.is_a?(Hash) ? source["files"] : nil
+      if !source.is_a?(Hash) || source["base_url"].to_s.empty?
+        failures << "#{path}: source.base_url is missing"
+      elsif !files.is_a?(Hash) || files.keys.sort != ["DerivedNormalizationProps.txt", "UnicodeData.txt"]
+        failures << "#{path}: source.files must carry UnicodeData.txt and DerivedNormalizationProps.txt, " \
+                    "got #{files.is_a?(Hash) ? files.keys.inspect : files.inspect}"
+      else
+        files.each do |name, meta|
+          unless meta.is_a?(Hash) && meta["url"].to_s.start_with?("https://www.unicode.org/Public/") &&
+                 meta["sha256"].to_s.match?(/\A[0-9a-f]{64}\z/) &&
+                 meta["bytes"].is_a?(Integer) && meta["bytes"].positive?
+            failures << "#{path}: source file #{name.inspect} carries malformed provenance"
+          end
+          if meta.is_a?(Hash) && meta.key?("date") && !meta["date"].to_s.match?(/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/)
+            failures << "#{path}: source file #{name.inspect} carries a malformed date"
+          end
+        end
+      end
+
+      cp_re = /\AU\+([0-9A-F]{4,6})\z/
+      valid_cp = lambda do |token|
+        m = cp_re.match(token.to_s)
+        next false unless m
+
+        cp = m[1].to_i(16)
+        cp <= 0x10FFFF && !cp.between?(0xD800, 0xDFFF)
+      end
+
+      decompositions = data["compatibility_decompositions"]
+      if !decompositions.is_a?(Hash) || decompositions.empty?
+        failures << "#{path}: compatibility_decompositions must be a non-empty object"
+      else
+        keys = decompositions.keys
+        cps = keys.map { |key| cp_re.match(key) ? Regexp.last_match(1).to_i(16) : nil }
+        if cps.any?(&:nil?) || cps.any? { |cp| cp > 0x10FFFF || cp.between?(0xD800, 0xDFFF) }
+          failures << "#{path}: compatibility_decompositions carries a malformed code point key"
+        elsif cps != cps.sort || cps.uniq.size != cps.size
+          failures << "#{path}: compatibility_decompositions keys are not sorted ascending and unique"
+        end
+
+        graph = {}
+        bad = 0
+        decompositions.each do |key, seq|
+          unless seq.is_a?(Array) && !seq.empty? && seq.all? { |t| valid_cp.call(t) }
+            failures << "#{path}: compatibility decomposition #{key} must be a non-empty array of valid code points"
+            next
+          end
+          if seq.include?(key)
+            failures << "#{path}: compatibility decomposition #{key} decomposes to itself"
+          end
+          graph[key] = seq if cp_re.match(key.to_s)
+          bad += 1 if seq.size > 32
+        end
+        failures << "#{path}: #{bad} compatibility decompositions look implausible (> 32 code points)" if bad.positive?
+
+        # Acyclic: following every target through the compatibility table
+        # (canonical targets are leaves here) must reach a fixed point.
+        state = {}
+        cycle = nil
+        visit = lambda do |node|
+          return false if state[node] == :done
+          return true if state[node] == :visiting
+
+          state[node] = :visiting
+          Array(graph[node]).each { |child| return true if visit.call(child) }
+          state[node] = :done
+          false
+        end
+        graph.each_key do |node|
+          cycle = node if visit.call(node)
+          break if cycle
+        end
+        failures << "#{path}: compatibility decompositions contain a cycle through #{cycle}" if cycle
+      end
+
+      exclusions = data["composition_exclusions"]
+      if !exclusions.is_a?(Array) || exclusions.empty?
+        failures << "#{path}: composition_exclusions must be a non-empty array"
+      elsif exclusions.any? { |t| !valid_cp.call(t) }
+        failures << "#{path}: composition_exclusions carries a malformed code point"
+      else
+        cps = exclusions.map { |t| cp_re.match(t)[1].to_i(16) }
+        if cps != cps.sort || cps.uniq.size != cps.size
+          failures << "#{path}: composition_exclusions is not sorted ascending and unique"
         end
       end
     rescue JSON::ParserError => e

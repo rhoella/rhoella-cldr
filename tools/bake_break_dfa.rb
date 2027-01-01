@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The UAX #14/#29 break-DFA bake (rhoella/rhoella-cldr#179, SOTA-2027
+# The UAX #14/#29 break-DFA bake (rhoella/rhoella-cldr#179, 2027 backlog
 # P1-9): the Unicode deterministic-finite-automaton tables for grapheme
 # cluster, word, sentence and line breaking — L2/26-135 "Finite automata
 # for line breaking and segmentation" (Bastian & Leroy, 2026-07-27,

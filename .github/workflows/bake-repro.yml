@@ -21,7 +21,7 @@ jobs:
           fetch-depth: 0 # bake_delta reads the committed delta's "from" tag
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "4.0"
+          ruby-version: "4.1"
       - name: Install the LDML collation compiler's gems (moxml + its nokogiri adapter)
         run: gem install moxml -v 0.6.64 --no-document && gem install nokogiri -v 1.19.7 --no-document
       - name: Fetch the pinned CLDR 49.1 and UCD 18.0.0 sources into the bake cache
